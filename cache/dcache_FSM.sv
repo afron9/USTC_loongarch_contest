@@ -1,0 +1,84 @@
+module dcache_FSM(
+  input  logic        clk, rstn,
+  input  logic        read_req, write_req,
+  input  logic [31:0] addr,
+  input  logic [31:0] write_data,
+  input  logic        cacop_en,
+  input  logic        uncache,
+  input  logic        arready,
+  input  logic        awready,
+  output logic [31:0] read_data,
+  output logic        stop
+  //我告诉你stop你这一步不能动，但是你仍然可以给我发req（例如两条接连的load），我会尽快处理
+);
+
+  localparam IDLE = 3'd0,
+             CACOP = 3'd1,
+             LOOK_UP = 3'd2,
+             REPLACE = 3'd3,
+             REPLACE_DATA = 3'd4,
+             REFILL = 3'd5,
+             REFILL_DATA = 3'd6;
+             
+  logic [2:0] cs, ns;
+  logic req;
+
+  logic hit, dirty, uncache_read, uncache_write;
+
+  logic cacop_finish, refill_finish, replace_finish;
+
+
+  assign req = read_req | write_req;
+  assign uncache_read = uncache & read_req;
+  assign uncache_write = uncache & write_req;
+
+  assign stop = cs == IDLE ? 1'b0 : 1'b1;
+
+  always @(posedge clk) begin
+    if (! rstn) begin
+      cs <= IDLE;
+    end
+    else cs <= ns;
+  end
+
+  always @(*) begin
+    case (cs)
+      IDLE: begin
+        if (cacop_en) ns = CACOP;
+        else if (uncache_read) ns = REFILL;
+        else if (uncache_write) ns = REPLACE;
+        else if (req) ns = LOOK_UP;
+        else ns = IDLE;
+      end
+      CACOP: begin
+        if (cacop_finish)
+          ns = IDLE;
+        else ns = CACOP;
+      end
+      LOOK_UP: begin
+        if (hit) ns = IDLE;
+        else if (dirty) ns = REPLACE;
+        else ns = REFILL;
+      end
+      REPLACE: begin
+        if (! awready) ns = REPLACE;
+        else ns = REPLACE_DATA;
+      end
+      REPLACE_DATA: begin
+        if (! replace_finish) ns = REPLACE_DATA;
+        else if (uncache_write) ns = IDLE;
+        else ns = REFILL;
+      end
+      REFILL: begin
+        if (! arready) ns = REFILL;
+        else ns = REFILL_DATA;
+      end
+      REFILL_DATA: begin
+        if (! refill_finish) ns = REFILL_DATA;
+        else ns = IDLE;
+      end
+      default: 
+        ns = IDLE;
+    endcase
+  end
+endmodule
