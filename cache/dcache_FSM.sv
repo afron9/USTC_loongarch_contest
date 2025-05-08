@@ -7,6 +7,17 @@ module dcache_FSM(
   input  logic        uncache,
   input  logic        arready,
   input  logic        awready,
+  input  logic        rvalid,
+  input  logic        wready,
+  input  logic        cacop_finish,
+  input  logic        refill_finish,
+  input  logic        replace_finish,
+  input  logic        hit,
+  input  logic        dirty,
+  output logic        arvalid,
+  output logic        awvalid,
+  output logic        rready,
+  output logic        wvalid,
   output logic [31:0] read_data,
   output logic        stop
   //我告诉你stop你这一步不能动，但是你仍然可以给我发req（例如两条接连的load），我会尽快处理
@@ -21,11 +32,7 @@ module dcache_FSM(
              REFILL_DATA = 3'd6;
              
   logic [2:0] cs, ns;
-  logic req;
-
-  logic hit, dirty, uncache_read, uncache_write;
-
-  logic cacop_finish, refill_finish, replace_finish;
+  logic req, dirty, uncache_read, uncache_write;
 
 
   assign req = read_req | write_req;
