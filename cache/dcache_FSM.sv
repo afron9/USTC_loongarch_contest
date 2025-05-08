@@ -32,7 +32,7 @@ module dcache_FSM(
              REFILL_DATA = 3'd6;
              
   logic [2:0] cs, ns;
-  logic req, dirty, uncache_read, uncache_write;
+  logic req, uncache_read, uncache_write;
 
 
   assign req = read_req | write_req;
