@@ -1,6 +1,7 @@
 module dcache_FSM(
   input  logic        clk, rstn,
-  input  logic        read_req, write_req,
+  input  logic        op,//op为0代表读，为1代表写
+  input  logic        valid,
   input  logic [31:0] addr,
   input  logic [31:0] write_data,
   input  logic        cacop_en,
@@ -19,8 +20,8 @@ module dcache_FSM(
   output logic        rready,
   output logic        wvalid,
   output logic [31:0] read_data,
-  output logic        stop
-  //我告诉你stop你这一步不能动，但是你仍然可以给我发req（例如两条接连的load），我会尽快处理
+  output logic        data_ok,
+  output logic        addr_ok
 );
 
   localparam IDLE = 3'd0,
@@ -32,14 +33,17 @@ module dcache_FSM(
              REFILL_DATA = 3'd6;
              
   logic [2:0] cs, ns;
-  logic req, uncache_read, uncache_write;
+  logic uncache_read, uncache_write;
+//一定不能根据ready是否为1来置valid
 
+  assign uncache_read = uncache & ~op;
+  assign uncache_write = uncache & op;
+  assign arvalid = (cs == REFILL) ? 1'b1 : 1'b0;
+  assign awvalid = (cs == REPLACE) ? 1'b1 : 1'b0;
+  assign rready = (ns == REFILL_DATA) ? 1'b1 : 1'b0;
+  assign wvalid = (cs == REPLACE_DATA) ? 1'b1 : 1'b0;
 
-  assign req = read_req | write_req;
-  assign uncache_read = uncache & read_req;
-  assign uncache_write = uncache & write_req;
-
-  assign stop = cs == IDLE ? 1'b0 : 1'b1;
+  assign data_ok = (cs == IDLE || (cs == LOOK_UP && hit)) ? 1'b1 : 1'b0;
 
   always @(posedge clk) begin
     if (! rstn) begin
@@ -54,7 +58,7 @@ module dcache_FSM(
         if (cacop_en) ns = CACOP;
         else if (uncache_read) ns = REFILL;
         else if (uncache_write) ns = REPLACE;
-        else if (req) ns = LOOK_UP;
+        else if (valid) ns = LOOK_UP;
         else ns = IDLE;
       end
       CACOP: begin
