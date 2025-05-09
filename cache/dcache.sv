@@ -33,7 +33,7 @@ module dcache (
   logic [31:0] axi_read_data, axi_write_data;
 
   //tagV表信号
-  logic [1:0] hit;
+  logic [1:0] tagV_hit;
   logic tagV_write_en;
   logic [$clog2(`D_CACHE_LINE_NUM)-1:0] tagV_write_addr;
   logic [29-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE):0] write_tag;
@@ -43,7 +43,14 @@ module dcache (
   logic data_table_wea;
   logic [31:0] data_table_write_data, data_table_dout;
 
+  //use表信号
+  logic [1:0] use_table_write_en, use_table_read_en;
+  logic [$clog2(`D_CACHE_LINE_NUM)-1:0] use_table_write_addr, use_table_read_addr;
+  logic use_table_write_data, use_table_read_data;
+
   logic request_buffer_we;
+
+  assign hit = |tagV_hit;
 
   assign request_buffer_we = valid & data_ok; //阻塞式cache
 
@@ -101,7 +108,7 @@ module dcache (
   dirty_table # (
     .DEPTH(`D_CACHE_LINE_NUM)
   )
-  dirty_table_inst (
+  dirty_table (
     .clk(clk),
     .rstn(rstn),
     .write_en(write_en),
@@ -110,6 +117,19 @@ module dcache (
     .read_addr(read_addr),
     .write_data(write_data),
     .read_data(read_data)
+  );
+
+  //使用位表
+  use_table # (
+    .DEPTH(`D_CACHE_LINE_NUM)
+  )
+  use_table (
+    .clk(clk),
+    .rstn(rstn),
+    .write_en(use_table_write_en),
+    .write_addr(use_table_write_addr),
+    .read_addr(use_table_read_addr),
+    .read_data(use_table_read_data)
   );
 
   tagV_table # (
@@ -123,7 +143,7 @@ module dcache (
     .write_addr(tagV_write_index),
     .write_tag(write_tag),
     .write_en(write_en),
-    .hit(hit)
+    .hit(tagV_hit)
   );
 
   assign data_table_index = data_table_wea ? index : data_table_write_index;
