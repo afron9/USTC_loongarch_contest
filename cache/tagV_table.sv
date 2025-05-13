@@ -18,13 +18,13 @@ module tagV_table #(
   logic [$clog2(DEPTH)-1:0] addr_way0, addr_way1;
   logic wea_way0, wea_way1;
   
-  assign hit[0] = (tag == douta_way0[WIDTH-1:1]) && douta_way0[0];
-  assign hit[1] = (tag == douta_way1[WIDTH-1:1]) && douta_way1[0];
+  assign hit[0] = (read_tag == douta_way0[WIDTH-1:1]) && douta_way0[0];
+  assign hit[1] = (read_tag == douta_way1[WIDTH-1:1]) && douta_way1[0];
 
   assign addr_way0 = write_en[0] ? write_index : index;
   assign addr_way1 = write_en[1] ? write_index : index;
 
-  bram # (
+  tagV_bram # (
     .RAM_WIDTH(WIDTH),
     .RAM_DEPTH(DEPTH)
   )
@@ -36,7 +36,7 @@ module tagV_table #(
     .douta(douta_way0)
   );
 
-  bram # (
+  tagV_bram # (
     .RAM_WIDTH(WIDTH),
     .RAM_DEPTH(DEPTH)
   )

@@ -5,38 +5,37 @@ module dcache (
   input  logic clk, rstn,
   input  logic valid,
   input  logic op,
-  input  logic [$clog2(`D_CACHE_LINE_NUM)-1:0] index,
-  input  logic [$clog2(`D_CACHE_LINE_SIZE)+1:0] offset,
-  input  logic [29-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE):0] tag,
+  input  logic [$clog2(`D_CACHE_LINE_NUM)-1:0] index,//在miss信号恢复前
+  input  logic [$clog2(`D_CACHE_LINE_SIZE)-1:0] offset,
+  input  logic [31-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE):0] tag,
   input  logic [3:0] strb, //字节使能信号
   input  logic [31:0] wdata,
   input  logic cacop_en,
   input  logic uncache,
+  input  logic refill_finish,
+  input  logic replace_finish,
+  input  logic [`D_CACHE_LINE_SIZE*32-1:0] axi_rdata,
   output logic [31:0] rdata,
-  output logic data_ok, //该次请求的数据传输OK，读：数据返回；写：数据写入完成
-  output logic addr_ok //该次请求的地址传输OK，读：地址被接收；写：地址和数据被接收
+  output logic [`D_CACHE_LINE_SIZE*32-1:0] axi_wdata,
+  output logic rdata_valid,
+  output logic read_willing,
+  output logic write_willing,
+  output logic miss //一定要注意cache miss的时序，不能让它从状态机的组合逻辑出来
 );
 
   //请求信息缓存
   logic op_buf;
   logic [$clog2(`D_CACHE_LINE_NUM)-1:0] index_buf;
-  logic [$clog2(`D_CACHE_LINE_SIZE)+1:0] offset_buf;
-  logic [29-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE):0] tag_buf;
+  logic [$clog2(`D_CACHE_LINE_SIZE)-1:0] offset_buf;
+  logic [31-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE):0] tag_buf;
   logic [3:0] strb_buf;
   logic [31:0] wdata_buf;
-
-  //axi
-  logic arready, awready, rready, wready, arvalid, awvalid, rvalid, wvalid;
-  logic rlast, wlast;
-  logic [3:0] awlen, arlen;
-  logic [2:0] awsize, arsize;
-  logic [31:0] axi_read_data, axi_write_data;
 
   //tagV表信号
   logic [1:0] tagV_hit;
   logic tagV_write_en;
   logic [$clog2(`D_CACHE_LINE_NUM)-1:0] tagV_write_addr;
-  logic [29-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE):0] write_tag;
+  logic [31-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE):0] write_tag;
 
   //data表信号
   logic [$clog2(`D_CACHE_LINE_NUM)-1:0] data_table_index, data_table_write_index;
@@ -44,41 +43,51 @@ module dcache (
   logic [31:0] data_table_write_data, data_table_dout;
 
   //use表信号
-  logic [1:0] use_table_write_en, use_table_read_en;
-  logic [$clog2(`D_CACHE_LINE_NUM)-1:0] use_table_write_addr, use_table_read_addr;
-  logic use_table_write_data, use_table_read_data;
+  logic way0_use;
+
+  logic will_be_idle;//状态机下一个状态即将变为IDLE状态，意味着cache已完成上一个请求
 
   logic request_buffer_we;
+  //用于将上个周期收到的请求保存一个阶段，以便确认现在的hit为0是否真的没hit
+  logic request_buffer_we_buf;
 
   assign hit = |tagV_hit;
 
-  assign request_buffer_we = valid & data_ok; //阻塞式cache
+  //时序：发现miss，在下一个周期传出miss信号，此时状态机变为REFILL/REPALCE，给转接桥发送读/写地址
+  //miss信号用来阻塞CPU，当cache处理完目前的请求才会拉低miss
+  always @(posedge clk) begin
+    request_buffer_we_buf <= request_buffer_we;
+
+    //miss逻辑
+    if (! rstn) miss <= 1'b0;
+    else if (miss) begin
+      if (will_be_idle) miss <= 1'b0;
+      else miss <= 1'b1;
+    end
+    else miss <= ~hit & request_buffer_we_buf;
+  end
+
+  //处理完请求之前，请求缓冲池的数据不允许变化
+  assign request_buffer_we = valid & ~miss; 
 
   dcache_FSM  dcache_FSM_inst (
     .clk(clk),
     .rstn(rstn),
-    .read_req(read_req),
-    .write_req(write_req),
+    .op(op),
+    .valid(valid),
     .addr(addr),
     .write_data(write_data),
     .cacop_en(cacop_en),
     .uncache(uncache),
-    .arready(arready),
-    .awready(awready),
-    .rvalid(rvalid),
-    .wready(wready),
     .cacop_finish(cacop_finish),
-    .refill_finish(refill_finish),
-    .replace_finish(replace_finish),
+    .refill_enable(refill_enable),
+    .replace_enable(replace_enable),
     .hit(hit),
     .dirty(dirty),
-    .arvalid(arvalid),
-    .awvalid(awvalid),
-    .rready(rready),
-    .wvalid(wvalid),
     .read_data(read_data),
-    .data_ok(data_ok),
-    .addr_ok(addr_ok)
+    .read_willing(read_willing),
+    .write_willing(write_willing),
+    .will_be_idle(will_be_idle)
   );
 
   //缓存CPU发来的请求信息
@@ -94,7 +103,7 @@ module dcache (
   );
 
   register # (
-    .WIDTH(1+$clog2(`D_CACHE_LINE_NUM)+$clog2(`D_CACHE_LINE_SIZE)+2+32)
+    .WIDTH(1+$clog2(`D_CACHE_LINE_NUM)+$clog2(`D_CACHE_LINE_SIZE)+32)
   )
   write_buffer (
     .clk(clk),
@@ -126,14 +135,14 @@ module dcache (
   use_table (
     .clk(clk),
     .rstn(rstn),
-    .write_en(use_table_write_en),
-    .write_addr(use_table_write_addr),
-    .read_addr(use_table_read_addr),
-    .read_data(use_table_read_data)
+    .write_en(tagV_hit & {2{request_buffer_we_buf}}),
+    .write_addr(index_buf),
+    .read_addr(index_buf),
+    .way0_use(way0_use)
   );
 
   tagV_table # (
-    .WIDTH(31-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE)),
+    .WIDTH(33-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE)),
     .DEPTH(D_CACHE_LINE_NUM)
   )
   tagV_table_inst (
@@ -146,19 +155,22 @@ module dcache (
     .hit(tagV_hit)
   );
 
-  assign data_table_index = data_table_wea ? index : data_table_write_index;
+  assign data_table_index = |data_table_wea ? data_table_write_index : index;
 
-  //data表
-  bram # (
-    .RAM_WIDTH(32),
-    .RAM_DEPTH(D_CACHE_LINE_NUM)
+  data_table # (
+    .DEPTH(D_CACHE_LINE_NUM),
+    .WIDTH(32*`D_CACHE_LINE_SIZE)
   )
-  data_table (
-    .addra(data_table_index),
-    .dina(data_table_write_data),
-    .clka(clk),
-    .wea(data_table_wea),
-    .douta(data_table_dout)
+  data_table_inst (
+    .clk(clk),
+    .rstn(rstn),
+    .write_en(data_table_wea),
+    .write_addr(write_addr),
+    .read_addr(data_table_index),
+    .write_data(write_data),
+    .strb(strb),
+    .read_data_way0(read_data_way0),
+    .read_data_way1(read_data_way1)
   );
 
 endmodule
