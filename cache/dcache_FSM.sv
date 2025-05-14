@@ -25,8 +25,8 @@ module dcache_FSM(
   assign uncache_read = uncache & ~op;
   assign uncache_write = uncache & op;
 
-  assign read_willing = (cs == REFILL);
-  assign write_willing = (cs == REPLACE);
+  assign read_willing = (ns == REFILL);//TODO:ns还是cs可以做做实验到时候检测一下
+  assign write_willing = (ns == REPLACE);
 
   always @(posedge clk) begin
     if (! rstn) begin
