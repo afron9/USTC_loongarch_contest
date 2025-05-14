@@ -51,6 +51,8 @@ module dcache (
   //用于将上个周期收到的请求保存一个阶段，以便确认现在的hit为0是否真的没hit
   logic request_buffer_we_buf;
 
+  logic read_data_temp;
+
   assign hit = |tagV_hit;
 
   //时序：发现miss，在下一个周期传出miss信号，此时状态机变为REFILL/REPALCE，给转接桥发送读/写地址
@@ -65,6 +67,12 @@ module dcache (
       else miss <= 1'b1;
     end
     else miss <= ~hit & request_buffer_we_buf;
+
+    if (request_buffer_we_buf & hit) begin
+      rdata_valid <= 1'b1;
+      read_data <= read_data_temp;
+    end
+    else rdata_valid <= 1'b0;
   end
 
   //处理完请求之前，请求缓冲池的数据不允许变化
@@ -75,8 +83,6 @@ module dcache (
     .rstn(rstn),
     .op(op),
     .valid(valid),
-    .addr(addr),
-    .write_data(write_data),
     .cacop_en(cacop_en),
     .uncache(uncache),
     .cacop_finish(cacop_finish),
@@ -84,7 +90,6 @@ module dcache (
     .replace_enable(replace_enable),
     .hit(hit),
     .dirty(dirty),
-    .read_data(read_data),
     .read_willing(read_willing),
     .write_willing(write_willing),
     .will_be_idle(will_be_idle)
@@ -156,6 +161,7 @@ module dcache (
   );
 
   assign data_table_index = |data_table_wea ? data_table_write_index : index;
+  assign read_data_temp = tagV_hit[0] ? read_data_way0 : read_data_way1;
 
   data_table # (
     .DEPTH(D_CACHE_LINE_NUM),
