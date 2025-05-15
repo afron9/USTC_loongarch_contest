@@ -14,12 +14,12 @@ module dcache (
   input  logic uncache,
   input  logic refill_enable,
   input  logic replace_enable,
-  input  logic [31:0] axi_write_addr,
-  input  logic [31:0] axi_read_addr,
   input  logic [`D_CACHE_LINE_SIZE*32-1:0] axi_rdata,//我希望转接桥能直接将数据组装好给我
   input  logic axi_rdata_valid,
   output logic [31:0] rdata,
   output logic [`D_CACHE_LINE_SIZE*32-1:0] axi_wdata,//我希望转接桥能自己拆分数据
+  output logic [31:0] axi_write_addr,
+  output logic [31:0] axi_read_addr,
   output logic rdata_valid,
   output logic read_willing,
   output logic write_willing,
@@ -68,9 +68,11 @@ module dcache (
 
   assign hit = |tagV_hit;
 
-  assign axi_write_addr = {output_tag, index_buf, offset_buf};
+  assign axi_write_addr = {output_tag, index_buf, {clog2(`D_CACHE_LINE_SIZE){1'b0}}};
 
   assign busy = request_buffer_we_buf;
+
+  assign axi_read_addr = {tag_buf, index_buf, {clog2(`D_CACHE_LINE_SIZE){1'b0}}};
 
   //时序：发现miss，在下一个周期传出miss信号，此时状态机变为REFILL/REPALCE，给转接桥发送读/写地址
   //miss信号用来阻塞CPU，当cache处理完目前的请求才会拉低miss
