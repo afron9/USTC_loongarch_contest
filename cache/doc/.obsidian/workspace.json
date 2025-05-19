@@ -11,12 +11,14 @@
             "id": "925324df7c67b93f",
             "type": "leaf",
             "state": {
-              "type": "pdf",
+              "type": "markdown",
               "state": {
-                "file": "PB23111613卿文杰.pdf"
+                "file": "交互文档.md",
+                "mode": "source",
+                "source": false
               },
-              "icon": "lucide-file-text",
-              "title": "PB23111613卿文杰"
+              "icon": "lucide-file",
+              "title": "交互文档"
             }
           }
         ]
@@ -76,7 +78,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 200
+    "width": 200,
+    "collapsed": true
   },
   "right": {
     "id": "a9eeaec42b04987e",

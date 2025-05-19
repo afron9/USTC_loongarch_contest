@@ -2,13 +2,15 @@ module tagV_table #(
   parameter WIDTH = 32,
   parameter DEPTH = 256
 ) (
-  input  logic clk,
+  input  logic                     clk,
   input  logic [$clog2(DEPTH)-1:0] index,
-  input  logic [WIDTH-2:0] read_tag,
+  input  logic                     way_sel,
+  input  logic [WIDTH-2:0]         read_tag,
   input  logic [$clog2(DEPTH)-1:0] write_index,
-  input  logic [WIDTH-2:0] write_tag,
-  input  logic [1:0] write_en,//两位分别对应两路使能
-  output logic [1:0] hit
+  input  logic [WIDTH-2:0]         write_tagV,
+  input  logic [1:0]               write_en,//两位分别对应两路使能
+  output logic [WIDTH-2:0]         output_tag,
+  output logic [1:0]               hit
 );
 
 //约定第0位为有效位，其余位为tag

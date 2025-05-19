@@ -2,8 +2,6 @@ module dcache_FSM(
   input  logic        clk, rstn,
   input  logic        op,//op为0代表读，为1代表写
   input  logic        valid,
-  input  logic [31:0] addr,
-  input  logic [31:0] write_data,
   input  logic        cacop_en,
   input  logic        uncache,
   input  logic        cacop_finish,
@@ -11,7 +9,6 @@ module dcache_FSM(
   input  logic        replace_enable,
   input  logic        hit,
   input  logic        dirty,
-  output logic [31:0] read_data,
   output logic        read_willing,
   output logic        write_willing,
   output logic        will_be_idle
@@ -28,8 +25,8 @@ module dcache_FSM(
   assign uncache_read = uncache & ~op;
   assign uncache_write = uncache & op;
 
-  assign read_willing = (cs == REFILL);
-  assign write_willing = (cs == REPLACE);
+  assign read_willing = (ns == REFILL);//TODO:ns还是cs可以做做实验到时候检测一下
+  assign write_willing = (ns == REPLACE);
 
   always @(posedge clk) begin
     if (! rstn) begin
@@ -43,7 +40,7 @@ module dcache_FSM(
       IDLE: begin
         will_be_idle = 1'b0;
         if (cacop_en) ns = CACOP;
-        else if (! hit) 
+        else if (! hit & valid) 
           if (dirty) ns = REPLACE;
           else ns = REFILL;
         else ns = IDLE;

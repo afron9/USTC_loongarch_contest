@@ -21,11 +21,8 @@ module dirty_table #(
   end
   
   always @(*) begin
-    case (read_en)
-      2'b01: read_data = regs[read_addr][0];
-      2'b10: read_data = regs[read_addr][1];
-      default: read_data = 1'b0;
-    endcase
+    if (read_en) read_data = regs[read_addr][0];
+    else read_data = regs[read_addr][1];
   end
 
   always @(posedge clk) begin

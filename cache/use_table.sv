@@ -18,6 +18,7 @@ module use_table #(
     end
   end
   
+  //读优先
   assign way0_use = regs[read_addr][0];
 
   always @(posedge clk) begin
