@@ -28,12 +28,12 @@ module dcache (
 );
 
   //请求信息缓存
-  logic op_buf, uncache_buf;
-  logic [$clog2(`D_CACHE_LINE_NUM)-1:0] index_buf;
-  logic [$clog2(`D_CACHE_LINE_SIZE)-1:0] offset_buf;
-  logic [31-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE):0] tag_buf;
-  logic [3:0] strb_buf;
-  logic [31:0] wdata_buf;
+  logic op_buf1, op_buf2, uncache_buf1, uncache_buf2;
+  logic [$clog2(`D_CACHE_LINE_NUM)-1:0] index_buf1, index_buf2;
+  logic [$clog2(`D_CACHE_LINE_SIZE)-1:0] offset_buf1, offset_buf2;
+  logic [31-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE):0] tag_buf1, tag_buf2;
+  logic [3:0] strb_buf1, strb_buf2;
+  logic [31:0] wdata_buf1, wdata_buf2;
 
   //tagV表信号
   logic [1:0] tagV_hit;
@@ -63,16 +63,19 @@ module dcache (
 
   logic [`D_CACHE_LINE_SIZE*32-1:0] read_data_temp;
 
+  logic [1:0] index_sel;
+  logic [$clog2(`D_CACHE_LINE_NUM)-1:0] now_index;
+
+  logic former_miss, former_former_miss;
+
   //处理完请求之前，请求缓冲池的数据不允许变化
   assign request_buffer_we = valid & ~miss; 
 
   assign hit = |tagV_hit;
 
-  assign axi_write_addr = {output_tag, index_buf, {clog2(`D_CACHE_LINE_SIZE){1'b0}}};
+  assign axi_write_addr = {output_tag, index_buf1, {clog2(`D_CACHE_LINE_SIZE){1'b0}}};
 
-  assign busy = request_buffer_we_buf;
-
-  assign axi_read_addr = {tag_buf, index_buf, {clog2(`D_CACHE_LINE_SIZE){1'b0}}};
+  assign axi_read_addr = {tag_buf1, index_buf1, {clog2(`D_CACHE_LINE_SIZE){1'b0}}};
 
   //时序：发现miss，在下一个周期传出miss信号，此时状态机变为REFILL/REPALCE，给转接桥发送读/写地址
   //miss信号用来阻塞CPU，当cache处理完目前的请求才会拉低miss
@@ -80,6 +83,9 @@ module dcache (
     rdata_valid <= 1'b0;
 
     request_buffer_we_buf <= request_buffer_we;
+
+    former_miss <= miss;
+    former_former_miss <= former_miss;
 
     //miss逻辑
     if (! rstn) miss <= 1'b0;
@@ -100,7 +106,7 @@ module dcache (
     end
   end
 
-  assign axi_rdata_temp = axi_rdata >> {offset_buf, 5'b00000};
+  assign axi_rdata_temp = axi_rdata >> {offset_buf1, 5'b00000};
 
   dcache_FSM  dcache_FSM_inst (
     .clk(clk),
@@ -123,15 +129,26 @@ module dcache (
   register # (
     .WIDTH(1+32+32+4+1)
   )
-  request_buffer (
+  request_buffer_1 (
     .clk(clk),
     .rstn(rstn),
     .we(request_buffer_we),//阻塞式cache
     .din({op, index, offset, tag, wdata, strb, uncache}),
-    .dout({op_buf, index_buf, offset_buf, tag_buf, wdata_buf, strb_buf, uncache_buf})
+    .dout({op_buf1, index_buf1, offset_buf1, tag_buf1, wdata_buf1, strb_buf1, uncache_buf1})
   );
 
-  assign dirty_table_write_en = ({2{op_buf}} & direct_write_en) | {2{axi_rdata_valid}} & ~uncache_buf;
+  register # (
+    .WIDTH(1+32+32+4+1)
+  )
+  request_buffer_2 (
+    .clk(clk),
+    .rstn(rstn),
+    .we(request_buffer_we_buf),
+    .din({op_buf1, index_buf1, offset_buf1, tag_buf1, wdata_buf1, strb_buf1, uncache_buf1}),
+    .dout({op_buf2, index_buf2, offset_buf2, tag_buf2, wdata_buf2, strb_buf2, uncache_buf2})
+  );
+
+  assign dirty_table_write_en = ({2{op_buf1}} & direct_write_en) | {2{axi_rdata_valid}} & ~uncache_buf1;
   assign dirty_table_write_data = (hit & request_buffer_we_buf) ? 1'b1 : 1'b0;
 
   //脏位表
@@ -143,14 +160,14 @@ module dcache (
     .rstn(rstn),
     .write_en(dirty_table_write_en),
     .read_en(way0_use),
-    .write_addr(index_buf),
-    .read_addr(index_buf),
+    .write_addr(index_buf1),
+    .read_addr(index_buf1),
     .write_data(dirty_table_write_data),
     .read_data(dirty)
   );
 
   assign direct_write_en = tagV_hit & {2{request_buffer_we_buf}};
-  assign use_table_write_en = (direct_write_en | ({2{axi_rdata_valid}} & {way0_use, ~way0_use})) & ~uncache_buf;
+  assign use_table_write_en = (direct_write_en | ({2{axi_rdata_valid}} & {way0_use, ~way0_use})) & ~uncache_buf1;
   //当axi_rdata_valid为1时，这时转接桥会同时发来数据，此时需要将use位反转
 
   //使用位表
@@ -161,13 +178,21 @@ module dcache (
     .clk(clk),
     .rstn(rstn),
     .write_en(use_table_write_en),
-    .write_addr(index_buf),
-    .read_addr(index_buf),
+    .write_addr(index_buf1),
+    .read_addr(index_buf1),
     .way0_use(way0_use)
   );
 
-  assign tagV_write_en = ({2{axi_rdata_valid}} & {way0_use, ~way0_use}) & ~uncache_buf;
-  assign write_tagV = {tag_buf, 1'b1};
+  assign tagV_write_en = ({2{axi_rdata_valid}} & {way0_use, ~way0_use}) & ~uncache_buf1;
+  assign write_tagV = {tag_buf1, 1'b1};
+
+  always @(*) begin
+    case({former_former_miss, former_miss})
+      2'b11: now_index = index_buf2;
+      2'b10: now_index = index_buf1;
+      default: now_index = index;
+    endcase
+  end
 
   tagV_table # (
     .WIDTH(33-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE)),
@@ -175,8 +200,8 @@ module dcache (
   )
   tagV_table_inst (
     .clk(clk),
-    .index(index),
-    .read_tag(tag_buf),
+    .index(now_index),
+    .read_tag(tag_buf1),
     .write_addr(tagV_write_index),
     .write_tagV(write_tagV),
     .write_en(tagV_write_en),
@@ -186,8 +211,8 @@ module dcache (
 
   assign read_data_temp = tagV_hit[0] ? read_data_way0 : read_data_way1;
   //uncache情况下不允许写入任何表
-  assign data_table_write_en = (({2{op_buf}} & direct_write_en) | ({2{axi_rdata_valid}} & {~way0_use, way0_use})) & {2{~uncache_buf}};
-  assign data_table_write_data = axi_rdata_valid ? axi_rdata : wdata_buf;
+  assign data_table_write_en = (({2{op_buf1}} & direct_write_en) | ({2{axi_rdata_valid}} & {~way0_use, way0_use})) & {2{~uncache_buf1}};
+  assign data_table_write_data = axi_rdata_valid ? axi_rdata : wdata_buf1;
 
   data_table # (
     .DEPTH(D_CACHE_LINE_NUM),
@@ -197,14 +222,14 @@ module dcache (
     .clk(clk),
     .rstn(rstn),
     .write_en(data_table_write_en),
-    .write_addr(index_buf),
-    .read_addr(index),
+    .write_addr(index_buf1),
+    .read_addr(now_index),
     .write_data(data_table_write_data),
     .strb(strb),
     .read_data_way0(read_data_way0),
     .read_data_way1(read_data_way1)
   );
 
-  assign axi_wdata = uncache_buf ? wdata_buf : (way0_use ? read_data_way1 : read_data_way0);
+  assign axi_wdata = uncache_buf1 ? wdata_buf1 : (way0_use ? read_data_way1 : read_data_way0);
 
 endmodule
