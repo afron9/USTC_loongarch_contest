@@ -5,9 +5,7 @@ module dcache (
   input  logic clk, rstn,
   input  logic valid,//一次请求valid只能维持一个周期！（否则按照目前代码逻辑无法处理假hit）
   input  logic op,//操作类型，0表示读，1表示写
-  input  logic [$clog2(`D_CACHE_LINE_NUM)-1:0] index,
-  input  logic [$clog2(`D_CACHE_LINE_SIZE)-1:0] offset,
-  input  logic [31-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE):0] tag,
+  input  logic [31:0] vaddr,//虚拟地址
   input  logic [3:0] strb, //字节使能信号
   input  logic [31:0] wdata,
   input  logic cacop_en,
@@ -23,9 +21,16 @@ module dcache (
   output logic rdata_valid,
   output logic read_willing,
   output logic write_willing,
-  output logic miss, //一定要注意cache miss的时序，不能让它从状态机的组合逻辑出来
-  output logic busy
+  output logic miss //一定要注意cache miss的时序，不能让它从状态机的组合逻辑出来
 );
+
+  logic [$clog2(`D_CACHE_LINE_NUM)-1:0] index;
+  logic [$clog2(`D_CACHE_LINE_SIZE)-1:0] offset;
+  logic [31-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE):0] tag;
+
+  assign tag = vaddr[31:$clog2(`D_CACHE_LINE_NUM)+$clog2(`D_CACHE_LINE_SIZE)];
+  assign index = vaddr[$clog2(`D_CACHE_LINE_NUM)+$clog2(`D_CACHE_LINE_SIZE)-1:$clog2(`D_CACHE_LINE_SIZE)];
+  assign offset = vaddr[$clog2(`D_CACHE_LINE_SIZE)-1:0];
 
   //请求信息缓存
   logic op_buf1, op_buf2, uncache_buf1, uncache_buf2;
@@ -36,7 +41,7 @@ module dcache (
   logic [31:0] wdata_buf1, wdata_buf2;
 
   //tagV表信号
-  logic [1:0] tagV_hit;
+  logic [1:0] tagV_hit, tagV_hit_buf;
   logic tagV_write_en, tagV_valid;
   logic [$clog2(`D_CACHE_LINE_NUM)-1:0] tagV_write_addr;
   logic [32-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE):0] write_tagV;
@@ -54,17 +59,17 @@ module dcache (
   //脏位表信号
   logic [1:0] dirty_table_write_en;
   logic dirty_table_write_data;
+  logic dirty, dirty_buf;
 
-  logic will_be_idle;//状态机下一个状态即将变为IDLE状态，意味着cache已完成上一个请求
-
+  logic clear_miss;
   logic request_buffer_we;
   //用于将上个周期收到的请求保存一个阶段，以便确认现在的hit为0是否真的没hit
   logic request_buffer_we_buf;
 
-  logic [`D_CACHE_LINE_SIZE*32-1:0] read_data_temp;
+  logic [`D_CACHE_LINE_SIZE*32-1:0] read_data_temp, read_data_temp_buf;
 
-  logic [1:0] index_sel;
-  logic [$clog2(`D_CACHE_LINE_NUM)-1:0] now_index;
+  logic [2:0] index_sel;
+  logic [$clog2(`D_CACHE_LINE_NUM)-1:0] now_index, now_index1, now_index2, now_index3;
 
   logic former_miss, former_former_miss;
 
@@ -84,13 +89,10 @@ module dcache (
 
     request_buffer_we_buf <= request_buffer_we;
 
-    former_miss <= miss;
-    former_former_miss <= former_miss;
-
     //miss逻辑
     if (! rstn) miss <= 1'b0;
     else if (miss) begin
-      if (will_be_idle) miss <= 1'b0;
+      if (clear_miss) miss <= 1'b0;
       else miss <= 1'b1;
     end
     else miss <= ~hit & request_buffer_we_buf;
@@ -122,7 +124,8 @@ module dcache (
     .dirty(dirty),
     .read_willing(read_willing),
     .write_willing(write_willing),
-    .will_be_idle(will_be_idle)
+    .clear_miss(clear_miss),
+    .index_sel(index_sel)
   );
 
   //缓存CPU发来的请求信息
@@ -132,7 +135,7 @@ module dcache (
   request_buffer_1 (
     .clk(clk),
     .rstn(rstn),
-    .we(request_buffer_we),//阻塞式cache
+    .we(~miss),
     .din({op, index, offset, tag, wdata, strb, uncache}),
     .dout({op_buf1, index_buf1, offset_buf1, tag_buf1, wdata_buf1, strb_buf1, uncache_buf1})
   );
@@ -143,9 +146,20 @@ module dcache (
   request_buffer_2 (
     .clk(clk),
     .rstn(rstn),
-    .we(request_buffer_we_buf),
+    .we(~miss),
     .din({op_buf1, index_buf1, offset_buf1, tag_buf1, wdata_buf1, strb_buf1, uncache_buf1}),
     .dout({op_buf2, index_buf2, offset_buf2, tag_buf2, wdata_buf2, strb_buf2, uncache_buf2})
+  );
+
+  register # (
+    .WIDTH(2+32+1)
+  )
+  stage_2_3_buffer (
+    .clk(clk),
+    .rstn(rstn),
+    .we(~miss),
+    .din({tagV_hit, read_data_temp, dirty}),
+    .dout({tagV_hit_buf, read_data_temp_buf, dirty_buf})
   );
 
   assign dirty_table_write_en = ({2{op_buf1}} & direct_write_en) | {2{axi_rdata_valid}} & ~uncache_buf1;
@@ -186,13 +200,10 @@ module dcache (
   assign tagV_write_en = ({2{axi_rdata_valid}} & {way0_use, ~way0_use}) & ~uncache_buf1;
   assign write_tagV = {tag_buf1, 1'b1};
 
-  always @(*) begin
-    case({former_former_miss, former_miss})
-      2'b11: now_index = index_buf2;
-      2'b10: now_index = index_buf1;
-      default: now_index = index;
-    endcase
-  end
+  assign now_index1 = index_sel[0] ? index : {($clog2(`D_CACHE_LINE_NUM)-1){0}};
+  assign now_index2 = index_sel[1] ? index_buf1 : {($clog2(`D_CACHE_LINE_NUM)-1){0}};
+  assign now_index3 = index_sel[2] ? index_buf2 : {($clog2(`D_CACHE_LINE_NUM)-1){0}};
+  assign now_index = now_index1 | now_index2 | now_index3;
 
   tagV_table # (
     .WIDTH(33-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE)),

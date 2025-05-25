@@ -11,13 +11,15 @@ module dcache_FSM(
   input  logic        dirty,
   output logic        read_willing,
   output logic        write_willing,
-  output logic        will_be_idle
+  output logic        clear_miss,
+  output logic [2:0]  index_sel
 );
 
-  localparam IDLE = 2'd0,
-             CACOP = 2'd1,
-             REPLACE = 2'd2,
-             REFILL = 2'd3;
+  localparam IDLE = 3'd0,
+             CACOP = 3'd1,
+             REPLACE = 3'd2,
+             REFILL = 3'd3,
+             CLEAR_MISS = 3'd4;
              
   logic [2:0] cs, ns;
   logic uncache_read, uncache_write;
@@ -25,8 +27,13 @@ module dcache_FSM(
   assign uncache_read = uncache & ~op;
   assign uncache_write = uncache & op;
 
-  assign read_willing = (ns == REFILL);//TODO:ns还是cs可以做做实验到时候检测一下
-  assign write_willing = (ns == REPLACE);
+  assign read_willing = (cs == REFILL);
+  assign write_willing = (cs == REPLACE);
+  assign clear_miss = (cs == CLEAR_MISS);
+  assign index_sel[0] = ~(index_sel[1] | index_sel[2]);
+  assign index_sel[1] = clear_miss;
+  assign index_sel[2] = (cs == REFILL);
+
 
   always @(posedge clk) begin
     if (! rstn) begin
@@ -38,7 +45,6 @@ module dcache_FSM(
   always @(*) begin
     case (cs) 
       IDLE: begin
-        will_be_idle = 1'b0;
         if (cacop_en) ns = CACOP;
         else if (! hit & valid) 
           if (dirty) ns = REPLACE;
@@ -47,39 +53,19 @@ module dcache_FSM(
       end 
       REPLACE: begin
         if (replace_enable) begin
-          if (uncache_write) begin
-            ns = IDLE;
-            will_be_idle = 1'b1;
-          end
-          else begin
-            ns = REFILL;
-            will_be_idle = 1'b0;
-          end
+          if (uncache_write) ns = IDLE;
+          else ns = REFILL;
         end
-        else begin
-          ns = REPLACE;
-          will_be_idle = 1'b0;
-        end
+        else ns = REPLACE;
       end
       REFILL: begin
-        if (refill_enable) begin
-          ns = IDLE;
-          will_be_idle = 1'b1;
-        end
-        else begin
-          ns = REFILL;
-          will_be_idle = 1'b0;
-        end
+        if (refill_enable) ns = CLEAR_MISS;
+        else ns = REFILL;
       end
+      CLEAR_MISS: ns = IDLE;
       CACOP: begin
-        if (cacop_finish) begin
-          ns = IDLE;
-          will_be_idle = 1'b1;
-        end
-        else begin
-            ns = CACOP;
-            will_be_idle = 1'b0;
-        end
+        if (cacop_finish) ns = IDLE;
+        else ns = CACOP;
       end
     endcase
   end

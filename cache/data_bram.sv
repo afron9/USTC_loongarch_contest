@@ -3,37 +3,70 @@
 //  If a reset or enable is not necessary, it may be tied off or removed from the code.
 
 module data_bram #(
-    parameter NB_COL    = 64,                       // Specify number of columns (number of bytes)
-    parameter COL_WIDTH = 8,                        // Specify column width (byte width, typically 8 or 9)
-    parameter RAM_DEPTH = 64                        // Specify RAM depth (number of entries)
-  )(
-    input [$clog2(RAM_DEPTH)-1:0] addra,  // Write address bus, width determined from RAM_DEPTH
-    input [$clog2(RAM_DEPTH)-1:0] addrb,  // Read address bus, width determined from RAM_DEPTH
-    input [(NB_COL*COL_WIDTH)-1:0] dina,  // RAM input data
-    input clka,                           // Write clock
-    input [NB_COL-1:0] wea,               // Byte-write enable
-    output [(NB_COL*COL_WIDTH)-1:0] doutb // RAM output data
-  );
-  (*ram_style="block"*)
-    reg [(NB_COL*COL_WIDTH)-1:0] BRAM [RAM_DEPTH-1:0];
-    reg [$clog2(RAM_DEPTH)-1:0] addr_r;
-    // The following code either initializes the memory values to a specified file or to all zeros to match hardware
-    generate
-        integer ram_index;
-        initial
-          for (ram_index = 0; ram_index < RAM_DEPTH; ram_index = ram_index + 1)
-            BRAM[ram_index] = {(NB_COL*COL_WIDTH){1'b0}};
-    endgenerate
-  
-    always @(posedge clka)
-        addr_r <= addra == addrb ? addra : addrb;
-    assign doutb = BRAM[addr_r];
-    generate
-    genvar i;
-       for (i = 0; i < NB_COL; i = i+1) begin: byte_write
-         always @(posedge clka)
-           if (wea[i]) 
-             BRAM[addra][(i+1)*COL_WIDTH-1:i*COL_WIDTH] <= dina[(i+1)*COL_WIDTH-1:i*COL_WIDTH];
-        end
-    endgenerate
-  endmodule
+  parameter NBCOL = 4,                           // Specify number of columns (number of bytes)
+  parameter COLWIDTH = 9,                        // Specify column width (byte width, typically 8 or 9)
+  parameter RAMDEPTH = 1024                     // Specify RAM depth (number of entries)
+) (
+  input [clogb2(RAMDEPTH-1)-1:0] addra,   // Port A address bus, width determined from RAMDEPTH
+  input [clogb2(RAMDEPTH-1)-1:0] addrb,   // Port B address bus, width determined from RAMDEPTH
+  input [(NBCOL*COLWIDTH)-1:0] dina,   // Port A RAM input data
+  input [(NBCOL*COLWIDTH)-1:0] dinb,   // Port B RAM input data
+  input clka,                            // Clock
+  input [NBCOL-1:0] wea,                // Port A write enable
+  input [NBCOL-1:0] web,                // Port B write enable
+  input ena,                             // Port A RAM Enable, for additional power savings, disable port when not in use
+  input enb,                             // Port B RAM Enable, for additional power savings, disable port when not in use
+  output [(NBCOL*COLWIDTH)-1:0] douta, // Port A RAM output data
+  output [(NBCOL*COLWIDTH)-1:0] doutb  // Port B RAM output data
+);
+
+  reg [(NBCOL*COLWIDTH)-1:0] BRAM [RAMDEPTH-1:0];
+  reg [(NBCOL*COLWIDTH)-1:0] ramDataA = {(NBCOL*COLWIDTH){1'b0}};
+  reg [(NBCOL*COLWIDTH)-1:0] ramDataB = {(NBCOL*COLWIDTH){1'b0}};
+
+  // The following code either initializes the memory values to a specified file or to all zeros to match hardware
+  generate
+      integer ramIndex;
+      initial
+        for (ramIndex = 0; ramIndex < RAMDEPTH; ramIndex = ramIndex + 1)
+          BRAM[ramIndex] = {(NBCOL*COLWIDTH){1'b0}};
+  endgenerate
+
+  always @(posedge clka)
+    if (ena) begin
+      ramDataA <= BRAM[addra];
+    end
+
+  always @(posedge clka)
+    if (enb) begin
+      ramDataB <= BRAM[addrb];
+    end
+
+  generate
+  genvar i;
+     for (i = 0; i < NBCOL; i = i+1) begin: byteWrite
+       always @(posedge clka)
+         if (ena)
+           if (wea[i])
+             BRAM[addra][(i+1)*COLWIDTH-1:i*COLWIDTH] <= dina[(i+1)*COLWIDTH-1:i*COLWIDTH];
+       always @(posedge clka)
+         if (enb)
+           if (web[i])
+             BRAM[addrb][(i+1)*COLWIDTH-1:i*COLWIDTH] <= dinb[(i+1)*COLWIDTH-1:i*COLWIDTH];
+end
+  endgenerate
+
+  generate
+      // The following is a 1 clock cycle read latency at the cost of a longer clock-to-out timing
+       assign douta = ramDataA;
+       assign doutb = ramDataB;
+  endgenerate
+
+  //  The following function calculates the address width based on specified RAM depth
+  function integer clogb2;
+    input integer depth;
+      for (clogb2=0; depth>0; clogb2=clogb2+1)
+        depth = depth >> 1;
+  endfunction
+
+endmodule
