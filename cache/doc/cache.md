@@ -4,15 +4,13 @@ IDLE：空闲状态
 
 CACOP：用于处理CACOP而独立划分的状态
 
-LOOK_UP：查找cache，判断是否匹配
+REPLACE：将一个cache行通过AXI写入主存
 
-REPLACE：与axi写地址通道交互，传输脏数据地址
+REFILL：通过AXI从主存读一个cache行出来
 
-REPLACE_DATA：与axi写数据通道交互，传输脏数据
+CLEAR_MISS：将MISS信号清除，并把INDEX_S2传入cache流水
 
-REFILL：与axi读地址通道交互，传输cache需要的数据的地址
-
-REFILL_DATA：与axi读数据通道交互，传输cache需要的数据
+HANDLE_INDEX_S2：处理INDEX_S2，cache流水将在下个周期给出INDEX_S2的MISS信号或者数据
 
 ## 模块组成
 
@@ -33,10 +31,10 @@ data select数据通路
 refresh use数据通路
 
 
-|       | LOOK_UP      | Hit Write   | Replace  | Refill       |
-| ----- | ------------ | ----------- | -------- | ------------ |
-| tagV  | 读所有路         | ——          | 读待替换路    | 更新待替换路       |
-| Data  | 读所有路的局部      | 更新命中路的局部    | 读待替换路    | 更新待替换路       |
-| Dirty | ——           | 更新命中路       | 读待替换路的全部 | 更新待替换路的全部    |
-| Use   | ——           | 命中路置1，另一个置0 | 读全部      | 待替换路置1，另一个置0 |
-![[input_resourse.png]]
+|                         | LOOK_UP        | Hit Write            | Replace          | Refill                 |
+| ----------------------- | -------------- | -------------------- | ---------------- | ---------------------- |
+| tagV                    | 读所有路       | ——                 | 读待替换路       | 更新待替换路           |
+| Data                    | 读所有路的局部 | 更新命中路的局部     | 读待替换路       | 更新待替换路           |
+| Dirty                   | ——           | 更新命中路           | 读待替换路的全部 | 更新待替换路的全部     |
+| Use                     | ——           | 命中路置1，另一个置0 | 读全部           | 待替换路置1，另一个置0 |
+| ![[input_resourse.png]] |                |                      |                  |                        |

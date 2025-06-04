@@ -19,7 +19,8 @@ module dcache_FSM(
              CACOP = 3'd1,
              REPLACE = 3'd2,
              REFILL = 3'd3,
-             CLEAR_MISS = 3'd4;
+             CLEAR_MISS = 3'd4,
+             HANDLE_INDEX_S2 = 3'd5;
              
   logic [2:0] cs, ns;
   logic uncache_read, uncache_write;
@@ -62,7 +63,8 @@ module dcache_FSM(
         if (refill_enable) ns = CLEAR_MISS;
         else ns = REFILL;
       end
-      CLEAR_MISS: ns = IDLE;
+      CLEAR_MISS: ns = HANDLE_INDEX_S2;
+      HANDLE_INDEX_S2: ns = IDLE;
       CACOP: begin
         if (cacop_finish) ns = IDLE;
         else ns = CACOP;

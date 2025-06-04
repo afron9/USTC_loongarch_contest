@@ -3,51 +3,69 @@ module tagV_table #(
   parameter DEPTH = 256
 ) (
   input  logic                     clk,
-  input  logic [$clog2(DEPTH)-1:0] index,
-  input  logic                     way_sel,
-  input  logic [WIDTH-2:0]         read_tag,
-  input  logic [$clog2(DEPTH)-1:0] write_index,
-  input  logic [WIDTH-2:0]         write_tagV,
+  input  logic [1:0]               infer_write_en,
+  input  logic [1:0]               commit_write_en,
+  input  logic                     en_infer,
+  input  logic                     en_commit,
+  input  logic [$clog2(DEPTH)-1:0] infer_addr,
+  input  logic [WIDTH-1:0]         infer_write_data,
+  input  logic                     infer_way_sel,
+  input  logic [WIDTH-2:0]         infer_read_tag,
+  input  logic [$clog2(DEPTH)-1:0] commit_addr,
+  input  logic [WIDTH-1:0]         commit_write_data,
+  input  logic                     commit_way_sel,
+  input  logic [WIDTH-2:0]         commit_read_tag,
   input  logic [1:0]               write_en,//两位分别对应两路使能
-  output logic [WIDTH-2:0]         output_tag,
-  output logic [1:0]               hit
+  output logic [1:0]               infer_hit,
+  output logic [1:0]               commit_hit
 );
 
 //约定第0位为有效位，其余位为tag
 
-  logic [WIDTH-1:0] douta_way0, douta_way1;
+  logic [WIDTH-1:0] infer_douta_way0, infer_douta_way1, commit_douta_way0, commit_douta_way1;
   logic [WIDTH-1:0] dina_way0, dina_way1;
   logic [$clog2(DEPTH)-1:0] addr_way0, addr_way1;
   logic wea_way0, wea_way1;
   
-  assign hit[0] = (read_tag == douta_way0[WIDTH-1:1]) && douta_way0[0];
-  assign hit[1] = (read_tag == douta_way1[WIDTH-1:1]) && douta_way1[0];
-
-  assign addr_way0 = write_en[0] ? write_index : index;
-  assign addr_way1 = write_en[1] ? write_index : index;
+  assign infer_hit[0] = (read_tag == infer_douta_way0[WIDTH-1:1]) && douta_way0[0];
+  assign infer_hit[1] = (read_tag == infer_douta_way1[WIDTH-1:1]) && douta_way1[0];
+  assign commit_hit[0] = (commit_read_tag == commit_douta_way0[WIDTH-1:1]) && commit_douta_way0[0];
+  assign commit_hit[1] = (commit_read_tag == commit_douta_way1[WIDTH-1:1]) && commit_douta_way1[0];
 
   tagV_bram # (
-    .RAM_WIDTH(WIDTH),
-    .RAM_DEPTH(DEPTH)
+    .RAMWIDTH(WIDTH),
+    .RAMDEPTH(DEPTH)
   )
-  tagV_way0 (
-    .addra(addr_way0),
-    .dina(dina_way0),
+  tagV_bram_way0 (
+    .addra(infer_addr),
+    .addrb(commit_addr),
+    .dina(infer_write_data),
+    .dinb(commit_write_data),
     .clka(clk),
-    .wea(write_en[0]),
-    .douta(douta_way0)
+    .wea(infer_write_en[0]),
+    .web(commit_write_en[0]),
+    .ena(en_infer),
+    .enb(en_commit),
+    .douta(infer_douta_way0),
+    .doutb(commit_douta_way0)
   );
 
   tagV_bram # (
-    .RAM_WIDTH(WIDTH),
-    .RAM_DEPTH(DEPTH)
+    .RAMWIDTH(WIDTH),
+    .RAMDEPTH(DEPTH)
   )
-  tagV_way1 (
-    .addra(addr_way1),
-    .dina(dina_way1),
+  tagV_bram_way1 (
+    .addra(infer_addr),
+    .addrb(commit_addr),
+    .dina(infer_write_data),
+    .dinb(commit_write_data),
     .clka(clk),
-    .wea(write_en[1]),
-    .douta(douta_way1)
+    .wea(infer_write_en[1]),
+    .web(commit_write_en[1]),
+    .ena(en_infer),
+    .enb(en_commit),
+    .douta(infer_douta_way1),
+    .doutb(commit_douta_way1)
   );
   
 endmodule

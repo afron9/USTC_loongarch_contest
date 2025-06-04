@@ -5,7 +5,9 @@ module dcache (
   input  logic clk, rstn,
   input  logic valid,//一次请求valid只能维持一个周期！（否则按照目前代码逻辑无法处理假hit）
   input  logic op,//操作类型，0表示读，1表示写
-  input  logic [31:0] vaddr,//虚拟地址
+  input  logic [30-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE):0] tag,
+  input  logic [$clog2(`D_CACHE_LINE_NUM)-1:0] index,
+  input  logic [$clog2(`D_CACHE_LINE_SIZE)-1:0] offset,
   input  logic [3:0] strb, //字节使能信号
   input  logic [31:0] wdata,
   input  logic cacop_en,
@@ -14,6 +16,8 @@ module dcache (
   input  logic replace_enable,
   input  logic [`D_CACHE_LINE_SIZE*32-1:0] axi_rdata,//我希望转接桥能直接将数据组装好给我
   input  logic axi_rdata_valid,
+  input  logic flush,
+  input  logic stall,
   output logic [31:0] rdata,
   output logic [`D_CACHE_LINE_SIZE*32-1:0] axi_wdata,//我希望转接桥能自己拆分数据
   output logic [31:0] axi_write_addr,
@@ -27,10 +31,6 @@ module dcache (
   logic [$clog2(`D_CACHE_LINE_NUM)-1:0] index;
   logic [$clog2(`D_CACHE_LINE_SIZE)-1:0] offset;
   logic [31-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE):0] tag;
-
-  assign tag = vaddr[31:$clog2(`D_CACHE_LINE_NUM)+$clog2(`D_CACHE_LINE_SIZE)];
-  assign index = vaddr[$clog2(`D_CACHE_LINE_NUM)+$clog2(`D_CACHE_LINE_SIZE)-1:$clog2(`D_CACHE_LINE_SIZE)];
-  assign offset = vaddr[$clog2(`D_CACHE_LINE_SIZE)-1:0];
 
   //请求信息缓存
   logic op_buf1, op_buf2, uncache_buf1, uncache_buf2;
@@ -68,7 +68,9 @@ module dcache (
 
   logic [`D_CACHE_LINE_SIZE*32-1:0] read_data_temp, read_data_temp_buf;
 
+  //独热码，从第0位到第2位代表选择index、index_buf1、index_buf2
   logic [2:0] index_sel;
+
   logic [$clog2(`D_CACHE_LINE_NUM)-1:0] now_index, now_index1, now_index2, now_index3;
 
   logic former_miss, former_former_miss;
@@ -140,6 +142,7 @@ module dcache (
     .dout({op_buf1, index_buf1, offset_buf1, tag_buf1, wdata_buf1, strb_buf1, uncache_buf1})
   );
 
+  //这里记录上上个周期的请求信息，为了得到miss时需要写入cache的地址
   register # (
     .WIDTH(1+32+32+4+1)
   )
@@ -220,23 +223,32 @@ module dcache (
     .hit(tagV_hit)
   );
 
+  assign infer_addr = ({$clog2(`D_CACHE_LINE_NUM){index_sel[0]}} & index) | ({$clog2(`D_CACHE_LINE_NUM){index_sel[1]}} & index_buf1) | ({$clog2(`D_CACHE_LINE_NUM){index_sel[2]}} & index_buf2);
+  
+
   assign read_data_temp = tagV_hit[0] ? read_data_way0 : read_data_way1;
   //uncache情况下不允许写入任何表
   assign data_table_write_en = (({2{op_buf1}} & direct_write_en) | ({2{axi_rdata_valid}} & {~way0_use, way0_use})) & {2{~uncache_buf1}};
-  assign data_table_write_data = axi_rdata_valid ? axi_rdata : wdata_buf1;
 
   data_table # (
-    .DEPTH(D_CACHE_LINE_NUM),
+    .DEPTH(DEPTH),
     .WIDTH(32*`D_CACHE_LINE_SIZE)
   )
   data_table_inst (
     .clk(clk),
     .rstn(rstn),
-    .write_en(data_table_write_en),
-    .write_addr(index_buf1),
-    .read_addr(now_index),
-    .write_data(data_table_write_data),
-    .strb(strb),
+    .infer_write_en(infer_write_en),
+    .commit_write_en(commit_write_en),
+    .en_infer(en_infer),
+    .en_commit(en_commit),
+    .infer_addr(infer_addr),
+    .infer_offset(infer_offset),
+    .infer_write_data(axi_rdata),
+    .infer_strb(infer_strb),
+    .commit_addr(commit_addr),
+    .commit_offset(commit_offset),
+    .commit_write_data(commit_write_data),
+    .commit_strb(commit_strb),
     .read_data_way0(read_data_way0),
     .read_data_way1(read_data_way1)
   );

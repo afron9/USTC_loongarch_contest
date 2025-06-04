@@ -2,14 +2,14 @@ module data_table #(
   parameter DEPTH = 256,
   parameter WIDTH = 128
 ) (
-  input  logic                        clk, rstn,
+  input  logic                        clk, 
   input  logic [1:0]                  infer_write_en,//两位分别对应两路使能
   input  logic [1:0]                  commit_write_en,
   input  logic                        en_infer,
   input  logic                        en_commit,
   input  logic [$clog2(DEPTH)-1:0]    infer_addr,
   input  logic [$clog2(WIDTH/32)-1:0] infer_offset,
-  input  logic [31:0]                 infer_write_data,
+  input  logic [WIDTH-1:0]            infer_write_data,
   input  logic [3:0]                  infer_strb,
   input  logic [$clog2(DEPTH)-1:0]    commit_addr,
   input  logic [$clog2(WIDTH/32)-1:0] commit_offset,
@@ -22,7 +22,9 @@ module data_table #(
   logic [WIDTH/8-1:0] wea_way0, wea_way1;
   logic [WIDTH/8-1:0] we_infer, we_commit;
 
-  logic [WIDTH-1:0] read_data_way0_temp1, read_data_way1_temp1, read_data_way0_temp2, read_data_way1_temp2;
+  logic [WIDTH-1:0] read_data_way0_temp1, read_data_way1_temp1, read_data_way0_temp2, read_data_way1_temp2, commit_write_data_temp;
+
+  assign commit_write_data_temp = {{(WIDTH-32){1'b0}}, commit_write_data} << {commit_offset, 3'b000};
 
   assign we_infer = ({{(WIDTH-4){1'b0}}, infer_strb} << {infer_offset, 2'b00});
   assign we_commit = ({{(WIDTH-4){1'b0}}, commit_strb} << {commit_offset, 2'b00});
@@ -45,14 +47,14 @@ module data_table #(
     .addra(infer_addr),
     .addrb(commit_addr),
     .dina(infer_write_data),
-    .dinb(commit_write_data),
+    .dinb(commit_write_data_temp),
     .clka(clk),
     .wea(we_infer_way0),
-    .web(web),
+    .web(we_commit_way0),
     .ena(en_infer),
-    .enb(enb),
+    .enb(en_commit),
     .douta(read_data_way0_temp1),
-    .doutb(doutb)
+    .doutb() //会被忽略
   );
 
   data_bram # (
@@ -61,17 +63,17 @@ module data_table #(
     .RAMDEPTH(DEPTH)
   )
   data_bram_inst (
-    .addra(addra),
-    .addrb(addrb),
-    .dina(dina),
-    .dinb(dinb),
-    .clka(clka),
-    .wea(wea),
-    .web(web),
-    .ena(ena),
-    .enb(enb),
-    .douta(douta),
-    .doutb(doutb)
+    .addra(infer_addr),
+    .addrb(cmmit_addr),
+    .dina(infer_write_data),
+    .dinb(commit_write_data_temp),
+    .clka(clk),
+    .wea(we_infer_way1),
+    .web(we_commit_way1),
+    .ena(en_infer),
+    .enb(en_commit),
+    .douta(read_data_way1_temp1),
+    .doutb() //会被忽略
   );
   
 endmodule
