@@ -1,6 +1,5 @@
 module dcache_FSM(
   input  logic        clk, rstn,
-  input  logic        op,//op为0代表读，为1代表写
   input  logic        valid,
   input  logic        cacop_en,
   input  logic        uncache,
@@ -12,7 +11,8 @@ module dcache_FSM(
   output logic        read_willing,
   output logic        write_willing,
   output logic        clear_miss,
-  output logic [2:0]  index_sel
+  output logic [2:0]  index_sel,
+  output logic        reserved_time
 );
 
   localparam IDLE = 3'd0,
@@ -25,16 +25,13 @@ module dcache_FSM(
   logic [2:0] cs, ns;
   logic uncache_read, uncache_write;
 
-  assign uncache_read = uncache & ~op;
-  assign uncache_write = uncache & op;
-
   assign read_willing = (cs == REFILL);
   assign write_willing = (cs == REPLACE);
-  assign clear_miss = (cs == CLEAR_MISS);
-  assign index_sel[0] = ~(index_sel[1] | index_sel[2]);
-  assign index_sel[1] = clear_miss;
-  assign index_sel[2] = (cs == REFILL);
-
+  assign clear_miss = read_willing & refill_enable;
+  assign reserved_time = (cs == HANDLE_INDEX_S2);
+  assign index_sel[0] = ~(reserved_time | index_sel[2]);
+  assign index_sel[1] = reserved_time;
+  assign index_sel[2] = (cs == CLEAR_MISS);
 
   always @(posedge clk) begin
     if (! rstn) begin
@@ -54,7 +51,7 @@ module dcache_FSM(
       end 
       REPLACE: begin
         if (replace_enable) begin
-          if (uncache_write) ns = IDLE;
+          if (uncache) ns = IDLE;
           else ns = REFILL;
         end
         else ns = REPLACE;
