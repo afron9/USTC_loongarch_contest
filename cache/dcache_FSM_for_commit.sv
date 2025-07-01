@@ -12,7 +12,8 @@ module dcache_FSM(
   output logic        write_willing,
   output logic        clear_miss,
   output logic [2:0]  index_sel,
-  output logic        reserved_time
+  output logic        reserved_time,
+  output logic        bram_enable
 );
 
   localparam IDLE = 3'd0,
@@ -32,6 +33,7 @@ module dcache_FSM(
   assign index_sel[0] = ~(reserved_time | index_sel[2]);
   assign index_sel[1] = reserved_time;
   assign index_sel[2] = (cs == CLEAR_MISS);
+  assign bram_enable = (read_willing & ~refill_enable) | (write_willing & ~replace_enable);
 
   always @(posedge clk) begin
     if (! rstn) begin
@@ -44,6 +46,7 @@ module dcache_FSM(
     case (cs) 
       IDLE: begin
         if (cacop_en) ns = CACOP;
+        else if (uncache) ns = REPLACE;
         else if (! hit & valid) 
           if (dirty) ns = REPLACE;
           else ns = REFILL;

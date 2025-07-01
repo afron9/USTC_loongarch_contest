@@ -24,7 +24,6 @@ module dcache_FSM(
              HANDLE_INDEX_S2 = 3'd5;
              
   logic [2:0] cs, ns;
-  logic uncache_read, uncache_write;
 
   assign read_willing = (cs == REFILL);
   assign write_willing = (cs == REPLACE);

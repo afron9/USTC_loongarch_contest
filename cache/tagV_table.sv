@@ -9,13 +9,10 @@ module tagV_table #(
   input  logic                     en_commit,
   input  logic [$clog2(DEPTH)-1:0] infer_addr,
   input  logic [WIDTH-1:0]         infer_write_data,
-  input  logic                     infer_way_sel,
   input  logic [WIDTH-2:0]         infer_read_tag,
   input  logic [$clog2(DEPTH)-1:0] commit_addr,
   input  logic [WIDTH-1:0]         commit_write_data,
-  input  logic                     commit_way_sel,
   input  logic [WIDTH-2:0]         commit_read_tag,
-  input  logic [1:0]               write_en,//两位分别对应两路使能
   output logic [1:0]               infer_hit,
   output logic [1:0]               commit_hit
 );
@@ -27,8 +24,8 @@ module tagV_table #(
   logic [$clog2(DEPTH)-1:0] addr_way0, addr_way1;
   logic wea_way0, wea_way1;
   
-  assign infer_hit[0] = (read_tag == infer_douta_way0[WIDTH-1:1]) && douta_way0[0];
-  assign infer_hit[1] = (read_tag == infer_douta_way1[WIDTH-1:1]) && douta_way1[0];
+  assign infer_hit[0] = (infer_read_tag == infer_douta_way0[WIDTH-1:1]) && douta_way0[0];
+  assign infer_hit[1] = (infer_read_tag == infer_douta_way1[WIDTH-1:1]) && douta_way1[0];
   assign commit_hit[0] = (commit_read_tag == commit_douta_way0[WIDTH-1:1]) && commit_douta_way0[0];
   assign commit_hit[1] = (commit_read_tag == commit_douta_way1[WIDTH-1:1]) && commit_douta_way1[0];
 
