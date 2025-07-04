@@ -21,6 +21,7 @@ module dcache_top (
   input logic         DMW1_PLV3,
   input logic  [1:0]  TLB_MAT,
   output logic [31:0] rdata,
+  output logic        rdata_valid,
   output logic        miss_infer,
   output logic        miss_sb
 );
@@ -94,6 +95,30 @@ module dcache_top (
     .write_willing(write_willing),
     .miss(miss),
     .exception_ADEF(exception_ADEF)
+  );
+
+  store_buffer  store_buffer_inst (
+    .clk(clk),
+    .rstn(rstn),
+    .lookup_addr(lookup_addr),
+    .lookup_valid(lookup_valid),
+    .enq_addr(enq_addr),
+    .enq_data(enq_data),
+    .enq_strb(enq_strb),
+    .enq_valid(enq_valid),
+    .enq_uncache(enq_uncache),
+    .commit(commit),
+    .finish(finish),
+    .flush(flush),
+    .deq_ready(deq_ready),
+    .deq_data(deq_data),
+    .deq_addr(deq_addr),
+    .deq_strb(deq_strb),
+    .deq_valid(deq_valid),
+    .deq_uncache(deq_uncache),
+    .enq_ready(enq_ready),
+    .read_data(read_data),
+    .found(found)
   );
   
 endmodule

@@ -14,22 +14,6 @@ HANDLE_INDEX_S2：处理INDEX_S2，cache流水将在下个周期给出INDEX_S2�
 
 ## 模块组成
 
-tagV表，data表：bram实现
-
-dirty表，use表：寄存器堆实现
-
-request buffer：将请求信息保存下来
-
-miss buffer：记录缺失cache行准备要替换的路信息，以及已经从AXI总线返回了几个32位数据
-
-write buffer：内部维护状态机，在写操作命中cache时启动，寄存要写入的way、index、offset和wdata，然后使用寄存后的值写入cache中
-
-tag compare数据通路
-
-data select数据通路
-
-refresh use数据通路
-
 
 |                         | LOOK_UP        | Hit Write            | Replace          | Refill                 |
 | ----------------------- | -------------- | -------------------- | ---------------- | ---------------------- |

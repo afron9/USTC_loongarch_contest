@@ -109,7 +109,7 @@ reg eptyn;  // 非空标志
                     fulln <= 1'b1; // 清空时非满
                 end
                 else if(enq_valid) begin
-                    fulln <= ~(tptrNxt & hptrNxt); 
+                    fulln <= ~(|(tptrNxt & hptrNxt)); 
                 end
                 else if(deq_ready) begin
                     fulln <= 1'b1;
@@ -127,7 +127,7 @@ reg eptyn;  // 非空标志
                 eptyn <= (PREG || IQ) ? 1'b1 : 1'b0; // 清空时根据PREG和IQ决定是否为空
             end
             else if(deq_ready) begin
-                eptyn <= ~(hptrNxt & tptrNxt); // 出队后判断是否为空
+                eptyn <= ~(|(hptrNxt & tptrNxt)); // 出队后判断是否为空
             end
             else if(enq_valid) begin
                 eptyn <= 1'b0; // 入队时非空
