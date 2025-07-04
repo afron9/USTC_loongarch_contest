@@ -4,6 +4,10 @@
 `define Preg_FL_Depth 12
 `define Preg_FL_Width 7
 
+`define FUNC_WIDTH 5
+
+`define ISSUE_Q_WIDTH 106
+
 `define TIME_TID 5'b00000
 `define TIME_TVL 5'b00001
 `define TIME_TVH 5'b00010
@@ -29,5 +33,4 @@
 `define NO_DEFINE 5'b10110
 `define NO_RESULT 5'b10111
 
-`define FUNC_WIDTH 5
 
