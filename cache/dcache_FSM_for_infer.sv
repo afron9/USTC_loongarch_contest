@@ -1,12 +1,10 @@
-module dcache_FSM(
+module dcache_FSM_for_infer(
   input  logic        clk, rstn,
   input  logic        valid,
-  input  logic        cacop_en,
   input  logic        uncache,
-  input  logic        cacop_finish,
   input  logic        refill_enable,
   input  logic        replace_enable,
-  input  logic        hit,
+  input  logic        miss,
   input  logic        dirty,
   output logic        read_willing,
   output logic        write_willing,
@@ -17,12 +15,11 @@ module dcache_FSM(
 );
 
   localparam IDLE = 3'd0,
-             CACOP = 3'd1,
-             REPLACE = 3'd2,
-             REFILL = 3'd3,
-             CLEAR_MISS = 3'd4,
-             HANDLE_INDEX_S2 = 3'd5;
-             
+             REPLACE = 3'd1,
+             REFILL = 3'd2,
+             CLEAR_MISS = 3'd3,
+             HANDLE_INDEX_S2 = 3'd4;
+
   logic [2:0] cs, ns;
 
   assign read_willing = (cs == REFILL);
@@ -32,7 +29,7 @@ module dcache_FSM(
   assign index_sel[0] = ~(reserved_time | index_sel[2]);
   assign index_sel[1] = reserved_time;
   assign index_sel[2] = (cs == CLEAR_MISS);
-  assign bram_enable = (read_willing & ~refill_enable) | (write_willing & ~replace_enable);
+  assign bram_enable = ~((read_willing & ~refill_enable) | (write_willing & ~replace_enable));
 
 
   always @(posedge clk) begin
@@ -45,9 +42,8 @@ module dcache_FSM(
   always @(*) begin
     case (cs) 
       IDLE: begin
-        if (cacop_en) ns = CACOP;
-        else if (uncache) ns = REFILL;
-        else if (! hit & valid) 
+        if (uncache) ns = REFILL;
+        else if (miss & valid) 
           if (dirty) ns = REPLACE;
           else ns = REFILL;
         else ns = IDLE;
@@ -61,10 +57,12 @@ module dcache_FSM(
         else ns = REFILL;
       end
       CLEAR_MISS: ns = HANDLE_INDEX_S2;
-      HANDLE_INDEX_S2: ns = IDLE;
-      CACOP: begin
-        if (cacop_finish) ns = IDLE;
-        else ns = CACOP;
+      HANDLE_INDEX_S2: begin
+        if (uncache) ns = REFILL;
+        else if (miss & valid)
+          if (dirty) ns = REPLACE;
+          else ns = REFILL;
+        else ns = IDLE;
       end
     endcase
   end

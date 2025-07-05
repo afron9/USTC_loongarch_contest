@@ -1,5 +1,0 @@
-## 操作dcache的cacop
-
-当cacop到达dcache时，将其视为一条普通的store指令送给storebuffer，在storebuffer中打上cacop的标记，每当storebuffer接受commit信号时，检测当前指令是否被打上了cacop标记，如果被打上了标记，则拉高handling_cacop，此时不再接收commit和enq_valid，等待cacop前面的store指令以及自身完全写入内存时，由dcache发送cacop_finish给storebuffer，storebuffer将handling_cacop拉低，重新开始接收commit和enq_valid
-
-在dcache内部，由一个专门的状态CACOP处理cacop指令

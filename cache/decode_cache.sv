@@ -7,7 +7,7 @@ module decode_cache (
   output logic       sign_extend_infer,
   output logic       valid_infer,
   output logic       valid_sb,
-  output logic       llbit
+  output logic       llbit_check
 );
 
   assign load_type_infer[0] = code[6] & ~code[7];
@@ -18,6 +18,6 @@ module decode_cache (
   assign sign_extend_infer = code[5];
   assign valid_infer = (code[5] | code[10]) & valid;
   assign valid_sb = ~valid_infer & valid;
-  assign llbit = code[4] | code[9];
+  assign llbit_check = code[4];
 
 endmodule

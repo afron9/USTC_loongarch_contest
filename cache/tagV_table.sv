@@ -13,6 +13,7 @@ module tagV_table #(
   input  logic [$clog2(DEPTH)-1:0] commit_addr,
   input  logic [WIDTH-1:0]         commit_write_data,
   input  logic [WIDTH-2:0]         commit_read_tag,
+  input  logic                     cacop_operate_only_tag,
   output logic [1:0]               infer_hit,
   output logic [1:0]               commit_hit
 );
@@ -43,6 +44,7 @@ module tagV_table #(
     .web(commit_write_en[0]),
     .ena(en_infer),
     .enb(en_commit),
+    .cacop_operate_only_tag(cacop_operate_only_tag),
     .douta(infer_douta_way0),
     .doutb(commit_douta_way0)
   );
@@ -61,6 +63,7 @@ module tagV_table #(
     .web(commit_write_en[1]),
     .ena(en_infer),
     .enb(en_commit),
+    .cacop_operate_only_tag(cacop_operate_only_tag),
     .douta(infer_douta_way1),
     .doutb(commit_douta_way1)
   );

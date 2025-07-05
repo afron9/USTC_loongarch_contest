@@ -13,6 +13,7 @@
    input web,                            // Port B write enable
    input ena,                            // Port A RAM Enable, for additional power savings, disable port when not in use
    input enb,                            // Port B RAM Enable, for additional power savings, disable port when not in use
+   input cacop_operate_only_tag,
    output [RAMWIDTH-1:0] douta,         // Port A RAM output data
    output [RAMWIDTH-1:0] doutb          // Port B RAM output data
  );
@@ -31,15 +32,15 @@
  
    always @(posedge clka)
      if (ena) begin
-       if (wea)
-         BRAM[addra] <= dina;
+       if (wea) BRAM[addra] <= dina;
        ramDataA <= BRAM[addra];
      end
  
    always @(posedge clka)
      if (enb) begin
        if (web)
-         BRAM[addrb] <= dinb;
+        if (cacop_operate_only_tag) BRAM[addrb][RAMWIDTH-1:1] <= dinb[RAMWIDTH-1:1];
+        else BRAM[addrb] <= dinb;
        ramDataB <= BRAM[addrb];
      end
  
