@@ -9,8 +9,7 @@ module dcache_FSM_for_infer(
   output logic        read_willing,
   output logic        write_willing,
   output logic        clear_miss,
-  output logic [2:0]  index_sel,
-  output logic        reserved_time,
+  output logic [1:0]  index_sel,
   output logic        bram_enable
 );
 
@@ -26,9 +25,8 @@ module dcache_FSM_for_infer(
   assign write_willing = (cs == REPLACE);
   assign clear_miss = read_willing & refill_enable;
   assign reserved_time = (cs == HANDLE_INDEX_S2);
-  assign index_sel[0] = ~(reserved_time | index_sel[2]);
-  assign index_sel[1] = reserved_time;
-  assign index_sel[2] = (cs == CLEAR_MISS);
+  assign index_sel[0] = (cs == CLEAR_MISS);
+  assign index_sel[1] = clear_miss;
   assign bram_enable = ~((read_willing & ~refill_enable) | (write_willing & ~replace_enable));
 
 
@@ -43,7 +41,7 @@ module dcache_FSM_for_infer(
     case (cs) 
       IDLE: begin
         if (uncache) ns = REFILL;
-        else if (miss & valid) 
+        else if (miss) 
           if (dirty) ns = REPLACE;
           else ns = REFILL;
         else ns = IDLE;
@@ -59,7 +57,7 @@ module dcache_FSM_for_infer(
       CLEAR_MISS: ns = HANDLE_INDEX_S2;
       HANDLE_INDEX_S2: begin
         if (uncache) ns = REFILL;
-        else if (miss & valid)
+        else if (miss)
           if (dirty) ns = REPLACE;
           else ns = REFILL;
         else ns = IDLE;

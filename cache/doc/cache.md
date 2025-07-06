@@ -35,7 +35,6 @@ HANDLE_INDEX_S2：处理INDEX_S2，cache流水将在下个周期给出INDEX_S2�
 
 地址非对齐异常均在给出地址当周期抛出，异常的store指令无需进入storebuffer
 
-
 ## 潜在的优化
 
-在发生load-hit-store时，如果在storebuffer中找到了所需的全部字节但dcache却Miss了，其实这时就可以将这个cache行从主存中调出，此时可以隐藏一部分cachemiss时间
+目前FSM在第二级流水，到时候比较斟酌之后可能将FSM放入第三级流水

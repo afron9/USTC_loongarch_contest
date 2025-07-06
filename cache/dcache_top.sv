@@ -34,21 +34,23 @@ module dcache_top (
   output logic        rdata_valid,
   output logic        miss,
   output logic        exception_ADEF,
-  output logic        enq_ready
+  output logic        exception_ADEM,
+  output logic        enq_ready,
+  output logic        handling_cacop
 );
 
   logic [1:0] load_type_infer, store_type_sb;
-  logic       cacop_en_sb, sign_extend_infer, valid_infer, valid_sb, llbit;
-  logic [29-$clog2(D_CACHE_LINE_NUM)-$clog2(D_CACHE_LINE_SIZE):0] tag, tag_sb;
-  logic [$clog2(D_CACHE_LINE_NUM)-1:0] index, index_sb;
-  logic [$clog2(D_CACHE_LINE_SIZE)-1:0] offset, offset_sb;
-  logic [1:0] byte_offset, byte_offset_sb;
-  logic finish;
+  logic cacop_en_sb, sign_extend_infer, valid_infer, valid_sb, llbit;
+  logic [29-$clog2(D_CACHE_LINE_NUM)-$clog2(D_CACHE_LINE_SIZE):0] tag_infer, tag_sb;
+  logic [$clog2(D_CACHE_LINE_NUM)-1:0] index_infer, index_sb;
+  logic [$clog2(D_CACHE_LINE_SIZE)-1:0] offset_infer, offset_sb;
+  logic [1:0] byte_offset_infer, byte_offset_sb;
+  logic cacop_finish;
 
-  assign tag = addr[31:$clog2(D_CACHE_LINE_NUM)+$clog2(D_CACHE_LINE_SIZE)+2];
-  assign index = addr[$clog2(D_CACHE_LINE_SIZE)+$clog2(D_CACHE_LINE_NUM)+1:$clog2(D_CACHE_LINE_SIZE)+2];
-  assign offset = addr[$clog2(D_CACHE_LINE_SIZE)+1:2];
-  assign byte_offset = addr[1:0];
+  assign tag_infer = addr[31:$clog2(D_CACHE_LINE_NUM)+$clog2(D_CACHE_LINE_SIZE)+2];
+  assign index_infer = addr[$clog2(D_CACHE_LINE_SIZE)+$clog2(D_CACHE_LINE_NUM)+1:$clog2(D_CACHE_LINE_SIZE)+2];
+  assign offset_infer = addr[$clog2(D_CACHE_LINE_SIZE)+1:2];
+  assign byte_offset_infer = addr[1:0];
 
   logic uncache;
 
@@ -60,9 +62,7 @@ module dcache_top (
   logic llbit_check;
   logic [3:0] found;
   logic [31:0] read_data;
-  logic miss_infer, miss_commit;
-
-  assign miss = miss_infer;
+  logic miss_commit;
 
   always @(*) begin
     if (store_type_sb[1]) begin
@@ -95,6 +95,13 @@ module dcache_top (
     .llbit_check(llbit_check)
   );
 
+  logic valid_commit;
+  logic [3:0] strb_commit;
+  logic [31:0] wdata;
+  logic cacop_en_commit;
+  logic [4:0] cacop_code;
+  logic uncache_commit;
+
   dcache # (
     .D_CACHE_LINE_NUM(`D_CACHE_LINE_NUM),
     .D_CACHE_LINE_SIZE(`D_CACHE_LINE_SIZE)
@@ -104,16 +111,21 @@ module dcache_top (
     .rstn(rstn),
     .valid_infer(valid_infer),
     .valid_commit(valid_commit),
-    .tag(tag),
-    .index(index),
-    .offset(offset),
-    .byte_offset(byte_offset),
+    .tag_infer(tag_infer),
+    .tag_commit(tag_commit),
+    .index_infer(index_infer),
+    .index_commit(index_commit),
+    .offset_infer(offset_infer),
+    .offset_commit(offset_commit),
+    .byte_offset_infer(byte_offset_infer),
+    .byte_offset_commit(byte_offset_commit),
     .load_type_infer(load_type_infer),
     .strb_commit(strb_commit),
     .wdata(wdata),
     .cacop_en_commit(cacop_en_commit),
     .cacop_code(cacop_code),
-    .uncache(uncache),
+    .uncache_infer(uncache),
+    .uncache_commit(uncache_commit),
     .sign_extend_infer(sign_extend_infer),
     .refill_enable(refill_enable),
     .replace_enable(replace_enable),
@@ -128,8 +140,10 @@ module dcache_top (
     .axi_read_addr(axi_read_addr),
     .read_willing(read_willing),
     .write_willing(write_willing),
-    .miss(miss),
-    .finish_sb(finish_sb)
+    .miss_infer(miss),
+    .miss_commit(miss_commit),
+    .finish_sb(finish_sb),
+    .cacop_finish(cacop_finish)
   );
 
   store_buffer  store_buffer_inst (
@@ -147,17 +161,17 @@ module dcache_top (
     .enq_cacop_code(cacop_code),
     .llbit_value(llbit_value),
     .commit(commit),
-    .finish(finish),
+    .finish(finish_sb),
     .flush(flush),
     .deq_ready(~miss_commit),
     .cacop_finish(cacop_finish),
-    .deq_data(deq_data),
+    .deq_data(wdata),
     .deq_addr(deq_addr),
-    .deq_strb(deq_strb),
-    .real_deq_valid(real_deq_valid),
-    .deq_uncache(deq_uncache),
-    .deq_cacop(deq_cacop),
-    .deq_cacop_code(deq_cacop_code),
+    .deq_strb(strb_commit),
+    .real_deq_valid(valid_commit),//real的意思是排除掉了无效的SC.W
+    .deq_uncache(uncache_commit),
+    .deq_cacop(cacop_en_commit),
+    .deq_cacop_code(cacop_code),
     .enq_ready(enq_ready),
     .read_data(read_data),
     .found(found),

@@ -11,8 +11,8 @@ module dcache_FSM(
   output logic        read_willing,
   output logic        write_willing,
   output logic        clear_miss,
-  output logic [2:0]  index_sel,
-  output logic        reserved_time
+  output logic [1:0]  index_sel,
+  output logic        miss_caused_by_cacop
 );
 
   localparam IDLE = 3'd0,
@@ -22,16 +22,13 @@ module dcache_FSM(
              HANDLE_INDEX_S2 = 3'd4;
 
   logic [2:0] cs, ns;
-  logic uncache_read, uncache_write;
-  logic miss_caused_by_cacop;
 
   assign read_willing = (cs == REFILL);
   assign write_willing = (cs == REPLACE);
   assign clear_miss = (read_willing & refill_enable) | (replace_enable & write_willing & (uncache | cacop_en));
   assign reserved_time = (cs == HANDLE_INDEX_S2);
-  assign index_sel[0] = ~(clear_miss | index_sel[2]);
+  assign index_sel[0] = (cs == CLEAR_MISS);
   assign index_sel[1] = clear_miss;
-  assign index_sel[2] = (cs == CLEAR_MISS);
   assign miss_caused_by_cacop = cacop_en & (ns == REPLACE);
 
   always @(posedge clk) begin
@@ -58,7 +55,7 @@ module dcache_FSM(
             default: ns = IDLE;
           endcase
         end
-        else if (miss & valid) 
+        else if (miss) 
           if (dirty) ns = REPLACE;
           else ns = REFILL;
         else ns = IDLE;
@@ -90,7 +87,7 @@ module dcache_FSM(
             default: ns = IDLE;
           endcase
         end
-        else if (miss & valid)
+        else if (miss)
           if (dirty) ns = REPLACE;
           else ns = REFILL;
         else ns = IDLE;

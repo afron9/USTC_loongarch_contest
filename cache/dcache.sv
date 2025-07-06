@@ -18,7 +18,8 @@ module dcache #(
   input  logic [31:0] wdata,
   input  logic cacop_en_commit,
   input  logic [1:0] cacop_code,//传到这里的cacop_code是第4、3位
-  input  logic uncache,
+  input  logic uncache_infer,
+  input  logic uncache_commit,
   input  logic sign_extend_infer,
   input  logic refill_enable,
   input  logic replace_enable,
@@ -35,20 +36,22 @@ module dcache #(
   output logic write_willing,
   output logic miss_infer, //一定要注意cache miss的时序，不能让它从状态机的组合逻辑出来
   output logic miss_commit,
-  output logic finish_sb
+  output logic finish_sb,
+  output logic cacop_finish
 );
 
   assign rdata_valid = valid_buf2_infer & ~miss_infer;
   assign finish_sb = valid_buf2_commit & ~miss_commit;
+  assign cacop_finish = finish_sb & cacop_en_buf2_commit;
 
   logic cacop_en_commit;
-  logic uncache_infer, uncache_commit, hit_infer, hit_commit, dirty_infer, dirty_commit;
+  logic uncache_infer, uncache_commit, dirty_infer, dirty_commit;
+  logic [1:0] hit_infer, hit_commit;
   logic read_willing_infer, read_willing_commit, write_willing_infer, write_willing_commit;
   logic clear_miss_infer, clear_miss_commit;
-  logic [2:0] index_sel_infer, index_sel_commit;
-  //当index_sel_infer[1]和[2]为1时分别处于流水线补救的两个阶段
+  logic [1:0] index_sel_infer, index_sel_commit;
+  //当index_sel_infer[0]和[1]为1时分别处于流水线补救的两个阶段
   logic bram_enable_infer;
-  logic reserved_time_infer, reserved_time_commit;
   logic refill_enable_infer, refill_enable_commit, replace_enable_infer, replace_enable_commit;
 
   logic cacop_code0, cacop_code1, cacop_code2;
@@ -87,22 +90,11 @@ module dcache #(
     .axi_read_addr(axi_read_addr)
   );
 
-  logic fsm_sel_valid_infer, fsm_sel_valid_commit, fsm_sel_uncache_infer, fsm_sel_uncache_commit;
-  logic fsm_sel_cacop_en_commit;
-  logic [4:0] fsm_sel_cacop_code_commit;
-
-  assign fsm_sel_valid_infer = index_sel_infer[1] ? valid_buf1_infer : valid_infer;
-  assign fsm_sel_valid_commit = index_sel_commit[1] ? valid_buf1_commit : valid_commit;
-  assign fsm_sel_uncache_infer = index_sel_infer[1] ? uncache_buf1_infer : uncache_infer;
-  assign fsm_sel_uncache_commit = index_sel_commit[1] ? uncache_buf1_commit : uncache_commit;
-  assign fsm_sel_cacop_en_commit = index_sel_commit[1] ? cacop_en_buf1_commit : cacop_en_commit;
-  assign fsm_sel_cacop_code_commit = index_sel_commit[1] ? cacop_code_buf1 : cacop_code;
-
   dcache_FSM  dcache_FSM_for_infer (
     .clk(clk),
     .rstn(rstn),
-    .valid(fsm_sel_valid_infer),
-    .uncache(fsm_sel_uncache_infer),
+    .valid(valid_buf1_infer),
+    .uncache(uncache_buf1_infer),
     .refill_enable(refill_enable_infer),
     .replace_enable(replace_enable_infer),
     .miss(miss_next_infer),
@@ -111,36 +103,35 @@ module dcache #(
     .write_willing(write_willing_infer),
     .clear_miss(clear_miss_infer),
     .index_sel(index_sel_infer),
-    .reserved_time(reserved_time_infer),
     .read_enable(bram_enable_infer)
   );
 
   dcache_FSM  dcache_FSM_for_commit (
     .clk(clk),
     .rstn(rstn),
-    .valid(fsm_sel_valid_commit),
-    .cacop_en(fsm_sel_cacop_en_commit),
-    .uncache(fsm_sel_uncache_commit),
+    .valid(valid_buf1_commit),
+    .cacop_en(cacop_en_buf1_commit),
+    .uncache(uncache_buf1_commit),
     .refill_enable(refill_enable_commit),
     .replace_enable(replace_enable_commit),
     .miss(miss_next_commit),
     .dirty(dirty_commit),
-    .cacop_code(fsm_sel_cacop_code_commit),
+    .cacop_code(cacop_code_buf1_commit),
     .read_willing(read_willing_commit),
     .write_willing(write_willing_commit),
     .clear_miss(clear_miss_commit),
-    .index_sel(index_sel_commit),
-    .reserved_time(reserved_time_commit)
+    .index_sel(index_sel_commit)
   );
 
   logic miss_next_infer, miss_next_commit;
+  logic real_miss_infer, real_miss_commit;
   logic miss_caused_by_cacop;
 
-  assign miss_next_infer = index_sel_infer[0] ? (((~(|hit_infer) | uncache_buf1_infer) & ~load_need_byte_enough) & valid_buf1_infer) :
-                                                (((~(|hit_infer) | uncache_buf2_infer) & ~load_need_byte_enough) & valid_buf2_infer);
+  assign miss_next_infer = ((~(|hit_infer) | uncache_buf1_infer) & ~load_need_byte_enough) & valid_buf1_infer;
+  assign miss_next_commit = (~(|hit_commit) | uncache_buf1_commit & ~load_need_byte_enough_reserved) & valid_buf1_commit;
 
-  assign miss_next_commit = index_sel_commit[0] ? ((~(|hit_commit) | uncache_buf1_commit & ~load_need_byte_enough_reserved) & valid_buf1_commit) :
-                                                  (((~(|hit_commit) | uncache_buf2_commit) & ~load_need_byte_enough_reserved) & valid_buf2_commit);
+  assign real_miss_infer = miss_infer | index_sel_infer[0];
+  assign real_miss_commit = miss_commit | index_sel_commit[0];
 
   always @(posedge clk) begin
     if (! rstn) miss_infer <= 1'b0;
@@ -179,7 +170,7 @@ module dcache #(
   request_buffer_1_infer (
     .clk(clk),
     .rstn(rstn | ~flush),
-    .we(~miss_infer),
+    .we(~miss_infer | index_sel_infer[1]),
     .din({valid_infer, index_infer, offset_infer, tag_infer, uncache, byte_offset_infer, load_type_infer, 
           sign_extend_infer, store_buffer_found_data, found_infer}),
     .dout({valid_buf1_infer, index_buf1_infer, offset_buf1_infer, tag_buf1_infer, 
@@ -230,7 +221,6 @@ module dcache #(
   logic [$clog2(D_CACHE_LINE_NUM)-1:0] index_sel_value_reg_infer, index_sel_value_reg_commit;
   logic [3:0] strb_sel_value_commit;
   logic [$clog2(D_CACHE_LINE_SIZE)-1:0] offset_sel_value_infer, offset_sel_value_commit;
-  logic [31-$clog2(D_CACHE_LINE_NUM)-$clog2(D_CACHE_LINE_SIZE):0] tag_sel_value_infer, tag_sel_value_commit;
   logic [1:0] data_table_write_en_infer, data_table_write_en_commit, tagV_table_write_en_infer, tagV_table_write_en_commit, 
         dirty_table_write_en_infer, dirty_table_write_en_commit, use_table_write_en_infer, use_table_write_en_commit;
   logic [31:0] data_table_write_data_commit;
@@ -243,81 +233,65 @@ module dcache #(
   logic [1:0] cacop_tagV_table_write_en;
 
   always @(*) begin
-    if (index_sel_infer[0]) begin
-      index_sel_value_dram_infer = index_infer;
-      index_sel_value_reg_infer = index_buf1_infer;
-      offset_sel_value_infer = offset_infer;
-      tag_sel_value_infer = tag_buf1_infer;
-      use_table_write_en_infer = {2{valid_buf1_infer & ~miss_infer & ~uncache_buf1_infer}} & hit_infer;
-    end
-    else if (index_sel_infer[1]) begin
-      index_sel_value_dram_infer = index_buf1_infer;
-      index_sel_value_reg_infer = index_buf1_infer;
-      offset_sel_value_infer = offset_buf1_infer;
-      tag_sel_value_infer = tag_buf1_infer;
-      use_table_write_en_infer = {2{valid_buf1_infer & ~miss_infer & ~uncache_buf1_infer}} & hit_infer;
-    end
-    else begin
-      index_sel_value_dram_infer = index_buf2_infer;
-      index_sel_value_reg_infer = index_buf2_infer;
-      offset_sel_value_infer = offset_buf2_infer;
-      tag_sel_value_infer = tag_buf2_infer;
-      use_table_write_en_infer = ~use_table_data_reserved_infer;
-    end
+    case (index_sel_infer)
+      2'b01: begin
+        index_sel_value_dram_infer = index_buf1_infer;
+        offset_sel_value_infer = offset_buf1_infer;
+        use_table_write_en_infer = 2'b00;
+      end
+      2'b10: begin
+        index_sel_value_dram_infer = index_buf2_infer;
+        offset_sel_value_infer = offset_buf2_infer;
+        use_table_write_en_infer = ~use_table_data_reserved_infer;
+      end
+      default: begin
+        index_sel_value_dram_infer = index_infer;
+        offset_sel_value_infer = offset_infer;
+        use_table_write_en_infer = {2{valid_buf1_infer & ~miss_infer & ~uncache_buf1_infer}} & hit_infer;
+      end
+    endcase
 
-    if (index_sel_commit[0]) begin
-      index_sel_value_tagV_commit = index_commit;
-      index_sel_value_data_commit = index_buf1_commit;
-      index_sel_value_reg_commit = index_buf1_commit;
-      strb_sel_value_commit = strb_commit;
-      offset_sel_value_commit = offset_commit;
-      tag_sel_value_commit = tag_commit;
-      data_table_write_en_commit = {2{valid_buf1_commit & ~miss_commit & ~uncache_buf1_commit & hit_commit}} & use_table_data_commit & ~cacop_en_buf1_commit;
-      data_table_write_data_commit = wdata;
-      dirty_table_write_data_commit = 1'b1;
-      use_table_write_en_commit = {2{valid_commit & ~miss_commit & ~uncache_commit}} & hit_commit & ~cacop_en_commit;
-      cacop_operate_only_tag = cacop_en_commit & cacop_code0 & valid_commit;
-      cacop_tagV_table_write_en = {byte_offset_commit[0], ~byte_offset_commit[0]};
-    end
-    else if (index_sel_commit[1]) begin
-      index_sel_value_tagV_commit = index_buf1_commit;
-      index_sel_value_data_commit = index_buf2_commit;
-      index_sel_value_reg_commit = index_buf2_commit;
-      strb_sel_value_commit = strb_buf1_commit;
-      offset_sel_value_commit = offset_buf1_commit;
-      tag_sel_value_commit = tag_buf1_commit;
-      data_table_write_en_commit = {2{valid_buf1_commit & ~miss_commit & ~uncache_buf1_commit & hit_commit}} & use_table_data_commit & ~cacop_en_buf1_commit;
-      data_table_write_data_commit = wdata_buf1_commit;
-      dirty_table_write_data_commit = 1'b1;
-      use_table_write_en_commit = {2{valid_buf1_commit & ~miss_commit & ~uncache_buf1_commit}} & hit_commit & ~cacop_en_buf1_commit;
-      cacop_operate_only_tag = cacop_en_buf1_commit & cacop_code0_buf1 & valid_buf1_commit;
-      cacop_tagV_table_write_en = {byte_offset_buf1_commit[0], ~byte_offset_buf1_commit[0]};
-    end
-    else begin
-      index_sel_value_data_commit = index_buf2_commit;
-      index_sel_value_tagV_commit = index_buf2_commit;
-      index_sel_value_reg_commit = index_buf2_commit;
-      strb_sel_value_commit = strb_buf2_commit;
-      offset_sel_value_commit = offset_buf2_commit;
-      tag_sel_value_commit = tag_buf2_commit;
-      data_table_write_en_commit = {2{~uncache_buf2_commit}} & use_table_data_reserved_commit;
-      data_table_write_data_commit = axi_rdata;
-      dirty_table_write_data_commit = 1'b0;
-      use_table_write_en_commit = ~use_table_data_reserved_commit;
-      cacop_operate_only_tag = 1'b0;
-      cacop_tagV_table_write_en = 2'b00;
-    end
+    case (index_sel_commit)
+      2'b01: begin
+        index_sel_value_tagV_commit = index_buf1_commit; 
+        data_table_write_en_commit = 2'b00;
+        use_table_write_en_commit = 2'b00;
+        cacop_operate_only_tag = cacop_en_buf1_commit & cacop_code0_buf1 & valid_buf1_commit;
+        cacop_tagV_table_write_en = {byte_offset_buf1_commit[0], ~byte_offset_buf1_commit[0]};
+      end 
+      2'b10: begin
+        index_sel_value_tagV_commit = index_buf2_commit;
+        data_table_write_en_commit = {2{~uncache_buf2_commit}} & use_table_data_reserved_commit;
+        use_table_write_en_commit = ~use_table_data_reserved_commit;
+        cacop_operate_only_tag = 1'b0;
+        cacop_tagV_table_write_en = 2'b00;
+      end
+      default: begin
+        index_sel_value_tagV_commit = index_commit;
+        data_table_write_en_commit = {2{valid_buf1_commit & ~miss_commit & ~uncache_buf1_commit & ~cacop_en_buf1_commit}} & hit_commit;
+        use_table_write_en_commit = {2{valid_commit & ~miss_commit & ~uncache_commit}} & hit_commit & ~cacop_en_commit;
+        cacop_operate_only_tag = cacop_en_commit & cacop_code0 & valid_commit;
+        cacop_tagV_table_write_en = {byte_offset_commit[0], ~byte_offset_commit[0]};
+      end
+    endcase
   end
 
   logic [31:0] read_data_way0, read_data_way1;
 
-  assign data_table_write_en_infer = {2{index_sel_infer[2] & ~uncache_buf2_infer}} & use_table_data_reserved_infer;
+  assign index_sel_value_data_commit = index_sel_commit[1] ? index_buf2_commit : index_buf1_commit;
+  assign index_sel_value_reg_infer = index_sel_infer[1] ? index_buf2_infer : index_buf1_infer;
+  assign index_sel_value_reg_commit = index_sel_value_data_commit;
+  assign strb_sel_value_commit = index_sel_commit[1] ? strb_buf2_commit : strb_buf1_commit;
+  assign offset_sel_value_commit = index_sel_commit[1] ? offset_buf1_commit : offset_buf2_commit;
+  assign data_table_write_en_infer = {2{index_sel_infer[1] & ~uncache_buf2_infer}} & ~use_table_data_reserved_infer;
+  assign data_table_write_data_commit = index_sel_commit[0] ? wdata_buf1 : axi_rdata;
   assign tagV_table_write_en_infer = data_table_write_en_infer;
-  assign tagV_table_write_en_commit = cacop_operate_only_tag ? cacop_tagV_table_write_en : ({2{index_sel_commit[2] & ~uncache_buf2_commit}} & use_table_data_reserved_commit);
+  assign tagV_table_write_en_commit = cacop_operate_only_tag ? cacop_tagV_table_write_en : ({2{index_sel_commit[1] & ~uncache_buf2_commit}} & ~use_table_data_reserved_commit);
   assign tagV_table_write_data_infer = {1'b1, tag_buf2_infer};
   assign tagV_table_write_data_commit = cacop_operate_only_tag ? {(31-$clog2(D_CACHE_LINE_NUM)-$clog2(D_CACHE_LINE_SIZE)){1'b0}} : {1'b1, tag_buf2_commit};
-  assign dirty_table_write_en_infer = {2{index_sel_infer[2] & ~uncache_buf2_infer}} & use_table_data_reserved_infer;
+  assign dirty_table_write_en_infer = {2{index_sel_infer[1] & ~uncache_buf2_infer}} & ~use_table_data_reserved_infer;
   assign dirty_table_write_data_infer = 1'b0;
+  assign dirty_table_write_data_commit = ~index_sel_infer[1];
   assign dirty_table_write_en_commit = data_table_write_en_commit;
 
   data_table # (
@@ -336,7 +310,7 @@ module dcache #(
     .commit_addr(index_sel_value_data_commit),
     .commit_offset(offset_sel_value_commit),
     .commit_write_data(data_table_write_data_commit),
-    .commit_strb(commit_strb),
+    .commit_strb(strb_sel_value_commit),
     .read_data_way0(read_data_way0),
     .read_data_way1(read_data_way1)
   );
@@ -353,10 +327,10 @@ module dcache #(
     .en_commit(bram_enable_commit),
     .infer_addr(index_sel_value_dram_infer),
     .infer_write_data(tagV_table_write_data_infer),
-    .infer_read_tag(tag_sel_value_infer),
+    .infer_read_tag(tag_buf1_infer),
     .commit_addr(index_sel_value_tagV_commit),
     .commit_write_data(tagV_table_write_data_commit),
-    .commit_read_tag(tag_sel_value_commit),
+    .commit_read_tag(tag_buf1_commit),
     .cacop_operate_only_tag(cacop_operate_only_tag),
     .infer_hit(hit_infer),
     .commit_hit(hit_commit)
