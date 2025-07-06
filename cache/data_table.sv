@@ -10,7 +10,6 @@ module data_table #(
   input  logic [$clog2(DEPTH)-1:0]    infer_addr,
   input  logic [$clog2(WIDTH/32)-1:0] infer_offset,
   input  logic [WIDTH-1:0]            infer_write_data,
-  input  logic [3:0]                  infer_strb,
   input  logic [$clog2(DEPTH)-1:0]    commit_addr,
   input  logic [$clog2(WIDTH/32)-1:0] commit_offset,
   input  logic [31:0]                 commit_write_data,

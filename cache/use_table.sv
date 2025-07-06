@@ -16,7 +16,7 @@ module use_table #(
   integer i;
   initial begin
     for(i = 0; i < DEPTH; i = i + 1) begin
-        regs[i] = 2'b00;
+        regs[i] = 2'b01;
     end
   end
   
@@ -25,8 +25,8 @@ module use_table #(
   assign commit_use = regs[commit_addr];
 
   always @(posedge clk) begin
-    regs[infer_addr] <= infer_write_en;
-    regs[commit_addr] <= commit_write_en;
+    if (|infer_write_en) regs[infer_addr] <= infer_write_en;
+    if (|commit_write_en) regs[commit_addr] <= commit_write_en;
   end
     
 endmodule

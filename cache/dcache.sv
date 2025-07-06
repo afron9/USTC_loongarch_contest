@@ -46,6 +46,7 @@ module dcache #(
   logic read_willing_infer, read_willing_commit, write_willing_infer, write_willing_commit;
   logic clear_miss_infer, clear_miss_commit;
   logic [2:0] index_sel_infer, index_sel_commit;
+  //当index_sel_infer[1]和[2]为1时分别处于流水线补救的两个阶段
   logic bram_enable_infer;
   logic reserved_time_infer, reserved_time_commit;
   logic refill_enable_infer, refill_enable_commit, replace_enable_infer, replace_enable_commit;
@@ -160,7 +161,7 @@ module dcache #(
   logic [$clog2(D_CACHE_LINE_NUM)-1:0] index_buf1_infer, index_buf2_infer, index_buf1_commit, index_buf2_commit;
   logic [$clog2(D_CACHE_LINE_SIZE)-1:0] offset_buf1_infer, offset_buf2_infer, offset_buf1_commit, offset_buf2_commit;
   logic [31-$clog2(D_CACHE_LINE_NUM)-$clog2(D_CACHE_LINE_SIZE):0] tag_buf1_infer, tag_buf1_commit;
-  logic [3:0] strb_buf1_infer, strb_buf2_infer, strb_buf1_commit, strb_buf2_commit;
+  logic [3:0] strb_buf1_commit, strb_buf2_commit;
   logic [31:0] wdata_buf1_commit, wdata_buf2_commit;
   logic cacop_en_buf1_infer, cacop_en_buf1_commit;
   logic byte_offset_buf1_infer, byte_offset_buf2_infer, load_type_buf1_infer, load_type_buf2_infer;
@@ -225,8 +226,9 @@ module dcache #(
     .dout({index_buf2_commit, offset_buf2_commit, wdata_buf2_commit, strb_buf2_commit, uncache_buf2_commit, use_table_data_reserved_commit})
   );
 
-  logic [$clog2(D_CACHE_LINE_NUM)-1:0] index_sel_value_infer, index_sel_value_commit;
-  logic [3:0] strb_sel_value_infer, strb_sel_value_commit;
+  logic [$clog2(D_CACHE_LINE_NUM)-1:0] index_sel_value_dram_infer, index_sel_value_data_commit, index_sel_value_tagV_commit;
+  logic [$clog2(D_CACHE_LINE_NUM)-1:0] index_sel_value_reg_infer, index_sel_value_reg_commit;
+  logic [3:0] strb_sel_value_commit;
   logic [$clog2(D_CACHE_LINE_SIZE)-1:0] offset_sel_value_infer, offset_sel_value_commit;
   logic [31-$clog2(D_CACHE_LINE_NUM)-$clog2(D_CACHE_LINE_SIZE):0] tag_sel_value_infer, tag_sel_value_commit;
   logic [1:0] data_table_write_en_infer, data_table_write_en_commit, tagV_table_write_en_infer, tagV_table_write_en_commit, 
@@ -242,29 +244,31 @@ module dcache #(
 
   always @(*) begin
     if (index_sel_infer[0]) begin
-      index_sel_value_infer = index_infer;
-      strb_sel_value_infer = strb_infer;
+      index_sel_value_dram_infer = index_infer;
+      index_sel_value_reg_infer = index_buf1_infer;
       offset_sel_value_infer = offset_infer;
-      tag_sel_value_infer = tag_infer;
-      use_table_write_en_infer = {2{valid_infer & ~miss_infer & ~uncache}} & hit_infer; 
+      tag_sel_value_infer = tag_buf1_infer;
+      use_table_write_en_infer = {2{valid_buf1_infer & ~miss_infer & ~uncache_buf1_infer}} & hit_infer;
     end
     else if (index_sel_infer[1]) begin
-      index_sel_value_infer = index_buf1_infer;
-      strb_sel_value_infer = strb_buf1_infer;
+      index_sel_value_dram_infer = index_buf1_infer;
+      index_sel_value_reg_infer = index_buf1_infer;
       offset_sel_value_infer = offset_buf1_infer;
       tag_sel_value_infer = tag_buf1_infer;
       use_table_write_en_infer = {2{valid_buf1_infer & ~miss_infer & ~uncache_buf1_infer}} & hit_infer;
     end
     else begin
-      index_sel_value_infer = index_buf2_infer;
-      strb_sel_value_infer = strb_buf2_infer;
+      index_sel_value_dram_infer = index_buf2_infer;
+      index_sel_value_reg_infer = index_buf2_infer;
       offset_sel_value_infer = offset_buf2_infer;
       tag_sel_value_infer = tag_buf2_infer;
       use_table_write_en_infer = ~use_table_data_reserved_infer;
     end
 
     if (index_sel_commit[0]) begin
-      index_sel_value_commit = index_commit;
+      index_sel_value_tagV_commit = index_commit;
+      index_sel_value_data_commit = index_buf1_commit;
+      index_sel_value_reg_commit = index_buf1_commit;
       strb_sel_value_commit = strb_commit;
       offset_sel_value_commit = offset_commit;
       tag_sel_value_commit = tag_commit;
@@ -276,7 +280,9 @@ module dcache #(
       cacop_tagV_table_write_en = {byte_offset_commit[0], ~byte_offset_commit[0]};
     end
     else if (index_sel_commit[1]) begin
-      index_sel_value_commit = index_buf1_commit;
+      index_sel_value_tagV_commit = index_buf1_commit;
+      index_sel_value_data_commit = index_buf2_commit;
+      index_sel_value_reg_commit = index_buf2_commit;
       strb_sel_value_commit = strb_buf1_commit;
       offset_sel_value_commit = offset_buf1_commit;
       tag_sel_value_commit = tag_buf1_commit;
@@ -288,7 +294,9 @@ module dcache #(
       cacop_tagV_table_write_en = {byte_offset_buf1_commit[0], ~byte_offset_buf1_commit[0]};
     end
     else begin
-      index_sel_value_commit = index_buf2_commit;
+      index_sel_value_data_commit = index_buf2_commit;
+      index_sel_value_tagV_commit = index_buf2_commit;
+      index_sel_value_reg_commit = index_buf2_commit;
       strb_sel_value_commit = strb_buf2_commit;
       offset_sel_value_commit = offset_buf2_commit;
       tag_sel_value_commit = tag_buf2_commit;
@@ -322,11 +330,10 @@ module dcache #(
     .commit_write_en(data_table_write_en_commit),
     .en_infer(bram_enable_infer),
     .en_commit(data_table_write_en_commit),
-    .infer_addr(index_sel_value_infer),
+    .infer_addr(index_sel_value_dram_infer),
     .infer_offset(offset_sel_value_infer),
     .infer_write_data(axi_rdata),
-    .infer_strb(strb_sel_value_infer),
-    .commit_addr(index_sel_value_commit),
+    .commit_addr(index_sel_value_data_commit),
     .commit_offset(offset_sel_value_commit),
     .commit_write_data(data_table_write_data_commit),
     .commit_strb(commit_strb),
@@ -344,10 +351,10 @@ module dcache #(
     .commit_write_en(tagV_table_write_en_commit),
     .en_infer(bram_enable_infer),
     .en_commit(bram_enable_commit),
-    .infer_addr(index_sel_value_infer),
+    .infer_addr(index_sel_value_dram_infer),
     .infer_write_data(tagV_table_write_data_infer),
     .infer_read_tag(tag_sel_value_infer),
-    .commit_addr(index_sel_value_commit),
+    .commit_addr(index_sel_value_tagV_commit),
     .commit_write_data(tagV_table_write_data_commit),
     .commit_read_tag(tag_sel_value_commit),
     .cacop_operate_only_tag(cacop_operate_only_tag),
@@ -362,9 +369,9 @@ module dcache #(
     .clk(clk),
     .rstn(rstn),
     .write_en_infer(dirty_table_write_en_infer),
-    .infer_addr(index_sel_value_infer),
+    .infer_addr(index_sel_value_reg_infer),
     .write_en_commit(dirty_table_write_en_commit),
-    .commit_addr(index_sel_value_commit),
+    .commit_addr(index_sel_value_reg_commit),
     .infer_write_data(dirty_table_write_data_infer),
     .commit_write_data(dirty_table_write_data_commit),
     .infer_read_data(dirty_table_read_data_infer),
@@ -379,11 +386,14 @@ module dcache #(
     .rstn(rstn),
     .infer_write_en(use_table_write_en_infer),
     .commit_write_en(use_table_write_en_commit),
-    .infer_addr(index_sel_value_infer),
-    .commit_addr(index_sel_value_commit),
+    .infer_addr(index_sel_value_reg_infer),
+    .commit_addr(index_sel_value_reg_commit),
     .infer_use(use_table_data_infer),
     .commit_use(use_table_data_commit)
   );
+
+  assign dirty_infer = use_table_read_data_infer[0] ? dirty_table_read_data_infer[0] : dirty_table_read_data_infer[1];
+  assign dirty_commit = use_table_read_data_commit[0] ? dirty_table_read_data_commit[0] : dirty_table_read_data_commit[1];
 
   logic [31:0] rdata_sel_value, rdata_sel_value_buf, rdata_temp1, rdata_temp2, rdata_temp3;
 

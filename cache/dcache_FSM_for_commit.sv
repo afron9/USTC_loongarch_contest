@@ -29,8 +29,8 @@ module dcache_FSM(
   assign write_willing = (cs == REPLACE);
   assign clear_miss = (read_willing & refill_enable) | (replace_enable & write_willing & (uncache | cacop_en));
   assign reserved_time = (cs == HANDLE_INDEX_S2);
-  assign index_sel[0] = ~(reserved_time | index_sel[2]);
-  assign index_sel[1] = reserved_time;
+  assign index_sel[0] = ~(clear_miss | index_sel[2]);
+  assign index_sel[1] = clear_miss;
   assign index_sel[2] = (cs == CLEAR_MISS);
   assign miss_caused_by_cacop = cacop_en & (ns == REPLACE);
 
