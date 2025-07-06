@@ -16,3 +16,16 @@
 8. `Preg_FL_Width位OPreg
 9. 1位complete
 10. 1位NxtCmtEn
+
+
+## ROB 出队逻辑
+fifo_0_deq_valid ： 0号rob非空
+fifo_1_deq_valid :  1号rob非空
+fifo_2_deq_valid :  2号rob非空
+
+deq_0_valid_select：本次出队轮到的逻辑"rob 0"非空（对外输出）
+deq_1_valid_select: 本次出队轮到的逻辑"rob 1"非空（对外输出）
+
+fifo_0_deq_ready: 0号物理rob接收到的ready信号
+fifo_1_deq_ready: 1号物理rob接收到的ready信号
+fifo_2_deq_ready: 2号物理rob接收到的ready信号
