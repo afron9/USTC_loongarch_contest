@@ -14,21 +14,28 @@ module tagV_table #(
   input  logic [WIDTH-1:0]         commit_write_data,
   input  logic [WIDTH-2:0]         commit_read_tag,
   input  logic                     cacop_operate_only_tag,
+  input  logic                     cacop_operate_only_valid,
   output logic [1:0]               infer_hit,
-  output logic [1:0]               commit_hit
+  output logic [1:0]               commit_hit,
+  output logic [WIDTH-2:0]         infer_douta_tag_way0,
+  output logic [WIDTH-2:0]         infer_douta_tag_way1,
+  output logic [WIDTH-2:0]         commit_douta_tag_way0,
+  output logic [WIDTH-2:0]         commit_douta_tag_way1
 );
 
 //约定第0位为有效位，其余位为tag
 
   logic [WIDTH-1:0] infer_douta_way0, infer_douta_way1, commit_douta_way0, commit_douta_way1;
-  logic [WIDTH-1:0] dina_way0, dina_way1;
-  logic [$clog2(DEPTH)-1:0] addr_way0, addr_way1;
-  logic wea_way0, wea_way1;
-  
-  assign infer_hit[0] = (infer_read_tag == infer_douta_way0[WIDTH-1:1]) && douta_way0[0];
-  assign infer_hit[1] = (infer_read_tag == infer_douta_way1[WIDTH-1:1]) && douta_way1[0];
-  assign commit_hit[0] = (commit_read_tag == commit_douta_way0[WIDTH-1:1]) && commit_douta_way0[0];
-  assign commit_hit[1] = (commit_read_tag == commit_douta_way1[WIDTH-1:1]) && commit_douta_way1[0];
+
+  assign infer_douta_tag_way0 = infer_douta_way0[WIDTH-1:1];
+  assign infer_douta_tag_way1 = infer_douta_way1[WIDTH-1:1];
+  assign commit_douta_tag_way0 = commit_douta_way0[WIDTH-1:1];
+  assign commit_douta_tag_way1 = commit_douta_way1[WIDTH-1:1];
+
+  assign infer_hit[0] = (infer_read_tag == infer_douta_tag_way0) && infer_douta_way0[0];
+  assign infer_hit[1] = (infer_read_tag == infer_douta_tag_way1) && infer_douta_way1[0];
+  assign commit_hit[0] = (commit_read_tag == commit_douta_tag_way0) && commit_douta_way0[0];
+  assign commit_hit[1] = (commit_read_tag == commit_douta_tag_way1) && commit_douta_way1[0];
 
   tagV_bram # (
     .RAMWIDTH(WIDTH),
@@ -44,6 +51,7 @@ module tagV_table #(
     .web(commit_write_en[0]),
     .ena(en_infer),
     .enb(en_commit),
+    .cacop_operate_only_valid(cacop_operate_only_valid),
     .cacop_operate_only_tag(cacop_operate_only_tag),
     .douta(infer_douta_way0),
     .doutb(commit_douta_way0)
@@ -63,6 +71,7 @@ module tagV_table #(
     .web(commit_write_en[1]),
     .ena(en_infer),
     .enb(en_commit),
+    .cacop_operate_only_valid(cacop_operate_only_valid),
     .cacop_operate_only_tag(cacop_operate_only_tag),
     .douta(infer_douta_way1),
     .doutb(commit_douta_way1)

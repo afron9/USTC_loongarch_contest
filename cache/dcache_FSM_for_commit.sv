@@ -1,18 +1,17 @@
-module dcache_FSM(
+module dcache_FSM_for_commit (
   input  logic        clk, rstn,
-  input  logic        valid,
   input  logic        cacop_en,
   input  logic        uncache,
   input  logic        refill_enable,
   input  logic        replace_enable,
   input  logic        miss,
   input  logic        dirty,
-  input  logic [1:0]  cacop_code,
+  input  logic        able_complement_cacop,
   output logic        read_willing,
   output logic        write_willing,
   output logic        clear_miss,
   output logic [1:0]  index_sel,
-  output logic        miss_caused_by_cacop
+  output logic        bram_enable
 );
 
   localparam IDLE = 3'd0,
@@ -26,10 +25,9 @@ module dcache_FSM(
   assign read_willing = (cs == REFILL);
   assign write_willing = (cs == REPLACE);
   assign clear_miss = (read_willing & refill_enable) | (replace_enable & write_willing & (uncache | cacop_en));
-  assign reserved_time = (cs == HANDLE_INDEX_S2);
   assign index_sel[0] = (cs == CLEAR_MISS);
   assign index_sel[1] = clear_miss;
-  assign miss_caused_by_cacop = cacop_en & (ns == REPLACE);
+  assign bram_enable = ~((read_willing & ~refill_enable) | (write_willing & ~replace_enable));
 
   always @(posedge clk) begin
     if (! rstn) begin
@@ -43,17 +41,8 @@ module dcache_FSM(
       IDLE: begin
         if (uncache) ns = REPLACE;
         else if (cacop_en) begin
-          case (cacop_code)
-            2'b01: begin
-              if (dirty) ns = REPLACE;
-              else ns = IDLE;
-            end
-            2'b10: begin
-              if (~miss & dirty) ns = REPLACE;
-              else ns = IDLE;
-            end
-            default: ns = IDLE;
-          endcase
+          if (miss & able_complement_cacop) ns = REPLACE;
+          else ns = IDLE;
         end
         else if (miss) 
           if (dirty) ns = REPLACE;
@@ -72,26 +61,8 @@ module dcache_FSM(
         else ns = REFILL;
       end
       CLEAR_MISS: ns = HANDLE_INDEX_S2;
-      HANDLE_INDEX_S2: begin
-        if (uncache) ns = REFILL;
-        else if (cacop_en) begin
-          case (cacop_code)
-            2'b01: begin
-              if (dirty) ns = REPLACE;
-              else ns = IDLE;
-            end
-            2'b10: begin
-              if (~miss & dirty) ns = REPLACE;
-              else ns = IDLE;
-            end
-            default: ns = IDLE;
-          endcase
-        end
-        else if (miss)
-          if (dirty) ns = REPLACE;
-          else ns = REFILL;
-        else ns = IDLE;
-      end
+      HANDLE_INDEX_S2: ns = IDLE;
+      default: ns = IDLE;
     endcase
   end
 endmodule

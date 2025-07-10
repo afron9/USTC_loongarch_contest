@@ -6,7 +6,7 @@ module register#(
     output reg [WIDTH-1:0] dout
     );
     always @(posedge clk) begin
-        if(!rstn) dout <= 0;
+        if(!rstn) dout <= {WIDTH{1'b0}};
         else if(we) dout <= din;
     end
 endmodule

@@ -2,8 +2,6 @@
 
 IDLE：空闲状态
 
-CACOP：用于处理CACOP而独立划分的状态
-
 REPLACE：将一个cache行通过AXI写入主存
 
 REFILL：通过AXI从主存读一个cache行出来
@@ -29,7 +27,9 @@ HANDLE_INDEX_S2：处理INDEX_S2，cache流水将在下个周期给出INDEX_S2�
 
 当cacop到达dcache时，将其视为一条普通的store指令送给storebuffer，在storebuffer中打上cacop的标记，每当storebuffer接受commit信号时，检测当前指令是否被打上了cacop标记，如果被打上了标记，则拉高handling_cacop，此时不再接收commit和enq_valid，等待cacop前面的store指令以及自身完全写入内存时，由dcache发送cacop_finish给storebuffer，storebuffer将handling_cacop拉低，重新开始接收commit和enq_valid
 
-在dcache内部，由一个专门的状态CACOP处理cacop指令
+## 原子访存指令
+
+LL.W当作一条普通的load指令执行，SC.W在入队时即接收llbit_value，出队时仍然需要放入cache流水线，但是不执行任何操作，当这个条指令从流水线流出来时，发出信号sc_w_failure
 
 ## 异常抛出时机
 
@@ -37,4 +37,6 @@ HANDLE_INDEX_S2：处理INDEX_S2，cache流水将在下个周期给出INDEX_S2�
 
 ## 潜在的优化
 
-目前FSM在第二级流水，到时候比较斟酌之后可能将FSM放入第三级流水
+将store推测通道和load推测通道分离
+
+将tag表和V表分离

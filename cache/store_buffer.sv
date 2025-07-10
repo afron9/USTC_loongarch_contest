@@ -1,4 +1,4 @@
-`define WIDTH 72 // 5位cacop_code + 1位llbit检测提醒 + 1位cacop使能 + 32位地址 + 32位数据 + 4位字节使能 + 1位非缓存标志 + 1位提交标识
+`define WIDTH 74 // 2位cacop_code + 1位llbit检测提醒 + 1位cacop使能 + 32位地址 + 32位数据 + 4位字节使能 + 1位非缓存标志 + 1位提交标识
 
 `define LOOKUP_ADDR 37:8
 `define STRB1 2
@@ -14,16 +14,14 @@
 module store_buffer (
   input  logic        clk, rstn,
   input  logic [29:0] lookup_addr,
-  input  logic        lookup_valid,
   input  logic [31:0] enq_addr,
   input  logic [31:0] enq_data,
   input  logic [3:0]  enq_strb,
   input  logic        enq_valid,
   input  logic        enq_uncache,
   input  logic        enq_cacop,
-  input  logic        enq_llbit_check,
-  input  logic [4:0]  enq_cacop_code,
-  input  logic        llbit_value,
+  input  logic        enq_invalid_sc_w,
+  input  logic [1:0]  enq_cacop_code,
   input  logic        commit,
   input  logic        finish,//成功写入内存的标志
   input  logic        flush,
@@ -32,15 +30,17 @@ module store_buffer (
   output logic [31:0] deq_data,
   output logic [31:0] deq_addr,
   output logic [3:0]  deq_strb,
-  output logic        real_deq_valid,
+  output logic        deq_valid,
   output logic        deq_uncache,
   output logic        deq_cacop,
-  output logic [4:0]  deq_cacop_code,
-  //output logic        invalid_sc_w,
+  output logic [1:0]  deq_cacop_code,
+  output logic        deq_invalid_sc_w,
   output logic        enq_ready,
   output logic [31:0] read_data,
   output logic [3:0]  found,
-  output logic        handling_cacop
+  output logic        handling_cacop,
+  output logic        empty_of_commit,//没有需要提交的指令了
+  output logic        empty_of_not_finish //没有未完成的指令了
 );
 
   logic [`WIDTH-1:0] regs [7:0];
@@ -65,8 +65,7 @@ module store_buffer (
     end
   endfunction  
 
-  logic real_commit, real_enq_valid, deq_valid; // 实际提交和入队标志，排除正在处理的cacop
-  logic invalid_sc_w; // 无效的SC写操作标志
+  logic real_commit, real_enq_valid; // 实际提交和入队标志，排除正在处理的cacop
 
   assign real_commit = commit & ~handling_cacop; // 实际提交标志，排除正在处理的cacop
   assign real_enq_valid = enq_valid & ~handling_cacop; // 实际入队标志，排除正在处理的cacop
@@ -78,8 +77,6 @@ module store_buffer (
 
   assign enq_ready = fulln;
   assign deq_valid = eptyn;
-
-  assign real_deq_valid = deq_valid & invalid_sc_w; // 实际出队有效标志，排除无效的SC写操作
 
   always @(posedge clk) begin
     if (! rstn) begin
@@ -143,32 +140,44 @@ module store_buffer (
     else if (real_commit) full_of_commit <= (|(rptr_next & hptr_next));
     else if (finish) full_of_commit <= 1'b0;
   end
+
+  always @(posedge clk) begin
+    if (! rstn | flush) empty_of_commit <= 1'b1;
+    else if (finish) empty_of_commit <= (|(cptr_next & rptr_next));
+    else if (commit) empty_of_commit <= 1'b0;
+  end
+
+  always @(posedge clk) begin
+    if (! rstn | flush) empty_of_not_finish <= 1'b1;
+    else if (finish) empty_of_not_finish <= (|(cptr_next & hptr_next));
+    else if (deq_ready & eptyn) empty_of_not_finish <= 1'b0;
+  end
   
 
   always @(*) begin
     case (hptr)
-      8'b00000001: {deq_cacop_code, invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[0][`WIDTH-1:1];
-      8'b00000010: {deq_cacop_code, invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[1][`WIDTH-1:1];
-      8'b00000100: {deq_cacop_code, invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[2][`WIDTH-1:1];
-      8'b00001000: {deq_cacop_code, invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[3][`WIDTH-1:1];
-      8'b00010000: {deq_cacop_code, invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[4][`WIDTH-1:1];
-      8'b00100000: {deq_cacop_code, invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[5][`WIDTH-1:1];
-      8'b01000000: {deq_cacop_code, invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[6][`WIDTH-1:1];
-      default: {deq_cacop_code, invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[7][`WIDTH-1:1];
+      8'b00000001: {deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[0][`WIDTH-1:1];
+      8'b00000010: {deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[1][`WIDTH-1:1];
+      8'b00000100: {deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[2][`WIDTH-1:1];
+      8'b00001000: {deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[3][`WIDTH-1:1];
+      8'b00010000: {deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[4][`WIDTH-1:1];
+      8'b00100000: {deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[5][`WIDTH-1:1];
+      8'b01000000: {deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[6][`WIDTH-1:1];
+      default:     {deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[7][`WIDTH-1:1];
     endcase
   end
 
   always @(posedge clk) begin
     if (fulln & enq_valid) begin
       case (tptr)
-        8'b00000001: regs[0] <= {enq_cacop_code, enq_llbit_check, enq_cacop, enq_data, enq_addr, enq_strb, enq_uncache, 1'b0};
-        8'b00000010: regs[1] <= {enq_cacop_code, enq_llbit_check, enq_cacop, enq_data, enq_addr, enq_strb, enq_uncache, 1'b0};
-        8'b00000100: regs[2] <= {enq_cacop_code, enq_llbit_check, enq_cacop, enq_data, enq_addr, enq_strb, enq_uncache, 1'b0};
-        8'b00001000: regs[3] <= {enq_cacop_code, enq_llbit_check, enq_cacop, enq_data, enq_addr, enq_strb, enq_uncache, 1'b0};
-        8'b00010000: regs[4] <= {enq_cacop_code, enq_llbit_check, enq_cacop, enq_data, enq_addr, enq_strb, enq_uncache, 1'b0};
-        8'b00100000: regs[5] <= {enq_cacop_code, enq_llbit_check, enq_cacop, enq_data, enq_addr, enq_strb, enq_uncache, 1'b0};
-        8'b01000000: regs[6] <= {enq_cacop_code, enq_llbit_check, enq_cacop, enq_data, enq_addr, enq_strb, enq_uncache, 1'b0};
-        default: regs[7] <= {enq_cacop_code, enq_llbit_check, enq_cacop, enq_data, enq_addr, enq_strb, enq_uncache, 1'b0};
+        8'b00000001: regs[0] <= {enq_cacop_code, enq_invalid_sc_w, enq_cacop, enq_data, enq_addr, enq_strb, enq_uncache, 1'b0};
+        8'b00000010: regs[1] <= {enq_cacop_code, enq_invalid_sc_w, enq_cacop, enq_data, enq_addr, enq_strb, enq_uncache, 1'b0};
+        8'b00000100: regs[2] <= {enq_cacop_code, enq_invalid_sc_w, enq_cacop, enq_data, enq_addr, enq_strb, enq_uncache, 1'b0};
+        8'b00001000: regs[3] <= {enq_cacop_code, enq_invalid_sc_w, enq_cacop, enq_data, enq_addr, enq_strb, enq_uncache, 1'b0};
+        8'b00010000: regs[4] <= {enq_cacop_code, enq_invalid_sc_w, enq_cacop, enq_data, enq_addr, enq_strb, enq_uncache, 1'b0};
+        8'b00100000: regs[5] <= {enq_cacop_code, enq_invalid_sc_w, enq_cacop, enq_data, enq_addr, enq_strb, enq_uncache, 1'b0};
+        8'b01000000: regs[6] <= {enq_cacop_code, enq_invalid_sc_w, enq_cacop, enq_data, enq_addr, enq_strb, enq_uncache, 1'b0};
+        default:     regs[7] <= {enq_cacop_code, enq_invalid_sc_w, enq_cacop, enq_data, enq_addr, enq_strb, enq_uncache, 1'b0};
       endcase
     end
 
@@ -195,38 +204,14 @@ module store_buffer (
 
     if (real_commit) begin
       case (rptr)
-        8'b00000001: begin 
-          regs[0][0] <= 1'b1; // 设置提交标志
-          if (llbit_value) regs[0][`LLBIT_CHECK] <= 1'b0;
-        end
-        8'b00000010: begin
-          regs[1][0] <= 1'b1;
-          if (llbit_value) regs[1][`LLBIT_CHECK] <= 1'b0;
-        end
-        8'b00000100: begin
-          regs[2][0] <= 1'b1;
-          if (llbit_value) regs[2][`LLBIT_CHECK] <= 1'b0;
-        end
-        8'b00001000: begin
-          regs[3][0] <= 1'b1;
-          if (llbit_value) regs[3][`LLBIT_CHECK] <= 1'b0;
-        end
-        8'b00010000: begin
-          regs[4][0] <= 1'b1;
-          if (llbit_value) regs[4][`LLBIT_CHECK] <= 1'b0;
-        end
-        8'b00100000: begin
-          regs[5][0] <= 1'b1;
-          if (llbit_value) regs[5][`LLBIT_CHECK] <= 1'b0;
-        end
-        8'b01000000: begin
-          regs[6][0] <= 1'b1;
-          if (llbit_value) regs[6][`LLBIT_CHECK] <= 1'b0;
-        end
-        default: begin
-          regs[7][0] <= 1'b1;
-          if (llbit_value) regs[7][`LLBIT_CHECK] <= 1'b0;
-        end
+        8'b00000001: regs[0][0] <= 1'b1; // 设置提交标志
+        8'b00000010: regs[1][0] <= 1'b1;
+        8'b00000100: regs[2][0] <= 1'b1;
+        8'b00001000: regs[3][0] <= 1'b1;
+        8'b00010000: regs[4][0] <= 1'b1;
+        8'b00100000: regs[5][0] <= 1'b1;
+        8'b01000000: regs[6][0] <= 1'b1;
+        default:     regs[7][0] <= 1'b1;
       endcase
     end
 

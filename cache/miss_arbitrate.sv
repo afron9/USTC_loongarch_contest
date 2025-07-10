@@ -7,12 +7,14 @@ module miss_arbitrate #(
   input  logic             read_willing_commit,
   input  logic             write_willing_infer,
   input  logic             write_willing_commit,
-  input  logic [31:0]      addr_infer,
-  input  logic [31:0]      addr_commit,
+  input  logic [31:0]      addr_read_infer,
+  input  logic [31:0]      addr_read_commit,
+  input  logic [31:0]      addr_write_infer,
+  input  logic [31:0]      addr_write_commit,
   input  logic             refill_enable,
   input  logic             replace_enable,
-  input  logic             axi_wdata_infer,
-  input  logic             axi_wdata_commit,
+  input  logic [WIDTH-1:0] axi_wdata_infer,
+  input  logic [WIDTH-1:0] axi_wdata_commit,
   output logic             read_willing,
   output logic             write_willing,
   output logic             refill_enable_infer,
@@ -35,7 +37,7 @@ assign replace_enable_commit = ~write_willing_infer & replace_enable;
 
 assign axi_wdata = read_willing_infer ? axi_wdata_infer : axi_wdata_commit;
 
-assign axi_read_addr = read_willing_infer ? addr_infer : addr_commit;
-assign axi_write_addr = write_willing_infer ? addr_infer : addr_commit;
-  
+assign axi_read_addr = read_willing_infer ? addr_read_infer : addr_read_commit;
+assign axi_write_addr = write_willing_infer ? addr_write_infer : addr_write_commit;
+
 endmodule
