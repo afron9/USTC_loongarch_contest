@@ -33,8 +33,8 @@ module csr_reg(
     input [31:0] tlbidx_in,
     input tlbrd_en,
 
-    output [31:0] eentry_out,
-    output [31:0] era_out,
+    output [31:0] eentry_out,//发生例外后跳转的地址
+    output [31:0] era_out,//异常返回地址，ertn后给出
     output [63:0] timer_64_out,
     output [31:0] tid_out,
     output llbit_out,
@@ -58,14 +58,19 @@ module csr_reg(
 
     output [1:0] datf_out,
     output [1:0] datm_out,
+    output pg_out,
+    output da_out,
 
     input excp_flush,
     input excp_tlbrefill,
     input ertn,
 
+    //与excp_flush一同给出，例外
     input [5:0] ecode_in,
     input [8:0] esubcode_in,
     input [31:0] era_in,
+
+
     input badv_error_in,
     input [31:0]badv_addr_in,
     input llbit_set_in,
@@ -81,6 +86,8 @@ module csr_reg(
     input [31:0]asid_in,
     input interrupt_en,
     input [7:0] interrupt,
+
+    output is_privileged,
 
     output has_int
     );
@@ -209,7 +216,16 @@ wire tlbrd_valid_wr_en;
 wire tlbrd_invalid_wr_en;
 assign tlbrd_valid_wr_en = tlbrd_en && (~tlbidx_in[`NE]);
 assign tlbrd_invalid_wr_en = tlbrd_en &&  tlbidx_in[`NE];
+assign no_forward   = !excp_tlbrefill && !(eret_excp_tlbrefill && ertn) && !crmd_wen;
 
+
+assign pg_out = (eret_excp_tlbrefill&ertn)|
+                crmd_wen & wr_data[`PG]|
+                no_forward & csr_crmd[`PG];
+
+assign da_out = excp_tlbrefill |
+                crmd_wen & wr_data[`DA]|
+                no_forward & csr_crmd[`DA];
 
 
 assign has_int = ((csr_ecfg[`LIE] & csr_estat[`IS]) != 13'b0) & csr_crmd[`IE]; //发生中断
@@ -240,6 +256,8 @@ assign ecode_out = csr_estat[`ECODE];
 
 assign datf_out     = csr_crmd[`DATF];
 assign datm_out     = csr_crmd[`DATM];
+
+assign is_privileged = (csr_crmd[`PLV] == 2'b0); //特权级
 
 assign rd_data = {32{rd_addr == CRMD  }}  & csr_crmd    |
                  {32{rd_addr == PRMD  }}  & csr_prmd    |
@@ -359,7 +377,7 @@ always @(posedge clk) begin
         timer_en <= wr_data[`EN];
     end
     else if(timer_en &(csr_tval == 32'b0)) begin
-        csr_estat[`IS] <= 1'b1; //定时中断
+        csr_estat[11] <= 1'b1; //定时中断
         timer_en <= csr_tcfg[`PERIODIC];
     end
     else if(interrupt_en)begin
@@ -436,7 +454,10 @@ end
 
 //SAVE1
 always @(posedge clk) begin
-    if (save1_wen) begin
+    if (rst) begin
+        csr_save1 <= 32'b0;
+    end 
+    else if (save1_wen) begin
         csr_save1 <= wr_data;
     end 
 end
