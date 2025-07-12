@@ -2,7 +2,7 @@
 //  This code implements a parameterizable SDP dual clock memory.
 //  If a reset or enable is not necessary, it may be tied off or removed from the code.
 
-module data_bram #(
+module data_bram_dcache #(
   parameter NBCOL = 4,                           // Specify number of columns (number of bytes)
   parameter COLWIDTH = 9,                        // Specify column width (byte width, typically 8 or 9)
   parameter RAMDEPTH = 1024                     // Specify RAM depth (number of entries)

@@ -1,0 +1,290 @@
+module icache #(
+  parameter I_CACHE_LINE_NUM = 256, //cache行数
+  parameter I_CACHE_LINE_SIZE = 4 //cache行大小
+) (
+  input  logic clk, rstn,
+  input  logic valid,
+  input  logic [31:0] addr,
+  input  logic flush,
+  input  logic stall,
+  input  logic [511:0] axi_rdata,
+  input  logic cacop_en,
+  input  logic [1:0] cacop_code,
+  input  logic refill_enable,
+  input  logic CRMD_DA,
+  input  logic CRMD_PG,
+  input  logic [1:0] CRMD_DATF,
+  input  logic [2:0] DMW0_PSEG,
+  input  logic [2:0] DMW1_PSEG,
+  input  logic [2:0] DMW0_VSEG,
+  input  logic [2:0] DMW1_VSEG,
+  input  logic [1:0] CRMD_PLA,
+  input  logic DMW0_PLV0,
+  input  logic DMW1_PLV0,
+  input  logic DMW0_PLV3,
+  input  logic DMW1_PLV3,
+  //input  logic [1:0] TLB_MAT,
+  output logic [31:0] instr1,
+  output logic [31:0] instr2,
+  output logic [31:0] instr3,
+  output logic [31:0] instr4,
+  output logic instr_valid,
+  output logic read_willing,
+  output logic [31:0] axi_write_addr,
+  output logic [31:0] axi_read_addr,
+  output logic [511:0] axi_wdata,
+  output logic exception_ADEF_buf2,
+  output logic handling_cacop,
+  output logic miss
+);
+//由于一次性给出128位数据，所以会忽略低四位数据
+
+  logic [127:0] instr;
+
+  assign {instr4, instr3, instr2, instr1} = instr;
+
+  logic [$clog2(I_CACHE_LINE_NUM)-1:0] index, index_buf1, index_buf2, data_index_sel_value, use_index_sel_value, tag_index_sel_value, valid_index_sel_value;
+  logic [1:0] offset, offset_buf1, offset_buf2;
+  logic [25-$clog2(I_CACHE_LINE_NUM):0] vtag, vtag_buf1, ptag_buf1, ptag_buf2;
+  logic exception_ADEF, exception_ADEF_buf1;
+  logic [127:0] read_data_way0, read_data_way1, chosen_read_data, chosen_read_data_buf2, chosen_read_data_buf2_backup;
+  logic [511:0] line_data_way0, line_data_way1, victim_line_data, victim_line_data_buf2;
+  logic [25-$clog2(I_CACHE_LINE_NUM):0] douta_tag_way0, douta_tag_way1;
+  logic [1:0] cacop_code_buf1;
+  logic cacop_code0_buf1, cacop_code1_buf1, cacop_code2_buf1;
+  logic cacop_victim_way, cacop_victim_way_buf1;
+  logic valid_buf1, valid_buf2;
+
+  logic have_flushed;
+
+  assign offset = addr[5:4];
+  assign index = addr[$clog2(I_CACHE_LINE_NUM)+5:6];
+  assign vtag = addr[31:$clog2(I_CACHE_LINE_NUM)+6];
+
+  assign exception_ADEF = (addr[0] | addr[1]) & ~cacop_en;
+  assign cacop_victim_way = addr[0];
+
+  assign cacop_code0_buf1 = ~(|cacop_code_buf1[1:0]);
+  assign cacop_code1_buf1 = cacop_code_buf1[0];
+  assign cacop_code2_buf1 = cacop_code_buf1[1];
+
+  logic next_miss, former_miss;
+  logic uncache_buf2, cacop_en_buf1;
+  logic clear_miss, bram_enable;
+  logic [1:0] index_sel, v;
+  logic [1:0] hit, hit_buf2_backup, real_hit;
+  logic [1:0] use_info, use_info_buf2;
+
+  logic cacop_operate_only_tag, v_table_write_data;
+  logic [1:0] data_table_write_en, use_table_write_en, tag_table_write_en, v_table_write_en;
+  logic [25-$clog2(I_CACHE_LINE_NUM):0] tag_table_write_data, victim_tag, victim_tag_buf2;
+
+  assign real_hit = index_sel[0] ? hit_buf2_backup : hit;
+
+  always @(posedge clk) begin
+    if (! rstn | (~miss)) have_flushed <= 1'b0;
+    else if (flush) have_flushed <= 1'b1;
+  end
+
+  always @(*) begin
+    if (cacop_en_buf1) begin
+      if (cacop_code1_buf1) begin
+        v_table_write_en = {cacop_victim_way_buf1, ~cacop_victim_way_buf1};
+        v_table_write_data = 1'b0;
+        valid_index_sel_value = index_buf1;
+      end
+      else if (cacop_code2_buf1 & (|real_hit)) begin
+        v_table_write_en = real_hit;
+        v_table_write_data = 1'b0;
+        valid_index_sel_value = index_buf1;
+      end
+      else begin
+        v_table_write_en = data_table_write_en;
+        v_table_write_data = 1'b1;
+        valid_index_sel_value = use_index_sel_value;
+      end
+    end
+    else begin
+      v_table_write_en = data_table_write_en;
+      v_table_write_data = 1'b1;
+      valid_index_sel_value = use_index_sel_value;
+    end
+  end
+
+  assign cacop_operate_only_tag = cacop_en_buf1 & cacop_code0_buf1 & cacop_en_buf1;
+  assign data_table_write_en = {2{index_sel[1] & ~uncache_buf2}} & ~use_info_buf2;
+  assign tag_table_write_en = cacop_operate_only_tag | data_table_write_en;
+  assign use_table_write_en = index_sel[1] ? ~use_info_buf2 & {2{~uncache_buf2}} : real_hit & {2{~uncache_buf2}};
+  assign data_index_sel_value = index_sel[1] ? index_buf2 : index;
+  assign use_index_sel_value = index_sel[1] ? index_buf2 : index_buf1;
+  assign tag_index_sel_value = cacop_operate_only_tag ? index_buf1 : data_index_sel_value;
+  assign tag_table_write_data = cacop_operate_only_tag ? {(26-$clog2(I_CACHE_LINE_NUM)){1'b0}} : ptag_buf2;
+
+  assign handling_cacop = cacop_en_buf1;
+
+  assign next_miss = (~(|real_hit)) | uncache;
+
+  always @(posedge clk) begin
+    if (! rstn) miss <= 1'b0;
+    else if (miss) miss <= ~clear_miss;
+    else miss <= next_miss;
+
+    if (! rstn) former_miss <= 1'b0;
+    else if (former_miss) former_miss <= ~clear_miss;
+    else former_miss <= miss | stall;
+  end
+
+  register #(
+    .WIDTH(26+1+1+26-$clog2(I_CACHE_LINE_NUM)+1+1+2+3)
+  ) 
+  register_1 (
+    .clk(clk),
+    .rstn(rstn),
+    .we(~miss & ~stall),
+    .din({vtag, index, exception_ADEF, uncache, victim_tag, cacop_victim_way, cacop_en, cacop_code, offset, valid}),
+    .dout({vtag_buf1, index_buf1, exception_ADEF_buf1, uncache_buf2, victim_tag_buf2, cacop_victim_way_buf1, cacop_en_buf1, cacop_code_buf1, offset_buf1, valid_buf1})
+  );
+
+  register #(
+    .WIDTH(26+1+128+2+2+512+1)
+  )
+  register_2 (
+    .clk(clk),
+    .rstn(rstn | (~flush | miss)),
+    .we(~miss & ~stall),
+    .din({ptag_buf1, index_buf1, exception_ADEF_buf1, index_sel[0] ? chosen_read_data_buf2_backup : chosen_read_data, use_info, offset_buf1, victim_line_data, valid_buf1}),
+    .dout({ptag_buf2, index_buf2, exception_ADEF_buf2, chosen_read_data_buf2, use_info_buf2, offset_buf2, victim_line_data_buf2, valid_buf2})
+  );
+
+  register #(
+    .WIDTH(2+128)
+  )
+  register_3 (
+    .clk(clk),
+    .rstn(rstn | ~flush),
+    .we(~former_miss),
+    .din({hit, chosen_read_data}),
+    .dout({hit_buf2_backup, chosen_read_data_buf2_backup})
+  );
+
+  icache_FSM  icache_FSM_inst (
+    .clk(clk),
+    .rstn(rstn),
+    .refill_enable(refill_enable),
+    .miss(miss),
+    .uncache(uncache),
+    .read_willing(read_willing),
+    .clear_miss(clear_miss),
+    .index_sel(index_sel),
+    .bram_enable(bram_enable)
+  );
+
+  mmu_icache # (
+    .WIDTH(26-$clog2(I_CACHE_LINE_NUM))
+  )
+  mmu_icache_inst (
+    .vaddr(vtag_buf1),
+    .CRMD_DA(CRMD_DA),
+    .CRMD_PG(CRMD_PG),
+    .CRMD_DATF(CRMD_DATF),
+    .DMW0_PSEG(DMW0_PSEG),
+    .DMW1_PSEG(DMW1_PSEG),
+    .DMW0_VSEG(DMW0_VSEG),
+    .DMW1_VSEG(DMW1_VSEG),
+    .CRMD_PLA(CRMD_PLA),
+    .DMW0_PLV0(DMW0_PLV0),
+    .DMW1_PLV0(DMW1_PLV0),
+    .DMW0_PLV3(DMW0_PLV3),
+    .DMW1_PLV3(DMW1_PLV3),
+    .uncache(uncache),
+    .paddr(ptag_buf1)
+  );
+
+  data_table_cache # (
+    .DEPTH(I_CACHE_LINE_NUM),
+    .WIDTH(512)
+  )
+  data_table_cache_inst (
+    .clk(clk),
+    .write_en(data_table_write_en),
+    .en(bram_enable),
+    .addr(data_index_sel_value),
+    .offset(offset_buf1),
+    .write_data(axi_rdata),
+    .read_data_way0(read_data_way0),
+    .read_data_way1(read_data_way1),
+    .line_data_way0(line_data_way0),
+    .line_data_way1(line_data_way1)
+  );
+
+  tag_table_icache # (
+    .WIDTH(26-$clog2(I_CACHE_LINE_NUM)),
+    .DEPTH(I_CACHE_LINE_NUM)
+  )
+  tag_table_icache_inst (
+    .clk(clk),
+    .write_en(tag_table_write_en),
+    .en(bram_enable),
+    .addr(tag_index_sel_value),
+    .write_data(tag_table_write_data),
+    .douta_tag_way0(douta_tag_way0),
+    .douta_tag_way1(douta_tag_way1)
+  );
+
+  v_table_icache # (
+    .DEPTH(I_CACHE_LINE_NUM)
+  )
+  v_table_icache_inst (
+    .clk(clk),
+    .rstn(rstn),
+    .write_en(v_table_write_en),
+    .write_data(v_table_write_data),
+    .addr(valid_index_sel_value),
+    .v(v)
+  );
+
+  use_table_icache # (
+    .DEPTH(I_CACHE_LINE_NUM)
+  )
+  use_table_icache_inst (
+    .clk(clk),
+    .rstn(rstn),
+    .write_en(use_table_write_en),
+    .addr(use_index_sel_value),
+    .use_info(use_info)
+  );
+
+  assign hit[0] = v[0] && (douta_tag_way0 == ptag_buf1);
+  assign hit[1] = v[1] && (douta_tag_way1 == ptag_buf1); 
+
+  assign chosen_read_data = real_hit[0] ? read_data_way0 : read_data_way1;
+  assign victim_line_data = use_info[0] ? line_data_way1 : line_data_way0;
+  assign victim_tag = use_info[1] ? line_data_way0 : line_data_way1;
+
+  logic [127:0] instr_temp;
+  logic [511:0] axi_rdata_buf;
+
+  always @(posedge clk) begin
+    if (! rstn) axi_rdata_buf <= 512'b0;
+    else axi_rdata_buf <= axi_rdata;
+  end
+
+  always @(*) begin
+    case(offset_buf2)
+      2'b00: instr_temp = axi_rdata_buf[127:0];
+      2'b01: instr_temp = axi_rdata_buf[255:128];
+      2'b10: instr_temp = axi_rdata_buf[383:256];
+      2'b11: instr_temp = axi_rdata_buf[511:384];
+    endcase
+  end
+
+  assign instr = index_sel[1] ? instr_temp : chosen_read_data_buf2;
+
+  assign axi_read_addr = {ptag_buf2, index_buf2, offset_buf2, 4'b0};
+  assign axi_write_addr = {victim_tag_buf2, index_buf2, offset_buf2, 4'b0};
+
+  assign axi_wdata = victim_line_data_buf2;
+
+  assign instr_valid = valid_buf2 & ~miss & ~have_flushed & ~exception_ADEF_buf2;
+
+endmodule

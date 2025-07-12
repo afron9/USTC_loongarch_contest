@@ -15,21 +15,21 @@ module dirty_table #(
   logic [1:0] regs [DEPTH-1:0];
 
   //初始化
-  integer i;
-  initial begin
-    for(i = 0; i < DEPTH; i = i + 1) begin
-        regs[i] = 2'b00;
+  always @(posedge clk) begin
+    if (! rstn) begin
+      for(int i = 0; i < DEPTH; i = i + 1) begin
+        regs[i] = 2'b01;
+      end
+    end
+    else begin
+      if (write_en_infer[0]) regs[infer_addr][0] <= infer_write_data; //同步写
+      if (write_en_infer[1]) regs[infer_addr][1] <= infer_write_data; //同步写
+      if (write_en_commit[0]) regs[commit_addr][0] <= commit_write_data; //同步写
+      if (write_en_commit[1]) regs[commit_addr][1] <= commit_write_data; //同步写
     end
   end
   
   assign infer_read_data = regs[infer_addr];
   assign commit_read_data = regs[commit_addr];
-
-  always @(posedge clk) begin
-    if (write_en_infer[0]) regs[infer_addr][0] <= infer_write_data; //同步写
-    if (write_en_infer[1]) regs[infer_addr][1] <= infer_write_data; //同步写
-    if (write_en_commit[0]) regs[commit_addr][0] <= commit_write_data; //同步写
-    if (write_en_commit[1]) regs[commit_addr][1] <= commit_write_data; //同步写
-  end
-    
+  
 endmodule

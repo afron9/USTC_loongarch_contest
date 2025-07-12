@@ -55,13 +55,7 @@ module dcache_FSM_for_infer (
         else ns = REFILL;
       end
       CLEAR_MISS: ns = HANDLE_INDEX_S2;
-      HANDLE_INDEX_S2: begin
-        if (uncache) ns = REFILL;
-        else if (miss)
-          if (dirty) ns = REPLACE;
-          else ns = REFILL;
-        else ns = IDLE;
-      end
+      HANDLE_INDEX_S2: ns = IDLE;
       default: ns = IDLE;
     endcase
   end

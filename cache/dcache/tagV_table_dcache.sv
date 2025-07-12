@@ -1,4 +1,4 @@
-module tagV_table #(
+module tagV_table_dcache #(
   parameter WIDTH = 32,
   parameter DEPTH = 256
 ) (
@@ -37,7 +37,7 @@ module tagV_table #(
   assign commit_hit[0] = (commit_read_tag == commit_douta_tag_way0) && commit_douta_way0[0];
   assign commit_hit[1] = (commit_read_tag == commit_douta_tag_way1) && commit_douta_way1[0];
 
-  tagV_bram # (
+  tagV_bram_dcache # (
     .RAMWIDTH(WIDTH),
     .RAMDEPTH(DEPTH)
   )
@@ -57,7 +57,7 @@ module tagV_table #(
     .doutb(commit_douta_way0)
   );
 
-  tagV_bram # (
+  tagV_bram_dcache # (
     .RAMWIDTH(WIDTH),
     .RAMDEPTH(DEPTH)
   )

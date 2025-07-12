@@ -40,6 +40,20 @@ module dcache #(
   input  logic [13:0] rob_offset_lookup,
   input  logic empty_of_commit,
   input  logic empty_of_not_finish,
+  input  logic exception_ALE,
+  input  logic CRMD_DA,
+  input  logic CRMD_PG,
+  input  logic [1:0] CRMD_DATM,
+  input  logic [2:0] DMW0_PSEG,
+  input  logic [2:0] DMW1_PSEG,
+  input  logic [2:0] DMW0_VSEG,
+  input  logic [2:0] DMW1_VSEG,
+  input  logic [1:0] CRMD_PLA,
+  input  logic DMW0_PLV0,
+  input  logic DMW1_PLV0,
+  input  logic DMW0_PLV3,
+  input  logic DMW1_PLV3,
+  //input  logic [1:0] TLB_MAT,
   output logic [31:0] rdata,
   output logic rdata_valid,
   output logic [D_CACHE_LINE_SIZE*32-1:0] axi_wdata,//我希望转接桥能自己拆分数据
@@ -60,17 +74,19 @@ module dcache #(
   output logic enq_cacop,
   output logic [1:0] enq_cacop_code,
   output logic enq_invalid_sc_w,
-  output logic replay_uncache_load
+  output logic replay_uncache_load,
+  output logic valid_buf2_sb,
+  output logic exception_ALE_buf2
 );
 
   logic uncache_load_is_latest_buf1, uncache_load_is_latest_buf2;
   logic [2:0] rob_idx_buf1_in, rob_idx_buf2_in;
   logic [13:0] rob_offset_buf1_in, rob_offset_buf2_in;
 
-  logic valid_buf2_infer, valid_buf2_commit, valid_buf2_sb, cacop_en_buf2_commit;
+  logic valid_buf2_infer, valid_buf2_commit, cacop_en_buf2_commit;
   logic have_flushed;
 
-  assign rdata_valid = valid_buf2_infer & ~miss_infer & ~have_flushed;
+  assign rdata_valid = valid_buf2_infer & ~miss_infer & ~have_flushed & ~exception_ALE_buf2;
   assign finish_sb = valid_buf2_commit & ~miss_commit;
   assign cacop_finish = finish_sb & cacop_en_buf2_commit;
 
@@ -103,6 +119,7 @@ module dcache #(
   logic cacop_en_buf1_sb, cacop_en_buf2_sb;
   logic [1:0] cacop_code_buf1_sb, cacop_code_buf2_sb;
   logic invalid_sc_w_buf1_infer, invalid_sc_w_buf2_infer;
+  logic exception_ALE_buf1;
 
   logic [29-$clog2(D_CACHE_LINE_NUM)-$clog2(D_CACHE_LINE_SIZE):0] ptag_buf1_infer, ptag_buf2_infer;
 
@@ -221,7 +238,7 @@ module dcache #(
 
   assign replay_uncache_load = valid_buf2_infer & ~uncache_load_is_latest_buf2 & uncache_buf2_infer;
 
-  assign miss_next_infer = (~(|hit_infer) | (uncache_buf1_infer & ~uncache_load_is_latest_buf1)) & valid_buf1_infer;
+  assign miss_next_infer = (~(|hit_infer) | (uncache_buf1_infer & ~uncache_load_is_latest_buf1)) & valid_buf1_infer & ~exception_ALE_buf1;
   assign miss_next_commit = (~(|hit_commit) | uncache_buf1_commit | (cacop_en_buf1_commit & (cacop_code1_buf1 |(cacop_code2_buf1 & cacop_hit)))) & valid_buf1_commit & ~invalid_sc_w_buf1_commit;
 
   always @(posedge clk) begin
@@ -232,15 +249,11 @@ module dcache #(
 
   always @(posedge clk) begin
     if (! rstn) miss_infer <= 1'b0;
-    else if (miss_infer)
-      if (clear_miss_infer) miss_infer <= 1'b0;
-      else miss_infer <= 1'b1;
+    else if (miss_infer) miss_infer <= ~clear_miss_infer;
     else miss_infer <= miss_next_infer;
 
     if (! rstn) miss_commit <= 1'b0;
-    else if (miss_commit)
-      if (clear_miss_commit) miss_commit <= 1'b0;
-      else miss_commit <= 1'b1;
+    else if (miss_commit) miss_commit <= ~clear_miss_commit;
     else miss_commit <= miss_next_commit;
 
     if (! rstn) former_miss_commit <= 1'b0;
@@ -249,7 +262,7 @@ module dcache #(
 
   //缓存CPU发来的请求信息
   register # (
-    .WIDTH(1+30+2+2+32+1+1+4+1+2+1+1+3+14)
+    .WIDTH(1+30+2+2+32+1+1+4+1+2+1+1+3+14+1)
   )
   request_buffer_1_infer (
     .clk(clk),
@@ -257,10 +270,10 @@ module dcache #(
     .we(~miss_infer),
     .din({valid_infer, index_infer, offset_infer, tag_infer, byte_offset_infer, load_type_infer, 
           wdata_sb, sign_extend_infer, valid_sb, strb_sb, cacop_en_sb, cacop_code_sb, invalid_sc_w_infer,
-          uncache_load_is_latest, rob_idx_in, rob_offset_in}),
+          uncache_load_is_latest, rob_idx_in, rob_offset_in, exception_ALE}),
     .dout({valid_buf1_infer, index_buf1_infer, offset_buf1_infer, tag_buf1_infer, byte_offset_buf1_infer, load_type_buf1_infer, wdata_buf1_sb,
            sign_extend_buf1_infer, valid_buf1_sb, strb_buf1_sb, cacop_en_buf1_sb, cacop_code_buf1_sb, invalid_sc_w_buf1_infer,
-           uncache_load_is_latest_buf1, rob_idx_buf1_in, rob_offset_buf1_in})
+           uncache_load_is_latest_buf1, rob_idx_buf1_in, rob_offset_buf1_in, exception_ALE_buf1})
   );
 
   //缓存CPU发来的请求信息
@@ -286,11 +299,11 @@ module dcache #(
     .din({ptag_buf1_infer, index_buf1_infer, offset_buf1_infer, uncache_buf1_infer, use_table_data_infer, wdata_buf1_sb,
           byte_offset_buf1_infer, load_type_buf1_infer, sign_extend_buf1_infer, dirty_table_read_data_infer, valid_buf1_infer, 
           valid_buf1_sb, strb_buf1_sb, cacop_en_buf1_sb, cacop_code_buf1_sb, invalid_sc_w_buf1_infer, hit_infer, uncache_load_is_latest_buf1, 
-          rob_idx_buf1_in, rob_offset_buf1_in}),
+          rob_idx_buf1_in, rob_offset_buf1_in, exception_ALE_buf1}),
     .dout({ptag_buf2_infer, index_buf2_infer, offset_buf2_infer, uncache_buf2_infer, use_table_data_buf2_infer, wdata_buf2_sb,
            byte_offset_buf2_infer, load_type_buf2_infer, sign_extend_buf2_infer, dirty_table_read_data_buf2_infer, valid_buf2_infer, 
            valid_buf2_sb, strb_buf2_sb, cacop_en_buf2_sb, cacop_code_buf2_sb, invalid_sc_w_buf2_infer, hit_buf2_infer, uncache_load_is_latest_buf2, 
-           rob_idx_buf2_in, rob_offset_buf2_in})
+           rob_idx_buf2_in, rob_offset_buf2_in, exception_ALE_buf2})
   );
 
   register # (
@@ -306,11 +319,24 @@ module dcache #(
           use_table_data_buf2_commit, valid_buf2_commit, cacop_en_buf2_commit, offset_buf2_commit, dirty_table_read_data_buf2_commit})
   );
 
-  mmu # (
+  mmu_dcache # (
     .WIDTH(30-$clog2(D_CACHE_LINE_NUM)-$clog2(D_CACHE_LINE_SIZE))
   ) 
   mmu_inst (
     .vaddr(tag_buf1_infer),
+    .CRMD_DA(CRMD_DA),
+    .CRMD_PG(CRMD_PG),
+    .CRMD_DATM(CRMD_DATM),
+    .DMW0_PSEG(DMW0_PSEG),
+    .DMW1_PSEG(DMW1_PSEG),
+    .DMW0_VSEG(DMW0_VSEG),
+    .DMW1_VSEG(DMW1_VSEG),
+    .CRMD_PLA(CRMD_PLA),
+    .DMW0_PLV0(DMW0_PLV0),
+    .DMW1_PLV0(DMW1_PLV0),
+    .DMW0_PLV3(DMW0_PLV3),
+    .DMW1_PLV3(DMW1_PLV3),
+    //.TLB_MAT(TLB_MAT),
     .paddr(ptag_buf1_infer),
     .uncache(uncache_buf1_infer)
   );
@@ -325,12 +351,12 @@ module dcache #(
       2'b10: begin
         index_sel_value_bram_infer = index_buf2_infer;
         offset_sel_value_infer = offset_buf2_infer;
-        use_table_write_en_infer = ~use_table_data_buf2_infer;
+        use_table_write_en_infer = ~use_table_data_buf2_infer & {2{~uncache_buf2_infer}};
       end
       default: begin
         index_sel_value_bram_infer = index_infer;
-        offset_sel_value_infer = offset_infer;
-        use_table_write_en_infer = {2{valid_buf1_infer & ~miss_infer & ~uncache_buf1_infer}} & hit_infer;
+        offset_sel_value_infer = offset_buf1_infer;
+        use_table_write_en_infer = {2{valid_buf1_infer & ~miss_infer & ~uncache_buf1_infer & ~exception_ALE_buf1}} & hit_infer;
       end
     endcase
 
@@ -345,9 +371,9 @@ module dcache #(
       2'b10: begin
         index_sel_value_tagV_commit = index_buf2_commit;
         data_table_write_en_commit = {2{~uncache_buf2_commit}} & use_table_data_buf2_commit;
-        use_table_write_en_commit = ~use_table_data_buf2_commit;
+        use_table_write_en_commit = ~use_table_data_buf2_commit & {2{~uncache_buf2_commit}};
         cacop_operate_only_tag = 1'b0;
-        cacop_tagV_table_write_en = {byte_offset_buf1_commit[0], ~byte_offset_buf1_commit[0]};
+        cacop_tagV_table_write_en = {byte_offset_buf2_commit[0], ~byte_offset_buf2_commit[0]};
       end
       default: begin
         index_sel_value_tagV_commit = index_commit;
@@ -402,7 +428,7 @@ module dcache #(
     endcase
   end
 
-  data_table # (
+  data_table_dcache # (
     .DEPTH(D_CACHE_LINE_NUM),
     .WIDTH(D_CACHE_LINE_SIZE * 32)
   )
@@ -429,7 +455,7 @@ module dcache #(
     .read_data_way1_commit(read_data_way1_commit)
   );
 
-  tagV_table # (
+  tagV_table_dcache # (
     .WIDTH(31-$clog2(D_CACHE_LINE_NUM)-$clog2(D_CACHE_LINE_SIZE)),
     .DEPTH(D_CACHE_LINE_NUM)
   )
@@ -471,7 +497,7 @@ module dcache #(
     .commit_read_data(dirty_table_read_data_commit)
   );
 
-  use_table # (
+  use_table_dcache # (
     .DEPTH(D_CACHE_LINE_NUM)
   )
   use_table_inst (

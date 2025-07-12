@@ -2,24 +2,24 @@
 `define D_CACHE_LINE_SIZE 4
 
 module dcache_top (
-  input logic          clk, rstn,
-  input logic  [13:0]  code,
-  input logic          valid,
-  input logic  [31:0]  addr,
+  input  logic         clk, rstn,
+  input  logic [13:0]  code,
+  input  logic         valid,
+  input  logic [31:0]  addr,
   input                flush,
-  input logic  [31:0]  wdata,
-  input logic          commit,
-  //input logic          CRMD_DA,
-  //input logic          CRMD_PG,
-  //input logic  [1:0]   CRMD_DATM,
-  //input logic  [2:0]   DMW0_VSEG,
-  //input logic  [2:0]   DMW1_VSEG,
-  //input logic  [1:0]   CRMD_PLA,
-  //input logic          DMW0_PLV0,
-  //input logic          DMW1_PLV0,
-  //input logic          DMW0_PLV3,
-  //input logic          DMW1_PLV3,
-  //input logic  [1:0]   TLB_MAT,
+  input  logic [31:0]  wdata,
+  input  logic         commit,
+  input  logic         CRMD_DA,
+  input  logic         CRMD_PG,
+  input  logic [1:0]   CRMD_DATM,
+  input  logic [2:0]   DMW0_VSEG,
+  input  logic [2:0]   DMW1_VSEG,
+  input  logic [1:0]   CRMD_PLA,
+  input  logic         DMW0_PLV0,
+  input  logic         DMW1_PLV0,
+  input  logic         DMW0_PLV3,
+  input  logic         DMW1_PLV3,
+  //input  logic [1:0]   TLB_MAT,
   input  logic         llbit_value,
   input  logic [1:0]   cacop_code,
   input  logic         refill_enable,
@@ -38,10 +38,11 @@ module dcache_top (
   output logic         write_willing,
   output logic         rdata_valid,
   output logic         miss,
-  //output logic         exception_ADEF,
+  output logic         exception_ALE_buf2,
   output logic         enq_ready,
   output logic         handling_cacop,
-  output logic         replay_uncache_load
+  output logic         replay_uncache_load,
+  output logic         valid_buf2_sb
 );
 
   logic [1:0] load_type_infer, store_type_sb;
@@ -52,6 +53,7 @@ module dcache_top (
   logic [1:0] byte_offset_infer, byte_offset_commit;
   logic cacop_finish;
   logic [1:0] cacop_code_commit;
+  logic exception_ALE;
 
   logic [31:0] wdata_commit;
 
@@ -87,7 +89,7 @@ module dcache_top (
   logic [31:0] enq_addr;
   logic [31:0] enq_data;
 
-  //assign exception_ADEF = ((load_type_infer[1] | store_type_sb[1]) & (|byte_offset_infer)) | ((load_type_infer[0] | store_type_sb[0]) & byte_offset_infer[0]);
+  assign exception_ALE = ((load_type_infer[1] | store_type_sb[1]) & (|byte_offset_infer)) | ((load_type_infer[0] | store_type_sb[0]) & byte_offset_infer[0]);
 
   decode_cache  decode_cache_inst (
     .code(code),
@@ -157,6 +159,18 @@ module dcache_top (
     .rob_offset_lookup(rob_offset_lookup),
     .empty_of_commit(empty_of_commit),
     .empty_of_not_finish(empty_of_not_finish),
+    .exception_ALE(exception_ALE),
+    .CRMD_DA(CRMD_DA),
+    .CRMD_PG(CRMD_PG),
+    .CRMD_DATM(CRMD_DATM),
+    .DMW0_VSEG(DMW0_VSEG),
+    .DMW1_VSEG(DMW1_VSEG),
+    .CRMD_PLA(CRMD_PLA),
+    .DMW0_PLV0(DMW0_PLV0),
+    .DMW1_PLV0(DMW1_PLV0),
+    .DMW0_PLV3(DMW0_PLV3),
+    .DMW1_PLV3(DMW1_PLV3),
+    //.TLB_MAT(TLB_MAT),
     .rdata(rdata),
     .rdata_valid(rdata_valid),
     .axi_wdata(axi_wdata),
@@ -177,7 +191,9 @@ module dcache_top (
     .enq_cacop(enq_cacop),
     .enq_cacop_code(enq_cacop_code),
     .enq_invalid_sc_w(enq_invalid_sc_w),
-    .replay_uncache_load(replay_uncache_load)
+    .replay_uncache_load(replay_uncache_load),
+    .valid_buf2_sb(valid_buf2_sb),
+    .exception_ALE_buf2(exception_ALE_buf2)
   );
 
   store_buffer  store_buffer_inst (
