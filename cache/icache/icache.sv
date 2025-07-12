@@ -11,18 +11,18 @@ module icache #(
   input  logic cacop_en,
   input  logic [1:0] cacop_code,
   input  logic refill_enable,
-  input  logic CRMD_DA,
-  input  logic CRMD_PG,
-  input  logic [1:0] CRMD_DATF,
-  input  logic [2:0] DMW0_PSEG,
-  input  logic [2:0] DMW1_PSEG,
-  input  logic [2:0] DMW0_VSEG,
-  input  logic [2:0] DMW1_VSEG,
-  input  logic [1:0] CRMD_PLA,
-  input  logic DMW0_PLV0,
-  input  logic DMW1_PLV0,
-  input  logic DMW0_PLV3,
-  input  logic DMW1_PLV3,
+  //input  logic CRMD_DA,
+  //input  logic CRMD_PG,
+  //input  logic [1:0] CRMD_DATF,
+  //input  logic [2:0] DMW0_PSEG,
+  //input  logic [2:0] DMW1_PSEG,
+  //input  logic [2:0] DMW0_VSEG,
+  //input  logic [2:0] DMW1_VSEG,
+  //input  logic [1:0] CRMD_PLA,
+  //input  logic DMW0_PLV0,
+  //input  logic DMW1_PLV0,
+  //input  logic DMW0_PLV3,
+  //input  logic DMW1_PLV3,
   //input  logic [1:0] TLB_MAT,
   output logic [31:0] instr1,
   output logic [31:0] instr2,
@@ -35,7 +35,8 @@ module icache #(
   output logic [511:0] axi_wdata,
   output logic exception_ADEF_buf2,
   output logic handling_cacop,
-  output logic miss
+  output logic miss,
+  output logic [7:0] i_rlen
 );
 //由于一次性给出128位数据，所以会忽略低四位数据
 
@@ -184,18 +185,18 @@ module icache #(
   )
   mmu_icache_inst (
     .vaddr(vtag_buf1),
-    .CRMD_DA(CRMD_DA),
-    .CRMD_PG(CRMD_PG),
-    .CRMD_DATF(CRMD_DATF),
-    .DMW0_PSEG(DMW0_PSEG),
-    .DMW1_PSEG(DMW1_PSEG),
-    .DMW0_VSEG(DMW0_VSEG),
-    .DMW1_VSEG(DMW1_VSEG),
-    .CRMD_PLA(CRMD_PLA),
-    .DMW0_PLV0(DMW0_PLV0),
-    .DMW1_PLV0(DMW1_PLV0),
-    .DMW0_PLV3(DMW0_PLV3),
-    .DMW1_PLV3(DMW1_PLV3),
+    //.CRMD_DA(CRMD_DA),
+    //.CRMD_PG(CRMD_PG),
+    //.CRMD_DATF(CRMD_DATF),
+    //.DMW0_PSEG(DMW0_PSEG),
+    //.DMW1_PSEG(DMW1_PSEG),
+    //.DMW0_VSEG(DMW0_VSEG),
+    //.DMW1_VSEG(DMW1_VSEG),
+    //.CRMD_PLA(CRMD_PLA),
+    //.DMW0_PLV0(DMW0_PLV0),
+    //.DMW1_PLV0(DMW1_PLV0),
+    //.DMW0_PLV3(DMW0_PLV3),
+    //.DMW1_PLV3(DMW1_PLV3),
     .uncache(uncache),
     .paddr(ptag_buf1)
   );
@@ -286,5 +287,7 @@ module icache #(
   assign axi_wdata = victim_line_data_buf2;
 
   assign instr_valid = valid_buf2 & ~miss & ~have_flushed & ~exception_ADEF_buf2;
+
+  assign i_rlen = uncache_buf2 ? 8'd3 : 8'd15;
 
 endmodule

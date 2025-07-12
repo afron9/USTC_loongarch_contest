@@ -41,7 +41,7 @@ module dcache_FSM_for_commit (
       IDLE: begin
         if (uncache) ns = REPLACE;
         else if (cacop_en) begin
-          if (miss & able_complement_cacop) ns = REPLACE;
+          if (dirty & able_complement_cacop) ns = REPLACE;
           else ns = IDLE;
         end
         else if (miss) 

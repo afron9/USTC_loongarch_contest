@@ -2,30 +2,27 @@ module axi_arbitrate (
   input  logic         clk,
   input  logic         rstn,
   //from icache
-  input  logic         i_rvalid,
-  output logic         i_rready,
+  input  logic         i_read_willing,
   input  logic [31:0]  i_raddr,
   output logic [511:0] i_rdata,
-  output logic         i_rlast,
+  output logic         i_refill_enable,
+  input  logic         i_rlen,
   //from dcache
   //读请求
-  input  logic         d_rvalid,
-  output logic         d_rready,
+  input  logic         d_read_willing,
   input  logic [31:0]  d_raddr,
   output logic [127:0] d_rdata,
-  output logic         d_rlast,
+  output logic         d_refill_enable,
   input  logic [2:0]   d_rsize,
   input  logic [7:0]   d_rlen,
   //写请求
-  input  logic         d_wvalid,
-  output logic         d_wready,
+  input  logic         d_write_willing,
   input  logic [31:0]  d_waddr,
   input  logic [127:0] d_wdata,
   input  logic [7:0]   d_wlen,//一般是D_CACHE_LINE_SIZE-1，如果是强序非缓存才会发生改变
-  input  logic         d_wsize,//正常情况都是32，如果是强序非缓存才会改变
+  input  logic [2:0]   d_wsize,//正常情况都是32，如果是强序非缓存才会改变
   input  logic [3:0]   d_wstrb,//一般是4'b1111，如果是强序非缓存才会改变
-  output logic         d_bvalid,
-  input  logic         d_bready,//标志着写入完成
+  output logic         d_replace_enable,
   //from AXI
   //读地址通道
   output logic [3:0]   arid,
@@ -86,16 +83,15 @@ module axi_arbitrate (
   axi_read_fsm  axi_read_fsm_inst (
     .clk(clk),
     .rstn(rstn),
-    .i_rvalid(i_rvalid),
-    .i_rready(i_rready),
+    .i_read_willing(i_read_willing),
     .i_raddr(i_raddr),
     .i_rdata(i_rdata),
-    .i_rlast(i_rlast),
-    .d_rvalid(d_rvalid),
-    .d_rready(d_rready),
+    .i_refill_enable(i_refill_enable),
+    .i_rlen(i_rlen),
+    .d_read_willing(d_read_willing),
     .d_raddr(d_raddr),
     .d_rdata(d_rdata),
-    .d_rlast(d_rlast),
+    .d_refill_enable(d_refill_enable),
     .d_rsize(d_rsize),
     .d_rlen(d_rlen),
     .araddr(araddr),
@@ -112,18 +108,15 @@ module axi_arbitrate (
   assign awlen = d_wlen;
   assign awsize = d_wsize;
   assign wstrb = d_wstrb;
+  assign awaddr = d_waddr;
 
   axi_write_fsm  axi_write_fsm_inst (
     .clk(clk),
     .rstn(rstn),
-    .d_wvalid(d_wvalid),
-    .d_wready(d_wready),
-    .d_waddr(d_waddr),
+    .d_write_willing(d_write_willing),
     .d_wdata(d_wdata),
     .d_wlen(d_wlen),
-    .d_wsize(d_wsize),
-    .d_bvalid(d_bvalid),
-    .d_bready(d_bready),
+    .d_replace_enable(d_replace_enable),
     .awvalid(awvalid),
     .awready(awready),
     .wdata(wdata),

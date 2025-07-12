@@ -25,7 +25,7 @@ module data_table_dcache #(
 );
 
   logic [WIDTH/8-1:0] we_infer_way0, we_infer_way1;
-  logic [WIDTH/8-1:0] we_commit_way0, we_commit_way1, we_commit_temp;
+  logic [WIDTH/8-1:0] we_commit_way0, we_commit_way1, we_commit_temp, we_commit;
 
   logic [WIDTH-1:0] commit_write_data_temp1, commit_write_data_temp2;
 

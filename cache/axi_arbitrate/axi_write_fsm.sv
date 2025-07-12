@@ -2,14 +2,10 @@ module axi_write_fsm (
     input  logic         clk,
     input  logic         rstn,
     // from dcache 
-    input  logic         d_wvalid,
-    output logic         d_wready,
-    input  logic [31:0]  d_waddr,
+    input  logic         d_write_willing,
     input  logic [127:0] d_wdata,
     input  logic [3:0]   d_wlen,//一般是D_CACHE_LINE_SIZE-1，如果是强序非缓存才会发生改变
-    input  logic         d_wsize,//正常情况都是32，如果是强序非缓存才会改变
-    output logic         d_bvalid,
-    input  logic         d_bready,//标志着写入完成
+    output logic         d_replace_enable,
 
     // from AXI
     // AW
@@ -34,12 +30,11 @@ module axi_write_fsm (
   logic [2:0] cs, ns;
   logic [1:0] counter;
 
-  assign d_wready = (cs == IDLE);
-  assign d_bvalid = (ns == IDLE) & (cs == B);
   assign awvalid = (cs == AW);
   assign wvalid = (cs == W);
   assign wlast = (counter == d_wlen[1:0]);
   assign bready = (cs == B);
+  assign d_replace_enable = bvalid;
 
   always @(posedge clk) begin
     if (!rstn) cs <= IDLE;
@@ -62,7 +57,7 @@ module axi_write_fsm (
   always @(*) begin
     case (cs)
       IDLE: begin
-        if (d_wvalid) ns = AW;
+        if (d_write_willing) ns = AW;
         else ns = IDLE;
       end
       AW: begin
