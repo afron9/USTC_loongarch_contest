@@ -27,8 +27,8 @@ module mul_div_top(
     input [31:0] src2,//除数
     input [13:0] op, //
 //    input [31:0] imm,//csr地址
-    input [4:0] func,
-    output reg [31:0] result,
+    //input [4:0] func,
+    output [31:0] result,
 
     //与csr_reg交互
     input [31:0] csr_rd_data,
@@ -43,7 +43,8 @@ module mul_div_top(
     // output excp,
     // output ertn,
 
-    output reg ready,
+    output ready,
+    output div_ready,
     output busy
     );
 
@@ -128,21 +129,21 @@ module mul_div_top(
     //assign excp = (use_csr | use_tlb | use_ertn | use_idle)&(~is_privileged);
 
     assign ready_T = ready0 | ready1 | ready2;
-    reg [4:0] func_T;
+    // reg [4:0] func_T;
     reg use_time_T;
     reg [31:0]result_csr_T;
     reg [63:0] timer_64_out_T;
-    reg [4:0] func_T2;
+    // reg [4:0] func_T2;
     reg use_time_T2;
     reg [31:0]result_csr_T2;
     reg [63:0] timer_64_out_T2;
 
     always @(posedge clk ) begin
-      func_T <= func;
+      // func_T <= func;
       use_time_T <= use_time;
       result_csr_T <= result_csr;
       timer_64_out_T <= timer_64_out;
-      func_T2 <= func_T;
+      // func_T2 <= func_T;
       use_time_T2 <= use_time_T;
       result_csr_T2 <= result_csr_T;
       timer_64_out_T2 <= timer_64_out_T;
@@ -150,23 +151,27 @@ module mul_div_top(
     
     wire [31:0]result_T;//tlb还没写
     assign result_T = {32{ready1}}& res_div |
-                    {32{ready2}}&res_mul |
+                    {32{ready2}}&res_mul ;
                     // {32{use_csr|(func[0]&use_time&(~func[1]))}}&result_csr |
-                     {32{(func_T2[0]&use_time_T2&(~func_T2[1]))}}&result_csr_T2 |  //tid指令
+                    // {32{(func_T2[0]&use_time_T2&(~func_T2[1]))}}&result_csr_T2 |  //tid指令
                     // {32{use_tlb}}& 32'h00000000 |
                     // {32{use_ertn}}&era_out | //ertn返回era
                     // {32{use_ertn}}&32'h00000000 | //假设ertn返回值为0
                     // {32{use_idle}}&32'h00000000 | //假设空闲状态返回值为0
-                    {32{use_time_T2&func_T2[1]&(~func_T2[0])}}&timer_64_out_T2[31:0] |
-                    {32{use_time_T2&func_T2[1]&func_T2[0]}}&timer_64_out_T2[63:32]; //假设时间相关操作返回当前时间
+                    // {32{use_time_T2&func_T2[1]&(~func_T2[0])}}&timer_64_out_T2[31:0] |
+                    // {32{use_time_T2&func_T2[1]&func_T2[0]}}&timer_64_out_T2[63:32]; //假设时间相关操作返回当前时间
 
-    always @(posedge clk) begin
-        if (rst) begin
-            result <= 32'h00000000;
-            ready <= 1'b0;
-        end else begin
-            result <= result_T;
-            ready <= ready_T;
-        end
-    end
+    // always @(posedge clk) begin
+    //     if (rst) begin
+    //         result <= 32'h00000000;
+    //         ready <= 1'b0;
+    //     end else begin
+    //         result <= result_T;
+    //         ready <= ready_T;
+    //     end
+    // end
+
+assign ready = ready_T;
+assign result = result_T;
+assign div_ready = ready1;
 endmodule
