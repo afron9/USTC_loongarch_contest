@@ -257,6 +257,9 @@ assign ecode_out = csr_estat[`ECODE];
 assign datf_out     = csr_crmd[`DATF];
 assign datm_out     = csr_crmd[`DATM];
 
+assign plv_out = csr_crmd[`PLV];
+
+
 assign is_privileged = (csr_crmd[`PLV] == 2'b0); //特权级
 
 assign rd_data = {32{rd_addr == CRMD  }}  & csr_crmd    |
