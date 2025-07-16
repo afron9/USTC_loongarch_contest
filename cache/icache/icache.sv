@@ -1,5 +1,5 @@
 module icache #(
-  parameter I_CACHE_LINE_NUM = 256, //cache行数
+  parameter I_CACHE_LINE_NUM = 64, //cache行数
   parameter I_CACHE_LINE_SIZE = 4 //cache行大小
 ) (
   input  logic clk, rstn,
@@ -11,20 +11,9 @@ module icache #(
   input  logic cacop_en,
   input  logic [1:0] cacop_code,
   input  logic refill_enable,
-  //input  logic CRMD_DA,
-  //input  logic CRMD_PG,
-  //input  logic [1:0] CRMD_DATF,
-  //input  logic [2:0] DMW0_PSEG,
-  //input  logic [2:0] DMW1_PSEG,
-  //input  logic [2:0] DMW0_VSEG,
-  //input  logic [2:0] DMW1_VSEG,
-  //input  logic [1:0] CRMD_PLA,
-  //input  logic DMW0_PLV0,
-  //input  logic DMW1_PLV0,
-  //input  logic DMW0_PLV3,
-  //input  logic DMW1_PLV3,
-  //input  logic [1:0] TLB_MAT,
   input  logic lower_read_willing,
+  input  logic uncache,
+  input  logic [19:0] ptag_buf1,
   output logic [31:0] instr1,
   output logic [31:0] instr2,
   output logic [31:0] instr3,
@@ -37,7 +26,8 @@ module icache #(
   output logic exception_ADEF_buf2,
   output logic handling_cacop,
   output logic miss,
-  output logic [7:0] i_rlen
+  output logic [7:0] i_rlen,
+  output logic [19:0] vtag_buf1
 );
 //由于一次性给出128位数据，所以会忽略低四位数据
 
@@ -47,7 +37,7 @@ module icache #(
 
   logic [$clog2(I_CACHE_LINE_NUM)-1:0] index, index_buf1, index_buf2, data_index_sel_value, use_index_sel_value, tag_index_sel_value, valid_index_sel_value;
   logic [1:0] offset, offset_buf1, offset_buf2;
-  logic [25-$clog2(I_CACHE_LINE_NUM):0] vtag, vtag_buf1, ptag_buf1, ptag_buf2;
+  logic [25-$clog2(I_CACHE_LINE_NUM):0] vtag, ptag_buf2;
   logic exception_ADEF, exception_ADEF_buf1;
   logic [127:0] read_data_way0, read_data_way1, chosen_read_data, chosen_read_data_buf2, chosen_read_data_buf2_backup;
   logic [511:0] line_data_way0, line_data_way1, victim_line_data, victim_line_data_buf2;
@@ -180,27 +170,6 @@ module icache #(
     .clear_miss(clear_miss),
     .index_sel(index_sel),
     .bram_enable(bram_enable)
-  );
-
-  mmu_icache # (
-    .WIDTH(26-$clog2(I_CACHE_LINE_NUM))
-  )
-  mmu_icache_inst (
-    .vaddr(vtag_buf1),
-    //.CRMD_DA(CRMD_DA),
-    //.CRMD_PG(CRMD_PG),
-    //.CRMD_DATF(CRMD_DATF),
-    //.DMW0_PSEG(DMW0_PSEG),
-    //.DMW1_PSEG(DMW1_PSEG),
-    //.DMW0_VSEG(DMW0_VSEG),
-    //.DMW1_VSEG(DMW1_VSEG),
-    //.CRMD_PLA(CRMD_PLA),
-    //.DMW0_PLV0(DMW0_PLV0),
-    //.DMW1_PLV0(DMW1_PLV0),
-    //.DMW0_PLV3(DMW0_PLV3),
-    //.DMW1_PLV3(DMW1_PLV3),
-    .uncache(uncache),
-    .paddr(ptag_buf1)
   );
 
   data_table_cache # (

@@ -43,19 +43,8 @@ module dcache #(
   input  logic exception_ALE,
   input  logic lower_read_willing,
   input  logic lower_write_willing,
-  //input  logic CRMD_DA,
-  //input  logic CRMD_PG,
-  //input  logic [1:0] CRMD_DATM,
-  //input  logic [2:0] DMW0_PSEG,
-  //input  logic [2:0] DMW1_PSEG,
-  //input  logic [2:0] DMW0_VSEG,
-  //input  logic [2:0] DMW1_VSEG,
-  //input  logic [1:0] CRMD_PLA,
-  //input  logic DMW0_PLV0,
-  //input  logic DMW1_PLV0,
-  //input  logic DMW0_PLV3,
-  //input  logic DMW1_PLV3,
-  //input  logic [1:0] TLB_MAT,
+  input  logic uncache_buf1_infer,
+  input  logic [19:0] ptag_buf1_infer,
   output logic [31:0] rdata,
   output logic rdata_valid,
   output logic [D_CACHE_LINE_SIZE*32-1:0] axi_wdata,//我希望转接桥能自己拆分数据
@@ -83,7 +72,8 @@ module dcache #(
   output logic [7:0] d_rlen,
   output logic [2:0] d_wsize,
   output logic [7:0] d_wlen,
-  output logic [3:0] d_wstrb
+  output logic [3:0] d_wstrb,
+  output logic [19:0] tag_buf1_infer
 );
 
   logic miss_infer, miss_commit;
@@ -120,7 +110,7 @@ module dcache #(
   logic valid_buf1_infer, valid_buf1_commit, valid_buf1_sb, invalid_sc_w_buf1_commit;
   logic [$clog2(D_CACHE_LINE_NUM)-1:0] index_buf1_infer, index_buf2_infer, index_buf1_commit, index_buf2_commit;
   logic [$clog2(D_CACHE_LINE_SIZE)-1:0] offset_buf1_infer, offset_buf2_infer, offset_buf1_commit, offset_buf2_commit;
-  logic [29-$clog2(D_CACHE_LINE_NUM)-$clog2(D_CACHE_LINE_SIZE):0] tag_buf1_infer, tag_buf1_commit, tag_buf2_commit;
+  logic [29-$clog2(D_CACHE_LINE_NUM)-$clog2(D_CACHE_LINE_SIZE):0] tag_buf1_commit, tag_buf2_commit;
   logic [3:0] strb_buf1_commit, strb_buf2_commit;
   logic [31:0] wdata_buf1_sb, wdata_buf2_sb;
   logic [31:0] wdata_buf1_commit, wdata_buf2_commit;
@@ -134,7 +124,7 @@ module dcache #(
   logic invalid_sc_w_buf1_infer, invalid_sc_w_buf2_infer;
   logic exception_ALE_buf1;
 
-  logic [29-$clog2(D_CACHE_LINE_NUM)-$clog2(D_CACHE_LINE_SIZE):0] ptag_buf1_infer, ptag_buf2_infer;
+  logic [29-$clog2(D_CACHE_LINE_NUM)-$clog2(D_CACHE_LINE_SIZE):0] ptag_buf2_infer;
 
   logic [$clog2(D_CACHE_LINE_NUM)-1:0] index_sel_value_bram_infer, index_sel_value_data_commit, index_sel_value_tag_commit;
   logic [$clog2(D_CACHE_LINE_NUM)-1:0] index_sel_value_reg_infer, index_sel_value_reg_commit;
@@ -181,7 +171,7 @@ module dcache #(
   assign cacop_code2_buf1 = cacop_code_buf1[1];
 
   logic [31:0] axi_write_addr_commit, axi_read_addr_infer;
-  logic uncache_buf1_infer, uncache_buf2_infer, uncache_buf1_commit, uncache_buf2_commit;
+  logic uncache_buf2_infer, uncache_buf1_commit, uncache_buf2_commit;
 
   assign axi_read_addr_infer = uncache_buf2_infer ? {ptag_buf2_infer, index_buf2_infer, offset_buf2_infer, byte_offset_buf2_infer} : {ptag_buf2_infer, index_buf2_infer, {($clog2(D_CACHE_LINE_SIZE)+2){1'b0}}};
   assign axi_write_addr_commit = uncache_buf2_commit ? {tag_buf2_commit, index_buf2_commit, offset_buf2_commit, byte_offset_buf2_commit} : {victim_tag_commit, index_buf2_commit, {($clog2(D_CACHE_LINE_SIZE)+2){1'b0}}};
@@ -354,28 +344,6 @@ module dcache #(
           use_table_data_commit, valid_buf1_commit, cacop_en_buf1_commit, offset_buf1_commit, dirty_table_read_data_commit}),
     .dout({tag_buf2_commit, index_buf2_commit, wdata_buf2_commit, strb_buf2_commit, uncache_buf2_commit, byte_offset_buf2_commit,
           use_table_data_buf2_commit, valid_buf2_commit, cacop_en_buf2_commit, offset_buf2_commit, dirty_table_read_data_buf2_commit})
-  );
-
-  mmu_dcache # (
-    .WIDTH(30-$clog2(D_CACHE_LINE_NUM)-$clog2(D_CACHE_LINE_SIZE))
-  ) 
-  mmu_inst (
-    .vaddr(tag_buf1_infer),
-    //.CRMD_DA(CRMD_DA),
-    //.CRMD_PG(CRMD_PG),
-    //.CRMD_DATM(CRMD_DATM),
-    //.DMW0_PSEG(DMW0_PSEG),
-    //.DMW1_PSEG(DMW1_PSEG),
-    //.DMW0_VSEG(DMW0_VSEG),
-    //.DMW1_VSEG(DMW1_VSEG),
-    //.CRMD_PLA(CRMD_PLA),
-    //.DMW0_PLV0(DMW0_PLV0),
-    //.DMW1_PLV0(DMW1_PLV0),
-    //.DMW0_PLV3(DMW0_PLV3),
-    //.DMW1_PLV3(DMW1_PLV3),
-    //.TLB_MAT(TLB_MAT),
-    .paddr(ptag_buf1_infer),
-    .uncache(uncache_buf1_infer)
   );
 
   logic [$clog2(D_CACHE_LINE_NUM)-1:0] index_sel_value_tag_commit_temp;

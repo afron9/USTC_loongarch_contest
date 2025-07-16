@@ -9,17 +9,8 @@ module dcache_top (
   input                flush,
   input  logic [31:0]  wdata,
   input  logic         commit,
-  //input  logic         CRMD_DA,
-  //input  logic         CRMD_PG,
-  //input  logic [1:0]   CRMD_DATM,
-  //input  logic [2:0]   DMW0_VSEG,
-  //input  logic [2:0]   DMW1_VSEG,
-  //input  logic [1:0]   CRMD_PLA,
-  //input  logic         DMW0_PLV0,
-  //input  logic         DMW1_PLV0,
-  //input  logic         DMW0_PLV3,
-  //input  logic         DMW1_PLV3,
-  //input  logic [1:0]   TLB_MAT,
+  input  logic         uncache_buf1_infer,
+  input  logic [19:0]  ptag_buf1_infer,
   input  logic [1:0]   cacop_code,
   input  logic         refill_enable,
   input  logic         replace_enable,
@@ -49,7 +40,8 @@ module dcache_top (
   output logic [2:0]   d_wsize,
   output logic [7:0]   d_wlen,
   output logic [3:0]   d_wstrb,
-  output logic         finish_sb
+  output logic         finish_sb,
+  output logic [19:0]  tag_buf1_infer
 );
 
   logic [1:0] load_type_infer, store_type_sb;
@@ -173,17 +165,8 @@ module dcache_top (
     .exception_ALE(exception_ALE),
     .lower_read_willing(lower_read_willing),
     .lower_write_willing(lower_write_willing),
-    //.CRMD_DA(CRMD_DA),
-    //.CRMD_PG(CRMD_PG),
-    //.CRMD_DATM(CRMD_DATM),
-    //.DMW0_VSEG(DMW0_VSEG),
-    //.DMW1_VSEG(DMW1_VSEG),
-    //.CRMD_PLA(CRMD_PLA),
-    //.DMW0_PLV0(DMW0_PLV0),
-    //.DMW1_PLV0(DMW1_PLV0),
-    //.DMW0_PLV3(DMW0_PLV3),
-    //.DMW1_PLV3(DMW1_PLV3),
-    //.TLB_MAT(TLB_MAT),
+    .uncache_buf1_infer(uncache_buf1_infer),
+    .ptag_buf1_infer(ptag_buf1_infer),
     .rdata(rdata),
     .rdata_valid(rdata_valid),
     .axi_wdata(axi_wdata),
@@ -211,7 +194,8 @@ module dcache_top (
     .d_rlen(d_rlen),
     .d_wsize(d_wsize),
     .d_wlen(d_wlen),
-    .d_wstrb(d_wstrb)
+    .d_wstrb(d_wstrb),
+    .tag_buf1_infer(tag_buf1_infer)
   );
 
   store_buffer  store_buffer_inst (
