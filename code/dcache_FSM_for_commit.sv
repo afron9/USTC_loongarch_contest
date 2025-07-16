@@ -1,0 +1,68 @@
+module dcache_FSM_for_commit (
+  input  logic        clk, rstn,
+  input  logic        cacop_en,
+  input  logic        uncache,
+  input  logic        refill_enable,
+  input  logic        replace_enable,
+  input  logic        miss,
+  input  logic        dirty,
+  input  logic        able_complement_cacop,
+  output logic        read_willing,
+  output logic        write_willing,
+  output logic        clear_miss,
+  output logic [1:0]  index_sel,
+  output logic        bram_enable
+);
+
+  localparam IDLE = 3'd0,
+             REPLACE = 3'd1,
+             REFILL = 3'd2,
+             CLEAR_MISS = 3'd3,
+             HANDLE_INDEX_S2 = 3'd4;
+
+  logic [2:0] cs, ns;
+
+  assign read_willing = (cs == REFILL);
+  assign write_willing = (cs == REPLACE);
+  assign clear_miss = (read_willing & refill_enable) | (replace_enable & write_willing & (uncache | cacop_en));
+  assign index_sel[0] = (cs == CLEAR_MISS);
+  assign index_sel[1] = clear_miss;
+  assign bram_enable = ~((read_willing & ~refill_enable) | (write_willing & ~replace_enable));
+
+  always @(posedge clk) begin
+    if (! rstn) begin
+      cs <= IDLE;
+    end
+    else cs <= ns;
+  end
+
+  always @(*) begin
+    case (cs) 
+      IDLE: begin
+        if (uncache) ns = REPLACE;
+        else if (cacop_en) begin
+          if (dirty & able_complement_cacop) ns = REPLACE;
+          else ns = IDLE;
+        end
+        else if (miss) 
+          if (dirty) ns = REPLACE;
+          else ns = REFILL;
+        else ns = IDLE;
+      end 
+      REPLACE: begin
+        if (replace_enable) begin
+          if (uncache | cacop_en) ns = IDLE;
+          else ns = REFILL;
+        end
+        else ns = REPLACE;
+      end
+      REFILL: begin
+        if (refill_enable) ns = CLEAR_MISS;
+        else ns = REFILL;
+      end
+      CLEAR_MISS: ns = HANDLE_INDEX_S2;
+      HANDLE_INDEX_S2: ns = IDLE;
+      default: ns = IDLE;
+    endcase
+  end
+endmodule
