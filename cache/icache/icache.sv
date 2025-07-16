@@ -24,6 +24,7 @@ module icache #(
   //input  logic DMW0_PLV3,
   //input  logic DMW1_PLV3,
   //input  logic [1:0] TLB_MAT,
+  input  logic lower_read_willing,
   output logic [31:0] instr1,
   output logic [31:0] instr2,
   output logic [31:0] instr3,
@@ -123,7 +124,7 @@ module icache #(
 
   assign handling_cacop = cacop_en_buf1;
 
-  assign next_miss = (~(|real_hit)) | uncache;
+  assign next_miss = ((~(|real_hit)) | uncache) & valid_buf1;
 
   always @(posedge clk) begin
     if (! rstn) miss <= 1'b0;
@@ -175,6 +176,7 @@ module icache #(
     .miss(miss),
     .uncache(uncache),
     .read_willing(read_willing),
+    .lower_read_willing(lower_read_willing),
     .clear_miss(clear_miss),
     .index_sel(index_sel),
     .bram_enable(bram_enable)
@@ -279,7 +281,7 @@ module icache #(
     endcase
   end
 
-  assign instr = index_sel[1] ? instr_temp : chosen_read_data_buf2;
+  assign instr = index_sel[0] ? instr_temp : chosen_read_data_buf2;
 
   assign axi_read_addr = {ptag_buf2, index_buf2, offset_buf2, 4'b0};
   assign axi_write_addr = {victim_tag_buf2, index_buf2, offset_buf2, 4'b0};

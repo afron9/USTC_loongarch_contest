@@ -41,6 +41,8 @@ module dcache #(
   input  logic empty_of_commit,
   input  logic empty_of_not_finish,
   input  logic exception_ALE,
+  input  logic lower_read_willing,
+  input  logic lower_write_willing,
   //input  logic CRMD_DA,
   //input  logic CRMD_PG,
   //input  logic [1:0] CRMD_DATM,
@@ -61,8 +63,8 @@ module dcache #(
   output logic [31:0] axi_read_addr,
   output logic read_willing,
   output logic write_willing,
-  output logic miss_infer, //一定要注意cache miss的时序，不能让它从状态机的组合逻辑出来
-  output logic miss_commit,
+  output logic surface_miss_infer, //一定要注意cache miss的时序，不能让它从状态机的组合逻辑出来
+  output logic surface_miss_commit,
   output logic finish_sb,
   output logic cacop_finish,
   output logic [29:0] store_buffer_lookup_addr,
@@ -83,6 +85,12 @@ module dcache #(
   output logic [7:0] d_wlen,
   output logic [3:0] d_wstrb
 );
+
+  logic miss_infer, miss_commit;
+  logic fake_miss_infer, fake_miss_commit;
+
+  assign surface_miss_infer = miss_infer | fake_miss_infer;
+  assign surface_miss_commit = miss_commit | fake_miss_commit;
 
   logic uncache_load_is_latest_buf1, uncache_load_is_latest_buf2;
   logic [2:0] rob_idx_buf1_in, rob_idx_buf2_in;
@@ -158,6 +166,9 @@ module dcache #(
   logic [127:0] read_data_way0_commit, read_data_way1_commit, victim_data_commit;
   logic [127:0] read_data_way0_buf2_commit, read_data_way1_buf2_commit;
 
+  logic lower_read_willing_infer, lower_read_willing_commit;
+  logic lower_write_willing_infer, lower_write_willing_commit;
+
   always @(posedge clk) begin
     if (! rstn | (~miss_infer)) have_flushed <= 1'b0;
     else if (flush) have_flushed <= 1'b1;
@@ -179,6 +190,8 @@ module dcache #(
     .WIDTH(32*D_CACHE_LINE_SIZE)
   )
   miss_arbitrate_inst (
+    .clk(clk),
+    .rstn(rstn),
     .read_willing_infer(read_willing_infer),
     .read_willing_commit(read_willing_commit),
     .write_willing_infer(write_willing_infer),
@@ -191,6 +204,8 @@ module dcache #(
     .replace_enable(replace_enable),
     .axi_wdata_infer(victim_data_infer),
     .axi_wdata_commit(victim_data_commit),
+    .lower_read_willing(lower_read_willing),
+    .lower_write_willing(lower_write_willing),
     .read_willing(read_willing),
     .write_willing(write_willing),
     .refill_enable_infer(refill_enable_infer),
@@ -199,7 +214,11 @@ module dcache #(
     .replace_enable_commit(replace_enable_commit),
     .axi_wdata(axi_wdata),
     .axi_write_addr(axi_write_addr),
-    .axi_read_addr(axi_read_addr)
+    .axi_read_addr(axi_read_addr),
+    .lower_read_willing_infer(lower_read_willing_infer),
+    .lower_read_willing_commit(lower_read_willing_commit),
+    .lower_write_willing_infer(lower_write_willing_infer),
+    .lower_write_willing_commit(lower_write_willing_commit)
   );
 
   logic miss_next_infer, miss_next_commit;
@@ -218,11 +237,14 @@ module dcache #(
     .miss(miss_infer),
     .dirty(dirty_infer),
     .able_complement_uncache_load(able_complement_uncache_load),
+    .lower_read_willing(lower_read_willing_infer),
+    .lower_write_willing(lower_write_willing_infer),
     .read_willing(read_willing_infer),
     .write_willing(write_willing_infer),
     .clear_miss(clear_miss_infer),
     .index_sel(index_sel_infer),
-    .bram_enable(bram_enable_infer)
+    .bram_enable(bram_enable_infer),
+    .fake_miss(fake_miss_infer)
   );
 
   dcache_FSM_for_commit  dcache_FSM_for_commit (
@@ -235,11 +257,14 @@ module dcache #(
     .miss(miss_commit),
     .dirty(dirty_commit),
     .able_complement_cacop(able_complement_cacop),
+    .lower_read_willing(lower_read_willing_commit),
+    .lower_write_willing(lower_write_willing_commit),
     .read_willing(read_willing_commit),
     .write_willing(write_willing_commit),
     .clear_miss(clear_miss_commit),
     .index_sel(index_sel_commit),
-    .bram_enable(bram_enable_commit)
+    .bram_enable(bram_enable_commit),
+    .fake_miss(fake_miss_commit)
   );
 
   assign real_index_sel_commit = {index_sel_commit[1], index_sel_commit[0] | index_sel_infer[0]};
@@ -647,7 +672,7 @@ module dcache #(
         else rdata = {16'b0, rdata_temp3[15:0]};
       end
       if (uncache_buf1_infer) d_rsize = 3'b001; // 16-bit load
-        else d_rsize = 3'b010; // 32-bit load
+      else d_rsize = 3'b010; // 32-bit load
     end
     else begin
       if (sign_extend_buf2_infer) begin
@@ -682,9 +707,9 @@ module dcache #(
   assign enq_cacop_code = cacop_code_buf2_sb;
   assign enq_invalid_sc_w = invalid_sc_w_buf2_infer;
 
-  assign d_wstrb = strb_buf2_commit;
+  assign d_wstrb = uncache_buf2_commit ? strb_buf2_commit : 4'b0;
 
-  assign d_rlen = uncache_buf2_infer ? 8'h00 : 8'b0000_0011;
-  assign d_wlen = uncache_buf2_commit ? 8'h00 : 8'b0000_0011;
+  assign d_rlen = {6'b0, {2{~uncache_buf2_infer}}};
+  assign d_wlen = {6'b0, {2{~uncache_buf2_commit}}};
 
 endmodule

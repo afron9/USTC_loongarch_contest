@@ -3,6 +3,7 @@ module icache_FSM (
   input  logic       refill_enable,
   input  logic       miss,
   input  logic       uncache,
+  input  logic       lower_read_willing,
   output logic       read_willing,
   output logic       clear_miss,
   output logic [1:0] index_sel,
@@ -15,7 +16,6 @@ module icache_FSM (
 
   logic [1:0] cs, ns;
 
-  assign read_willing = (cs == REFILL);
   assign clear_miss = (read_willing & refill_enable);
   assign index_sel[0] = (cs == CLEAR_MISS);
   assign index_sel[1] = clear_miss;
@@ -28,10 +28,16 @@ module icache_FSM (
     else cs <= ns;
   end
 
+  always @(posedge clk) begin
+    if (! rstn) read_willing <= 1'b0;
+    else if (ns == REFILL) read_willing <= 1'b1;
+    else read_willing <= ~lower_read_willing & read_willing;
+  end
+
   always @(*) begin
     case (cs)
       IDLE: begin
-        if (miss) ns = REFILL;
+        if (miss | uncache) ns = REFILL;
         else ns = IDLE;
       end
       REFILL: begin

@@ -6,7 +6,8 @@ module axi_arbitrate (
   input  logic [31:0]  i_raddr,
   output logic [511:0] i_rdata,
   output logic         i_refill_enable,
-  input  logic         i_rlen,
+  input  logic [7:0]   i_rlen,
+  output logic         i_arready,
   //from dcache
   //读请求
   input  logic         d_read_willing,
@@ -15,6 +16,7 @@ module axi_arbitrate (
   output logic         d_refill_enable,
   input  logic [2:0]   d_rsize,
   input  logic [7:0]   d_rlen,
+  output logic         d_arready,
   //写请求
   input  logic         d_write_willing,
   input  logic [31:0]  d_waddr,
@@ -88,12 +90,14 @@ module axi_arbitrate (
     .i_rdata(i_rdata),
     .i_refill_enable(i_refill_enable),
     .i_rlen(i_rlen),
+    .i_arready(i_arready),
     .d_read_willing(d_read_willing),
     .d_raddr(d_raddr),
     .d_rdata(d_rdata),
     .d_refill_enable(d_refill_enable),
     .d_rsize(d_rsize),
     .d_rlen(d_rlen),
+    .d_arready(d_arready),
     .araddr(araddr),
     .arvalid(arvalid),
     .arready(arready),

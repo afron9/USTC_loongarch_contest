@@ -20,7 +20,6 @@ module dcache_top (
   //input  logic         DMW0_PLV3,
   //input  logic         DMW1_PLV3,
   //input  logic [1:0]   TLB_MAT,
-  input  logic         llbit_value,
   input  logic [1:0]   cacop_code,
   input  logic         refill_enable,
   input  logic         replace_enable,
@@ -30,6 +29,8 @@ module dcache_top (
   input  logic [2:0]   rob_idx_lookup,
   input  logic [13:0]  rob_offset_lookup,
   input  logic         uncache_load_is_latest,
+  input  logic         lower_read_willing,
+  input  logic         lower_write_willing,
   output logic [127:0] axi_wdata,
   output logic [31:0]  axi_write_addr,
   output logic [31:0]  axi_read_addr,
@@ -47,7 +48,8 @@ module dcache_top (
   output logic [7:0]   d_rlen,
   output logic [2:0]   d_wsize,
   output logic [7:0]   d_wlen,
-  output logic [3:0]   d_wstrb
+  output logic [3:0]   d_wstrb,
+  output logic         finish_sb
 );
 
   logic [1:0] load_type_infer, store_type_sb;
@@ -61,6 +63,10 @@ module dcache_top (
   logic exception_ALE;
 
   logic [31:0] wdata_commit;
+
+  logic llbit_value;
+
+  assign llbit_value = code[0];
 
   assign tag_infer = addr[31:$clog2(`D_CACHE_LINE_NUM)+$clog2(`D_CACHE_LINE_SIZE)+2];
   assign index_infer = addr[$clog2(`D_CACHE_LINE_SIZE)+$clog2(`D_CACHE_LINE_NUM)+1:$clog2(`D_CACHE_LINE_SIZE)+2];
@@ -165,6 +171,8 @@ module dcache_top (
     .empty_of_commit(empty_of_commit),
     .empty_of_not_finish(empty_of_not_finish),
     .exception_ALE(exception_ALE),
+    .lower_read_willing(lower_read_willing),
+    .lower_write_willing(lower_write_willing),
     //.CRMD_DA(CRMD_DA),
     //.CRMD_PG(CRMD_PG),
     //.CRMD_DATM(CRMD_DATM),
@@ -183,8 +191,8 @@ module dcache_top (
     .axi_read_addr(axi_read_addr),
     .read_willing(read_willing),
     .write_willing(write_willing),
-    .miss_infer(miss),
-    .miss_commit(miss_commit),
+    .surface_miss_infer(miss),
+    .surface_miss_commit(miss_commit),
     .finish_sb(finish_sb),
     .cacop_finish(cacop_finish),
     .store_buffer_lookup_addr(store_buffer_lookup_addr),

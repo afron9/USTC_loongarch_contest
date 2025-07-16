@@ -18,7 +18,7 @@ module dirty_table #(
   always @(posedge clk) begin
     if (! rstn) begin
       for(int i = 0; i < DEPTH; i = i + 1) begin
-        regs[i] = 2'b01;
+        regs[i] = 2'b00;
       end
     end
     else begin

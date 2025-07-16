@@ -6,11 +6,14 @@ module dcache_FSM_for_infer (
   input  logic        miss,
   input  logic        dirty,
   input  logic        able_complement_uncache_load,
+  input  logic        lower_read_willing,
+  input  logic        lower_write_willing,
   output logic        read_willing,
   output logic        write_willing,
   output logic        clear_miss,
   output logic [1:0]  index_sel,
-  output logic        bram_enable
+  output logic        bram_enable,
+  output logic        fake_miss
 );
 
   localparam IDLE = 3'd0,
@@ -21,18 +24,30 @@ module dcache_FSM_for_infer (
 
   logic [2:0] cs, ns;
 
-  assign read_willing = (cs == REFILL);
-  assign write_willing = (cs == REPLACE);
   assign clear_miss = read_willing & refill_enable;
   assign index_sel[0] = (cs == CLEAR_MISS);
   assign index_sel[1] = clear_miss;
   assign bram_enable = ~((read_willing & ~refill_enable) | (write_willing & ~replace_enable));
+
+  assign fake_miss = (cs == CLEAR_MISS) || (cs == HANDLE_INDEX_S2);
 
   always @(posedge clk) begin
     if (! rstn) begin
       cs <= IDLE;
     end
     else cs <= ns;
+  end
+
+  always @(posedge clk) begin
+    if (! rstn) read_willing <= 1'b0;
+    else if (ns == REFILL) read_willing <= 1'b1;
+    else read_willing <= ~lower_read_willing & read_willing;
+  end
+
+  always @(posedge clk) begin
+    if (! rstn) write_willing <= 1'b0;
+    else if (ns == REPLACE) write_willing <= 1'b1;
+    else write_willing <= ~lower_write_willing & write_willing;
   end
 
   always @(*) begin

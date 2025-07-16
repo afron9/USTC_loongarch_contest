@@ -1,4 +1,4 @@
-`define WIDTH 74 // 2位cacop_code + 1位llbit检测提醒 + 1位cacop使能 + 32位地址 + 32位数据 + 4位字节使能 + 1位非缓存标志 + 1位提交标识
+`define WIDTH 77 // 5位cacop_code + 1位llbit检测提醒 + 1位cacop使能 + 32位地址 + 32位数据 + 4位字节使能 + 1位非缓存标志 + 1位提交标识
 
 `define LOOKUP_ADDR 37:8
 `define STRB1 2
@@ -21,7 +21,7 @@ module store_buffer (
   input  logic        enq_uncache,
   input  logic        enq_cacop,
   input  logic        enq_invalid_sc_w,
-  input  logic [1:0]  enq_cacop_code,
+  input  logic [4:0]  enq_cacop_code,
   input  logic        commit,
   input  logic        finish,//成功写入内存的标志
   input  logic        flush,
@@ -42,6 +42,10 @@ module store_buffer (
   output logic        empty_of_commit,//没有需要提交的指令了
   output logic        empty_of_not_finish //没有未完成的指令了
 );
+
+  logic [2:0] i_d_cacop, i_cacop, d_cacop;
+  assign i_cacop = ~i_d_cacop[0];
+  assign d_cacop = i_d_cacop[0];
 
   logic [`WIDTH-1:0] regs [7:0];
   logic [7:0] match [3:0];
@@ -76,7 +80,7 @@ module store_buffer (
   assign tptr_next = (real_enq_valid && fulln) ? ShiftAdd1(tptr) : tptr;
 
   assign enq_ready = fulln;
-  assign deq_valid = eptyn;
+  assign deq_valid = eptyn & real_commit & (~deq_cacop | d_cacop);
 
   always @(posedge clk) begin
     if (! rstn) begin
@@ -156,14 +160,14 @@ module store_buffer (
 
   always @(*) begin
     case (hptr)
-      8'b00000001: {deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[0][`WIDTH-1:1];
-      8'b00000010: {deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[1][`WIDTH-1:1];
-      8'b00000100: {deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[2][`WIDTH-1:1];
-      8'b00001000: {deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[3][`WIDTH-1:1];
-      8'b00010000: {deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[4][`WIDTH-1:1];
-      8'b00100000: {deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[5][`WIDTH-1:1];
-      8'b01000000: {deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[6][`WIDTH-1:1];
-      default:     {deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[7][`WIDTH-1:1];
+      8'b00000001: {i_d_cacop, deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[0][`WIDTH-1:1];
+      8'b00000010: {i_d_cacop, deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[1][`WIDTH-1:1];
+      8'b00000100: {i_d_cacop, deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[2][`WIDTH-1:1];
+      8'b00001000: {i_d_cacop, deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[3][`WIDTH-1:1];
+      8'b00010000: {i_d_cacop, deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[4][`WIDTH-1:1];
+      8'b00100000: {i_d_cacop, deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[5][`WIDTH-1:1];
+      8'b01000000: {i_d_cacop, deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[6][`WIDTH-1:1];
+      default:     {i_d_cacop, deq_cacop_code, deq_invalid_sc_w, deq_cacop, deq_data, deq_addr, deq_strb, deq_uncache} = regs[7][`WIDTH-1:1];
     endcase
   end
 

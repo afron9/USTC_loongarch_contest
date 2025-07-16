@@ -4,7 +4,7 @@ module axi_write_fsm (
     // from dcache 
     input  logic         d_write_willing,
     input  logic [127:0] d_wdata,
-    input  logic [3:0]   d_wlen,//一般是D_CACHE_LINE_SIZE-1，如果是强序非缓存才会发生改变
+    input  logic [7:0]   d_wlen,//一般是D_CACHE_LINE_SIZE-1，如果是强序非缓存才会发生改变
     output logic         d_replace_enable,
 
     // from AXI
@@ -57,7 +57,10 @@ module axi_write_fsm (
   always @(*) begin
     case (cs)
       IDLE: begin
-        if (d_write_willing) ns = AW;
+        if (d_write_willing) begin
+          if (awready) ns = W;
+          else ns = AW;
+        end
         else ns = IDLE;
       end
       AW: begin

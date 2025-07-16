@@ -9,6 +9,7 @@ module axi_read_fsm (
   output logic [511:0] i_rdata,
   output logic         i_refill_enable,
   input  logic [7:0]   i_rlen,
+  output logic         i_arready,
   // from dcache
   input  logic         d_read_willing,
   input  logic [31:0]  d_raddr,
@@ -16,6 +17,7 @@ module axi_read_fsm (
   output logic         d_refill_enable,
   input  logic [2:0]   d_rsize,
   input  logic [7:0]   d_rlen,
+  output logic         d_arready,
 
   // from AXI 
   // AR
@@ -43,15 +45,17 @@ module axi_read_fsm (
   logic [127:0] d_rdata_buffer;
   logic [511:0] i_rdata_buffer;
 
-  assign araddr = (cs == D_AR) ? d_raddr : i_raddr;
-  assign arvalid = (cs == D_AR) ? d_read_willing : i_read_willing;
-  assign arlen = (cs == D_AR) ? d_rlen : i_rlen;
-  assign arsize = (cs == D_AR) ? d_rsize : 3'b010;// icache默认32位数据传输
-  assign rready = (cs == D_R) | (cs == I_R);
+  assign araddr = d_read_willing ? d_raddr : i_raddr;
+  assign arvalid = d_read_willing | i_read_willing;
+  assign arlen = d_read_willing ? d_rlen : i_rlen;
+  assign arsize = d_read_willing ? d_rsize : 3'b010;// icache默认32位数据传输
+  assign rready = (cs == D_R) || (cs == I_R);
   assign i_rdata = {rdata, i_rdata_buffer[479:0]};
   assign d_rdata = {rdata, d_rdata_buffer[95:0]};
-  assign i_refill_enable = rlast & (cs == I_R);
-  assign d_refill_enable = rlast & (cs == D_R);
+  assign i_refill_enable = rlast && (cs == I_R);
+  assign d_refill_enable = rlast && (cs == D_R);
+  assign i_arready = (cs == I_AR || cs == I_R) && arready;
+  assign d_arready = (cs == D_AR || cs == D_R) && arready;
 
   always @(posedge clk) begin
     if (!rstn) cs <= IDLE;
@@ -103,8 +107,14 @@ module axi_read_fsm (
   always @(*) begin
     case (cs)
       IDLE: begin
-        if (d_read_willing) ns = D_AR;
-        else if (i_read_willing) ns = I_AR;
+        if (d_read_willing) begin
+          if (arready) ns = D_R;
+          else ns = D_AR;
+        end
+        else if (i_read_willing) begin
+          if (arready) ns = I_R;
+          else ns = I_AR;
+        end
         else ns = IDLE;
       end
       D_AR: begin
@@ -112,7 +122,13 @@ module axi_read_fsm (
         else ns = D_AR;
       end
       D_R: begin
-        if (rvalid && rlast) ns = IDLE;
+        if (rvalid && rlast) begin
+          if (i_read_willing) begin
+            if (arready) ns = I_R;
+            else ns = I_AR;
+          end
+          else ns = IDLE;
+        end
         else ns = D_R;
       end
       I_AR: begin
@@ -120,7 +136,13 @@ module axi_read_fsm (
         else ns = I_AR;
       end
       I_R: begin
-        if (rvalid && rlast) ns = IDLE;
+        if (rvalid && rlast) begin
+          if (d_read_willing) begin
+            if (arready) ns = D_R;
+            else ns = D_AR;
+          end
+          else ns = IDLE;
+        end
         else ns = I_R;
       end
       default: ns = IDLE;
