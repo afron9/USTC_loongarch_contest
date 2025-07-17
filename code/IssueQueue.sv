@@ -47,8 +47,8 @@ module IssueQueue(
     input logic [13:0] alu_enq_0_robIdx_offset,
     input logic [2:0] alu_enq_0_robIdx_qidx,
     input logic alu_enq_0_robIdx_high,
-    input logic [5:0] alu_enq_0_bdbIdx_offset,
-    input logic [2:0] alu_enq_0_bdbIdx_qidx,
+    // input logic [5:0] alu_enq_0_bdbIdx_offset,
+    // input logic [2:0] alu_enq_0_bdbIdx_qidx,
 
     input logic alu_enq_1_valid,
     input logic [31:0] alu_enq_1_pc,
@@ -68,8 +68,8 @@ module IssueQueue(
     input logic [13:0] alu_enq_1_robIdx_offset,
     input logic [2:0] alu_enq_1_robIdx_qidx,
     input logic alu_enq_1_robIdx_high,
-    input logic [5:0] alu_enq_1_bdbIdx_offset,
-    input logic [2:0] alu_enq_1_bdbIdx_qidx,
+    // input logic [5:0] alu_enq_1_bdbIdx_offset,
+    // input logic [2:0] alu_enq_1_bdbIdx_qidx,
 
     input logic alu_enq_2_valid,
     input logic [31:0] alu_enq_2_pc,
@@ -89,8 +89,8 @@ module IssueQueue(
     input logic [13:0] alu_enq_2_robIdx_offset,
     input logic [2:0] alu_enq_2_robIdx_qidx,
     input logic alu_enq_2_robIdx_high,
-    input logic [5:0] alu_enq_2_bdbIdx_offset,
-    input logic [2:0] alu_enq_2_bdbIdx_qidx,  
+    // input logic [5:0] alu_enq_2_bdbIdx_offset,
+    // input logic [2:0] alu_enq_2_bdbIdx_qidx,  
 
     // dequeue interface 15
     output logic alu_deq_0_valid,
@@ -106,8 +106,8 @@ module IssueQueue(
     output logic [2:0] alu_deq_0_prklpv,
     output logic [13:0] alu_deq_0_robIdx_offset,
     output logic [2:0] alu_deq_0_robIdx_qidx,
-    output logic [5:0] alu_deq_0_bdbIdx_offset,
-    output logic [2:0] alu_deq_0_bdbIdx_qidx,
+    // output logic [5:0] alu_deq_0_bdbIdx_offset,
+    // output logic [2:0] alu_deq_0_bdbIdx_qidx,
 
     output logic alu_deq_1_valid,
     output logic [31:0] alu_deq_1_pc,
@@ -122,8 +122,8 @@ module IssueQueue(
     output logic [2:0] alu_deq_1_prklpv,
     output logic [13:0] alu_deq_1_robIdx_offset,
     output logic [2:0] alu_deq_1_robIdx_qidx,
-    output logic [5:0] alu_deq_1_bdbIdx_offset,
-    output logic [2:0] alu_deq_1_bdbIdx_qidx,
+    // output logic [5:0] alu_deq_1_bdbIdx_offset,
+    // output logic [2:0] alu_deq_1_bdbIdx_qidx,
 
     output logic alu_deq_2_valid,
     output logic [31:0] alu_deq_2_pc,
@@ -138,8 +138,8 @@ module IssueQueue(
     output logic [2:0] alu_deq_2_prklpv,
     output logic [13:0] alu_deq_2_robIdx_offset,
     output logic [2:0] alu_deq_2_robIdx_qidx,
-    output logic [5:0] alu_deq_2_bdbIdx_offset,
-    output logic [2:0] alu_deq_2_bdbIdx_qidx,
+    // output logic [5:0] alu_deq_2_bdbIdx_offset,
+    // output logic [2:0] alu_deq_2_bdbIdx_qidx,
 
     output logic [`Preg_FL_Width-1:0] wakebus_0_prd,
     output logic [2:0] wakebus_0_lpv,
@@ -289,8 +289,8 @@ module IssueQueue(
     logic [13:0] iq_0_0_robIdx_offset;
     logic [2:0] iq_0_0_robIdx_qidx;
     logic iq_0_0_robIdx_high;
-    logic [5:0] iq_0_0_bdbIdx_offset;
-    logic [2:0] iq_0_0_bdbIdx_qidx;
+    // logic [5:0] iq_0_0_bdbIdx_offset;
+    // logic [2:0] iq_0_0_bdbIdx_qidx;
     logic iq_0_0_rjVld;
     logic iq_0_0_rjRdy;
     logic iq_0_0_rkVld;
@@ -311,8 +311,8 @@ module IssueQueue(
         iq_0_0_robIdx_offset <= 14'b0;
         iq_0_0_robIdx_qidx <= 3'b0;
         iq_0_0_robIdx_high <= 1'b0;
-        iq_0_0_bdbIdx_offset <= 6'b0;
-        iq_0_0_bdbIdx_qidx <= 3'b0;
+        // iq_0_0_bdbIdx_offset <= 6'b0;
+        // iq_0_0_bdbIdx_qidx <= 3'b0;
         iq_0_0_rjVld <= 1'b0;
         iq_0_0_rkVld <= 1'b0;
       end
@@ -328,8 +328,8 @@ module IssueQueue(
         iq_0_0_robIdx_offset <= alu_enq_0_robIdx_offset;
         iq_0_0_robIdx_qidx <= alu_enq_0_robIdx_qidx;
         iq_0_0_robIdx_high <= alu_enq_0_robIdx_high;
-        iq_0_0_bdbIdx_offset <= alu_enq_0_bdbIdx_offset;
-        iq_0_0_bdbIdx_qidx <= alu_enq_0_bdbIdx_qidx;
+        // iq_0_0_bdbIdx_offset <= alu_enq_0_bdbIdx_offset;
+        // iq_0_0_bdbIdx_qidx <= alu_enq_0_bdbIdx_qidx;
         iq_0_0_rjVld <= alu_enq_0_rjVld;
         iq_0_0_rkVld <= alu_enq_0_rkVld;
       end
@@ -483,8 +483,8 @@ module IssueQueue(
     logic [13:0] iq_0_1_robIdx_offset;
     logic [2:0] iq_0_1_robIdx_qidx;
     logic iq_0_1_robIdx_high;
-    logic [5:0] iq_0_1_bdbIdx_offset;
-    logic [2:0] iq_0_1_bdbIdx_qidx;
+    // logic [5:0] iq_0_1_bdbIdx_offset;
+    // logic [2:0] iq_0_1_bdbIdx_qidx;
     logic iq_0_1_rjVld;
     logic iq_0_1_rjRdy;
     logic iq_0_1_rkVld;
@@ -505,8 +505,8 @@ module IssueQueue(
         iq_0_1_robIdx_offset <= 14'b0;
         iq_0_1_robIdx_qidx <= 3'b0;
         iq_0_1_robIdx_high <= 1'b0;
-        iq_0_1_bdbIdx_offset <= 6'b0;
-        iq_0_1_bdbIdx_qidx <= 3'b0;
+        // iq_0_1_bdbIdx_offset <= 6'b0;
+        // iq_0_1_bdbIdx_qidx <= 3'b0;
         iq_0_1_rjVld <= 1'b0;
         iq_0_1_rkVld <= 1'b0;
       end
@@ -519,8 +519,8 @@ module IssueQueue(
         iq_0_1_func <= alu_enq_0_func;
         iq_0_1_imm <= alu_enq_0_imm;
         iq_0_1_rdVld <= alu_enq_0_rdVld;
-        iq_0_1_bdbIdx_offset <= alu_enq_0_bdbIdx_offset;
-        iq_0_1_bdbIdx_qidx <= alu_enq_0_bdbIdx_qidx;
+        // iq_0_1_bdbIdx_offset <= alu_enq_0_bdbIdx_offset;
+        // iq_0_1_bdbIdx_qidx <= alu_enq_0_bdbIdx_qidx;
         iq_0_1_robIdx_offset <= alu_enq_0_robIdx_offset;
         iq_0_1_robIdx_qidx <= alu_enq_0_robIdx_qidx;
         iq_0_1_robIdx_high <= alu_enq_0_robIdx_high;
@@ -678,8 +678,8 @@ module IssueQueue(
     logic [13:0] iq_0_2_robIdx_offset;
     logic [2:0] iq_0_2_robIdx_qidx;
     logic iq_0_2_robIdx_high;
-    logic [5:0] iq_0_2_bdbIdx_offset;
-    logic [2:0] iq_0_2_bdbIdx_qidx;
+    // logic [5:0] iq_0_2_bdbIdx_offset;
+    // logic [2:0] iq_0_2_bdbIdx_qidx;
     logic iq_0_2_rjVld;
     logic iq_0_2_rjRdy;
     logic iq_0_2_rkVld;
@@ -700,8 +700,8 @@ module IssueQueue(
         iq_0_2_robIdx_offset <= 14'b0;
         iq_0_2_robIdx_qidx <= 3'b0;
         iq_0_2_robIdx_high <= 1'b0;
-        iq_0_2_bdbIdx_offset <= 6'b0;
-        iq_0_2_bdbIdx_qidx <= 3'b0;
+        // iq_0_2_bdbIdx_offset <= 6'b0;
+        // iq_0_2_bdbIdx_qidx <= 3'b0;
         iq_0_2_rjVld <= 1'b0;
         iq_0_2_rkVld <= 1'b0;
       end
@@ -717,8 +717,8 @@ module IssueQueue(
         iq_0_2_robIdx_offset <= alu_enq_0_robIdx_offset;
         iq_0_2_robIdx_qidx <= alu_enq_0_robIdx_qidx;
         iq_0_2_robIdx_high <= alu_enq_0_robIdx_high;
-        iq_0_2_bdbIdx_offset <= alu_enq_0_bdbIdx_offset;
-        iq_0_2_bdbIdx_qidx <= alu_enq_0_bdbIdx_qidx;
+        // iq_0_2_bdbIdx_offset <= alu_enq_0_bdbIdx_offset;
+        // iq_0_2_bdbIdx_qidx <= alu_enq_0_bdbIdx_qidx;
         iq_0_2_rjVld <= alu_enq_0_rjVld;
         iq_0_2_rkVld <= alu_enq_0_rkVld;
       end
@@ -873,8 +873,8 @@ module IssueQueue(
     logic [13:0] iq_0_3_robIdx_offset;
     logic [2:0] iq_0_3_robIdx_qidx;
     logic iq_0_3_robIdx_high;
-    logic [5:0] iq_0_3_bdbIdx_offset;
-    logic [2:0] iq_0_3_bdbIdx_qidx;
+    // logic [5:0] iq_0_3_bdbIdx_offset;
+    // logic [2:0] iq_0_3_bdbIdx_qidx;
     logic iq_0_3_rjVld;
     logic iq_0_3_rjRdy;
     logic iq_0_3_rkVld;
@@ -898,8 +898,8 @@ module IssueQueue(
         iq_0_3_robIdx_offset <= 14'b0;
         iq_0_3_robIdx_qidx <= 3'b0;
         iq_0_3_robIdx_high <= 1'b0;
-        iq_0_3_bdbIdx_offset <= 6'b0;
-        iq_0_3_bdbIdx_qidx <= 3'b0;
+        // iq_0_3_bdbIdx_offset <= 6'b0;
+        // iq_0_3_bdbIdx_qidx <= 3'b0;
         iq_0_3_rjVld <= 1'b0;
         iq_0_3_rkVld <= 1'b0;
       end
@@ -915,8 +915,8 @@ module IssueQueue(
         iq_0_3_robIdx_offset <= alu_enq_0_robIdx_offset;
         iq_0_3_robIdx_qidx <= alu_enq_0_robIdx_qidx;
         iq_0_3_robIdx_high <= alu_enq_0_robIdx_high;
-        iq_0_3_bdbIdx_offset <= alu_enq_0_bdbIdx_offset;
-        iq_0_3_bdbIdx_qidx <= alu_enq_0_bdbIdx_qidx;
+        // iq_0_3_bdbIdx_offset <= alu_enq_0_bdbIdx_offset;
+        // iq_0_3_bdbIdx_qidx <= alu_enq_0_bdbIdx_qidx;
         iq_0_3_rjVld <= alu_enq_0_rjVld;
         iq_0_3_rkVld <= alu_enq_0_rkVld;
       end
@@ -1071,8 +1071,8 @@ module IssueQueue(
     logic [13:0] iq_0_4_robIdx_offset;
     logic [2:0] iq_0_4_robIdx_qidx;
     logic iq_0_4_robIdx_high;
-    logic [5:0] iq_0_4_bdbIdx_offset;
-    logic [2:0] iq_0_4_bdbIdx_qidx;
+    // logic [5:0] iq_0_4_bdbIdx_offset;
+    // logic [2:0] iq_0_4_bdbIdx_qidx;
     logic iq_0_4_rjVld;
     logic iq_0_4_rjRdy;
     logic iq_0_4_rkVld;
@@ -1093,8 +1093,8 @@ module IssueQueue(
         iq_0_4_robIdx_offset <= 14'b0;
         iq_0_4_robIdx_qidx <= 3'b0;
         iq_0_4_robIdx_high <= 1'b0;
-        iq_0_4_bdbIdx_offset <= 6'b0;
-        iq_0_4_bdbIdx_qidx <= 3'b0;
+        // iq_0_4_bdbIdx_offset <= 6'b0;
+        // iq_0_4_bdbIdx_qidx <= 3'b0;
         iq_0_4_rjVld <= 1'b0;
         iq_0_4_rkVld <= 1'b0;
       end
@@ -1110,8 +1110,8 @@ module IssueQueue(
         iq_0_4_robIdx_offset <= alu_enq_0_robIdx_offset;
         iq_0_4_robIdx_qidx <= alu_enq_0_robIdx_qidx;
         iq_0_4_robIdx_high <= alu_enq_0_robIdx_high;
-        iq_0_4_bdbIdx_offset <= alu_enq_0_bdbIdx_offset;
-        iq_0_4_bdbIdx_qidx <= alu_enq_0_bdbIdx_qidx;
+        // iq_0_4_bdbIdx_offset <= alu_enq_0_bdbIdx_offset;
+        // iq_0_4_bdbIdx_qidx <= alu_enq_0_bdbIdx_qidx;
         iq_0_4_rjVld <= alu_enq_0_rjVld;
         iq_0_4_rkVld <= alu_enq_0_rkVld;
       end
@@ -1267,8 +1267,8 @@ module IssueQueue(
     logic [13:0] iq_1_0_robIdx_offset;
     logic [2:0] iq_1_0_robIdx_qidx;
     logic iq_1_0_robIdx_high;
-    logic [5:0] iq_1_0_bdbIdx_offset;
-    logic [2:0] iq_1_0_bdbIdx_qidx;
+    // logic [5:0] iq_1_0_bdbIdx_offset;
+    // logic [2:0] iq_1_0_bdbIdx_qidx;
     logic iq_1_0_rjVld;
     logic iq_1_0_rjRdy;
     logic iq_1_0_rkVld;
@@ -1289,8 +1289,8 @@ module IssueQueue(
         iq_1_0_robIdx_offset <= 14'b0;
         iq_1_0_robIdx_qidx <= 3'b0;
         iq_1_0_robIdx_high <= 1'b0;
-        iq_1_0_bdbIdx_offset <= 6'b0;
-        iq_1_0_bdbIdx_qidx <= 3'b0;
+        // iq_1_0_bdbIdx_offset <= 6'b0;
+        // iq_1_0_bdbIdx_qidx <= 3'b0;
         iq_1_0_rjVld <= 1'b0;
         iq_1_0_rkVld <= 1'b0;
       end
@@ -1306,8 +1306,8 @@ module IssueQueue(
         iq_1_0_robIdx_offset <= alu_enq_1_robIdx_offset;
         iq_1_0_robIdx_qidx <= alu_enq_1_robIdx_qidx;
         iq_1_0_robIdx_high <= alu_enq_1_robIdx_high;
-        iq_1_0_bdbIdx_offset <= alu_enq_1_bdbIdx_offset;
-        iq_1_0_bdbIdx_qidx <= alu_enq_1_bdbIdx_qidx;
+        // iq_1_0_bdbIdx_offset <= alu_enq_1_bdbIdx_offset;
+        // iq_1_0_bdbIdx_qidx <= alu_enq_1_bdbIdx_qidx;
         iq_1_0_rjVld <= alu_enq_1_rjVld;
         iq_1_0_rkVld <= alu_enq_1_rkVld;
       end
@@ -1461,8 +1461,8 @@ module IssueQueue(
     logic [13:0] iq_1_1_robIdx_offset;
     logic [2:0] iq_1_1_robIdx_qidx;
     logic iq_1_1_robIdx_high;
-    logic [5:0] iq_1_1_bdbIdx_offset;
-    logic [2:0] iq_1_1_bdbIdx_qidx;
+    // logic [5:0] iq_1_1_bdbIdx_offset;
+    // logic [2:0] iq_1_1_bdbIdx_qidx;
     logic iq_1_1_rjVld;
     logic iq_1_1_rjRdy;
     logic iq_1_1_rkVld;
@@ -1483,8 +1483,8 @@ module IssueQueue(
         iq_1_1_robIdx_offset <= 14'b0;
         iq_1_1_robIdx_qidx <= 3'b0;
         iq_1_1_robIdx_high <= 1'b0;
-        iq_1_1_bdbIdx_offset <= 6'b0;
-        iq_1_1_bdbIdx_qidx <= 3'b0;
+        // iq_1_1_bdbIdx_offset <= 6'b0;
+        // iq_1_1_bdbIdx_qidx <= 3'b0;
         iq_1_1_rjVld <= 1'b0;
         iq_1_1_rkVld <= 1'b0;
       end
@@ -1500,8 +1500,8 @@ module IssueQueue(
         iq_1_1_robIdx_offset <= alu_enq_1_robIdx_offset;
         iq_1_1_robIdx_qidx <= alu_enq_1_robIdx_qidx;
         iq_1_1_robIdx_high <= alu_enq_1_robIdx_high;
-        iq_1_1_bdbIdx_offset <= alu_enq_1_bdbIdx_offset;
-        iq_1_1_bdbIdx_qidx <= alu_enq_1_bdbIdx_qidx;
+        // iq_1_1_bdbIdx_offset <= alu_enq_1_bdbIdx_offset;
+        // iq_1_1_bdbIdx_qidx <= alu_enq_1_bdbIdx_qidx;
         iq_1_1_rjVld <= alu_enq_1_rjVld; 
         iq_1_1_rkVld <= alu_enq_1_rkVld;
     end
@@ -1657,8 +1657,8 @@ module IssueQueue(
     logic [13:0] iq_1_2_robIdx_offset;
     logic [2:0] iq_1_2_robIdx_qidx;
     logic iq_1_2_robIdx_high;
-    logic [5:0] iq_1_2_bdbIdx_offset;
-    logic [2:0] iq_1_2_bdbIdx_qidx;
+    // logic [5:0] iq_1_2_bdbIdx_offset;
+    // logic [2:0] iq_1_2_bdbIdx_qidx;
     logic iq_1_2_rjVld;
     logic iq_1_2_rjRdy;
     logic iq_1_2_rkVld;
@@ -1679,8 +1679,8 @@ module IssueQueue(
         iq_1_2_robIdx_offset <= 14'b0;
         iq_1_2_robIdx_qidx <= 3'b0;
         iq_1_2_robIdx_high <= 1'b0;
-        iq_1_2_bdbIdx_offset <= 6'b0;
-        iq_1_2_bdbIdx_qidx <= 3'b0;
+        // iq_1_2_bdbIdx_offset <= 6'b0;
+        // iq_1_2_bdbIdx_qidx <= 3'b0;
         iq_1_2_rjVld <= 1'b0;
         iq_1_2_rkVld <= 1'b0;
       end
@@ -1696,8 +1696,8 @@ module IssueQueue(
         iq_1_2_robIdx_offset <= alu_enq_1_robIdx_offset;
         iq_1_2_robIdx_qidx <= alu_enq_1_robIdx_qidx;
         iq_1_2_robIdx_high <= alu_enq_1_robIdx_high;
-        iq_1_2_bdbIdx_offset <= alu_enq_1_bdbIdx_offset;
-        iq_1_2_bdbIdx_qidx <= alu_enq_1_bdbIdx_qidx;
+        // iq_1_2_bdbIdx_offset <= alu_enq_1_bdbIdx_offset;
+        // iq_1_2_bdbIdx_qidx <= alu_enq_1_bdbIdx_qidx;
         iq_1_2_rjVld <= alu_enq_1_rjVld; 
         iq_1_2_rkVld <= alu_enq_1_rkVld; 
       end
@@ -1852,8 +1852,8 @@ module IssueQueue(
     logic [13:0] iq_1_3_robIdx_offset;
     logic [2:0] iq_1_3_robIdx_qidx;
     logic iq_1_3_robIdx_high;
-    logic [5:0] iq_1_3_bdbIdx_offset;
-    logic [2:0] iq_1_3_bdbIdx_qidx;
+    // logic [5:0] iq_1_3_bdbIdx_offset;
+    // logic [2:0] iq_1_3_bdbIdx_qidx;
     logic iq_1_3_rjVld;
     logic iq_1_3_rjRdy;
     logic iq_1_3_rkVld;
@@ -1874,8 +1874,8 @@ module IssueQueue(
         iq_1_3_robIdx_offset <= 14'b0;
         iq_1_3_robIdx_qidx <= 3'b0;
         iq_1_3_robIdx_high <= 1'b0;
-        iq_1_3_bdbIdx_offset <= 6'b0;
-        iq_1_3_bdbIdx_qidx <= 3'b0;
+        // iq_1_3_bdbIdx_offset <= 6'b0;
+        // iq_1_3_bdbIdx_qidx <= 3'b0;
         iq_1_3_rjVld <= 1'b0;
         iq_1_3_rkVld <= 1'b0;
       end
@@ -1891,8 +1891,8 @@ module IssueQueue(
         iq_1_3_robIdx_offset <= alu_enq_1_robIdx_offset;
         iq_1_3_robIdx_qidx <= alu_enq_1_robIdx_qidx;
         iq_1_3_robIdx_high <= alu_enq_1_robIdx_high;
-        iq_1_3_bdbIdx_offset <= alu_enq_1_bdbIdx_offset;
-        iq_1_3_bdbIdx_qidx <= alu_enq_1_bdbIdx_qidx;
+        // iq_1_3_bdbIdx_offset <= alu_enq_1_bdbIdx_offset;
+        // iq_1_3_bdbIdx_qidx <= alu_enq_1_bdbIdx_qidx;
         iq_1_3_rjVld <= alu_enq_1_rjVld; 
         iq_1_3_rkVld <= alu_enq_1_rkVld; 
       end
@@ -2047,8 +2047,8 @@ module IssueQueue(
     logic [13:0] iq_1_4_robIdx_offset;
     logic [2:0] iq_1_4_robIdx_qidx;
     logic iq_1_4_robIdx_high;
-    logic [5:0] iq_1_4_bdbIdx_offset;
-    logic [2:0] iq_1_4_bdbIdx_qidx;
+    // logic [5:0] iq_1_4_bdbIdx_offset;
+    // logic [2:0] iq_1_4_bdbIdx_qidx;
     logic iq_1_4_rjVld;
     logic iq_1_4_rjRdy;
     logic iq_1_4_rkVld;
@@ -2206,8 +2206,8 @@ module IssueQueue(
         iq_1_4_robIdx_offset <= 14'b0;
         iq_1_4_robIdx_qidx <= 3'b0;
         iq_1_4_robIdx_high <= 1'b0;
-        iq_1_4_bdbIdx_offset <= 6'b0;
-        iq_1_4_bdbIdx_qidx <= 3'b0;
+        // iq_1_4_bdbIdx_offset <= 6'b0;
+        // iq_1_4_bdbIdx_qidx <= 3'b0;
         iq_1_4_rjVld <= 1'b0;
         iq_1_4_rkVld <= 1'b0;
       end
@@ -2223,8 +2223,8 @@ module IssueQueue(
         iq_1_4_robIdx_offset <= alu_enq_1_robIdx_offset;
         iq_1_4_robIdx_qidx <= alu_enq_1_robIdx_qidx;
         iq_1_4_robIdx_high <= alu_enq_1_robIdx_high;
-        iq_1_4_bdbIdx_offset <= alu_enq_1_bdbIdx_offset;
-        iq_1_4_bdbIdx_qidx <= alu_enq_1_bdbIdx_qidx;
+        // iq_1_4_bdbIdx_offset <= alu_enq_1_bdbIdx_offset;
+        // iq_1_4_bdbIdx_qidx <= alu_enq_1_bdbIdx_qidx;
         iq_1_4_rjVld <= alu_enq_1_rjVld; 
         iq_1_4_rkVld <= alu_enq_1_rkVld;
       end
@@ -2244,8 +2244,8 @@ module IssueQueue(
     logic [13:0] iq_2_0_robIdx_offset;
     logic [2:0] iq_2_0_robIdx_qidx;
     logic iq_2_0_robIdx_high;
-    logic [5:0] iq_2_0_bdbIdx_offset;
-    logic [2:0] iq_2_0_bdbIdx_qidx;
+    // logic [5:0] iq_2_0_bdbIdx_offset;
+    // logic [2:0] iq_2_0_bdbIdx_qidx;
     logic iq_2_0_rjVld;
     logic iq_2_0_rjRdy;
     logic iq_2_0_rkVld;
@@ -2402,8 +2402,8 @@ module IssueQueue(
         iq_2_0_robIdx_offset <= 14'b0;
         iq_2_0_robIdx_qidx <= 3'b0;
         iq_2_0_robIdx_high <= 1'b0;
-        iq_2_0_bdbIdx_offset <= 6'b0;
-        iq_2_0_bdbIdx_qidx <= 3'b0;
+        // iq_2_0_bdbIdx_offset <= 6'b0;
+        // iq_2_0_bdbIdx_qidx <= 3'b0;
         iq_2_0_rjVld <= 1'b0;
         iq_2_0_rkVld <= 1'b0;
       end
@@ -2417,8 +2417,8 @@ module IssueQueue(
         iq_2_0_rdVld <= alu_enq_2_rdVld;
         iq_2_0_imm <= alu_enq_2_imm;
         iq_2_0_robIdx_offset <= alu_enq_2_robIdx_offset;
-        iq_2_0_bdbIdx_offset <= alu_enq_2_bdbIdx_offset;
-        iq_2_0_bdbIdx_qidx <= alu_enq_2_bdbIdx_qidx; 
+        // iq_2_0_bdbIdx_offset <= alu_enq_2_bdbIdx_offset;
+        // iq_2_0_bdbIdx_qidx <= alu_enq_2_bdbIdx_qidx; 
         iq_2_0_rjVld <= alu_enq_2_rjVld; 
         iq_2_0_rkVld <= alu_enq_2_rkVld; 
         iq_2_0_robIdx_qidx <= alu_enq_2_robIdx_qidx;
@@ -2439,8 +2439,8 @@ module IssueQueue(
     logic [13:0] iq_2_1_robIdx_offset;
     logic [2:0] iq_2_1_robIdx_qidx;
     logic iq_2_1_robIdx_high;
-    logic [5:0] iq_2_1_bdbIdx_offset;
-    logic [2:0] iq_2_1_bdbIdx_qidx;
+    // logic [5:0] iq_2_1_bdbIdx_offset;
+    // logic [2:0] iq_2_1_bdbIdx_qidx;
     logic iq_2_1_rjVld;
     logic iq_2_1_rjRdy;
     logic iq_2_1_rkVld;
@@ -2597,8 +2597,8 @@ module IssueQueue(
         iq_2_1_robIdx_offset <= 14'b0;
         iq_2_1_robIdx_qidx <= 3'b0;
         iq_2_1_robIdx_high <= 1'b0;
-        iq_2_1_bdbIdx_offset <= 6'b0;
-        iq_2_1_bdbIdx_qidx <= 3'b0;
+        // iq_2_1_bdbIdx_offset <= 6'b0;
+        // iq_2_1_bdbIdx_qidx <= 3'b0;
         iq_2_1_rjVld <= 1'b0;
         iq_2_1_rkVld <= 1'b0;
       end
@@ -2613,8 +2613,8 @@ module IssueQueue(
         iq_2_1_rdVld <= alu_enq_2_rdVld;
         iq_2_1_rjVld <= alu_enq_2_rjVld; 
         iq_2_1_rkVld <= alu_enq_2_rkVld; 
-        iq_2_1_bdbIdx_qidx <= alu_enq_2_bdbIdx_qidx;
-        iq_2_1_bdbIdx_offset <= alu_enq_2_bdbIdx_offset;
+        // iq_2_1_bdbIdx_qidx <= alu_enq_2_bdbIdx_qidx;
+        // iq_2_1_bdbIdx_offset <= alu_enq_2_bdbIdx_offset;
         iq_2_1_robIdx_qidx <= alu_enq_2_robIdx_qidx;
         iq_2_1_robIdx_high <= alu_enq_2_robIdx_high;
         iq_2_1_robIdx_offset <= alu_enq_2_robIdx_offset;
@@ -2634,8 +2634,8 @@ module IssueQueue(
     logic [13:0] iq_2_2_robIdx_offset;
     logic [2:0] iq_2_2_robIdx_qidx;
     logic iq_2_2_robIdx_high;
-    logic [5:0] iq_2_2_bdbIdx_offset;
-    logic [2:0] iq_2_2_bdbIdx_qidx;
+    // logic [5:0] iq_2_2_bdbIdx_offset;
+    // logic [2:0] iq_2_2_bdbIdx_qidx;
     logic iq_2_2_rjVld;
     logic iq_2_2_rjRdy;
     logic iq_2_2_rkVld;
@@ -2792,8 +2792,8 @@ module IssueQueue(
         iq_2_2_robIdx_offset <= 14'b0;
         iq_2_2_robIdx_qidx <= 3'b0;
         iq_2_2_robIdx_high <= 1'b0;
-        iq_2_2_bdbIdx_offset <= 6'b0;
-        iq_2_2_bdbIdx_qidx <= 3'b0;
+        // iq_2_2_bdbIdx_offset <= 6'b0;
+        // iq_2_2_bdbIdx_qidx <= 3'b0;
         iq_2_2_rjVld <= 1'b0;
         iq_2_2_rkVld <= 1'b0;
       end
@@ -2808,8 +2808,8 @@ module IssueQueue(
         iq_2_2_rdVld <= alu_enq_2_rdVld;
         iq_2_2_rjVld <= alu_enq_2_rjVld; 
         iq_2_2_rkVld <= alu_enq_2_rkVld; 
-        iq_2_2_bdbIdx_qidx <= alu_enq_2_bdbIdx_qidx; 
-        iq_2_2_bdbIdx_offset <= alu_enq_2_bdbIdx_offset; 
+        // iq_2_2_bdbIdx_qidx <= alu_enq_2_bdbIdx_qidx; 
+        // iq_2_2_bdbIdx_offset <= alu_enq_2_bdbIdx_offset; 
         iq_2_2_robIdx_qidx <= alu_enq_2_robIdx_qidx;
         iq_2_2_robIdx_high <= alu_enq_2_robIdx_high;
         iq_2_2_robIdx_offset <= alu_enq_2_robIdx_offset;
@@ -2830,8 +2830,8 @@ module IssueQueue(
     logic [13:0] iq_2_3_robIdx_offset;
     logic [2:0] iq_2_3_robIdx_qidx;
     logic iq_2_3_robIdx_high;
-    logic [5:0] iq_2_3_bdbIdx_offset;
-    logic [2:0] iq_2_3_bdbIdx_qidx;
+    // logic [5:0] iq_2_3_bdbIdx_offset;
+    // logic [2:0] iq_2_3_bdbIdx_qidx;
     logic iq_2_3_rjVld;
     logic iq_2_3_rjRdy;
     logic iq_2_3_rkVld;
@@ -2988,8 +2988,8 @@ module IssueQueue(
         iq_2_3_robIdx_offset <= 14'b0;
         iq_2_3_robIdx_qidx <= 3'b0;
         iq_2_3_robIdx_high <= 1'b0;
-        iq_2_3_bdbIdx_offset <= 6'b0;
-        iq_2_3_bdbIdx_qidx <= 3'b0;
+        // iq_2_3_bdbIdx_offset <= 6'b0;
+        // iq_2_3_bdbIdx_qidx <= 3'b0;
         iq_2_3_rjVld <= 1'b0;
         iq_2_3_rkVld <= 1'b0;
       end
@@ -3003,9 +3003,9 @@ module IssueQueue(
         iq_2_3_rdVld <= alu_enq_2_rdVld;
         iq_2_3_rjVld <= alu_enq_2_rjVld; 
         iq_2_3_rkVld <= alu_enq_2_rkVld; 
-        iq_2_3_bdbIdx_qidx <= alu_enq_2_bdbIdx_qidx; 
-        iq_2_3_bdbIdx_offset <= alu_enq_2_bdbIdx_offset; 
-        iq_2_3_bdbIdx_qidx <= alu_enq_2_bdbIdx_qidx;
+        // iq_2_3_bdbIdx_qidx <= alu_enq_2_bdbIdx_qidx; 
+        // iq_2_3_bdbIdx_offset <= alu_enq_2_bdbIdx_offset; 
+        // iq_2_3_bdbIdx_qidx <= alu_enq_2_bdbIdx_qidx;
         iq_2_3_robIdx_qidx <= alu_enq_2_robIdx_qidx;
         iq_2_3_robIdx_high <= alu_enq_2_robIdx_high;
         iq_2_3_robIdx_offset <= alu_enq_2_robIdx_offset;
@@ -3025,8 +3025,8 @@ module IssueQueue(
     logic [13:0] iq_2_4_robIdx_offset;
     logic [2:0] iq_2_4_robIdx_qidx;
     logic iq_2_4_robIdx_high;
-    logic [5:0] iq_2_4_bdbIdx_offset;
-    logic [2:0] iq_2_4_bdbIdx_qidx;
+    // logic [5:0] iq_2_4_bdbIdx_offset;
+    // logic [2:0] iq_2_4_bdbIdx_qidx;
     logic iq_2_4_rjVld;
     logic iq_2_4_rjRdy;
     logic iq_2_4_rkVld;
@@ -3182,8 +3182,8 @@ module IssueQueue(
         iq_2_4_robIdx_offset <= 14'b0;
         iq_2_4_robIdx_qidx <= 3'b0;
         iq_2_4_robIdx_high <= 1'b0;
-        iq_2_4_bdbIdx_offset <= 6'b0;
-        iq_2_4_bdbIdx_qidx <= 3'b0;
+        // iq_2_4_bdbIdx_offset <= 6'b0;
+        // iq_2_4_bdbIdx_qidx <= 3'b0;
         iq_2_4_rjVld <= 1'b0;
         iq_2_4_rkVld <= 1'b0;
       end
@@ -3197,9 +3197,9 @@ module IssueQueue(
         iq_2_4_rdVld <= alu_enq_2_rdVld;
         iq_2_4_rjVld <= alu_enq_2_rjVld; 
         iq_2_4_rkVld <= alu_enq_2_rkVld; 
-        iq_2_4_bdbIdx_qidx <= alu_enq_2_bdbIdx_qidx; 
-        iq_2_4_bdbIdx_offset <= alu_enq_2_bdbIdx_offset; 
-        iq_2_4_bdbIdx_qidx <= alu_enq_2_bdbIdx_qidx; 
+        // iq_2_4_bdbIdx_qidx <= alu_enq_2_bdbIdx_qidx; 
+        // iq_2_4_bdbIdx_offset <= alu_enq_2_bdbIdx_offset; 
+        // iq_2_4_bdbIdx_qidx <= alu_enq_2_bdbIdx_qidx; 
         iq_2_4_robIdx_qidx <= alu_enq_2_robIdx_qidx;
         iq_2_4_robIdx_high <= alu_enq_2_robIdx_high;
         iq_2_4_robIdx_offset <= alu_enq_2_robIdx_offset;
@@ -3542,37 +3542,37 @@ module IssueQueue(
                             {grant_2[3]} & iq_2_3_rdVld |
                             {grant_2[4]} & iq_2_4_rdVld;                  
 
-  assign alu_deq_0_bdbIdx_offset = {6{grant_0[0]}} & iq_0_0_bdbIdx_offset |
-                                   {6{grant_0[1]}} & iq_0_1_bdbIdx_offset |
-                                   {6{grant_0[2]}} & iq_0_2_bdbIdx_offset |
-                                   {6{grant_0[3]}} & iq_0_3_bdbIdx_offset |
-                                   {6{grant_0[4]}} & iq_0_4_bdbIdx_offset;
+  // assign alu_deq_0_bdbIdx_offset = {6{grant_0[0]}} & iq_0_0_bdbIdx_offset |
+  //                                  {6{grant_0[1]}} & iq_0_1_bdbIdx_offset |
+  //                                  {6{grant_0[2]}} & iq_0_2_bdbIdx_offset |
+  //                                  {6{grant_0[3]}} & iq_0_3_bdbIdx_offset |
+  //                                  {6{grant_0[4]}} & iq_0_4_bdbIdx_offset;
 
-  assign alu_deq_1_bdbIdx_offset = {6{grant_1[0]}} & iq_1_0_bdbIdx_offset |
-                                   {6{grant_1[1]}} & iq_1_1_bdbIdx_offset |
-                                   {6{grant_1[2]}} & iq_1_2_bdbIdx_offset |
-                                   {6{grant_1[3]}} & iq_1_3_bdbIdx_offset |
-                                   {6{grant_1[4]}} & iq_1_4_bdbIdx_offset;
-  assign alu_deq_2_bdbIdx_offset = {6{grant_2[0]}} & iq_2_0_bdbIdx_offset |
-                                   {6{grant_2[1]}} & iq_2_1_bdbIdx_offset |
-                                   {6{grant_2[2]}} & iq_2_2_bdbIdx_offset |
-                                   {6{grant_2[3]}} & iq_2_3_bdbIdx_offset |
-                                   {6{grant_2[4]}} & iq_2_4_bdbIdx_offset;
-  assign alu_deq_0_bdbIdx_qidx = {3{grant_0[0]}} & iq_0_0_bdbIdx_qidx |
-                                  {3{grant_0[1]}} & iq_0_1_bdbIdx_qidx |
-                                  {3{grant_0[2]}} & iq_0_2_bdbIdx_qidx |
-                                  {3{grant_0[3]}} & iq_0_3_bdbIdx_qidx |
-                                  {3{grant_0[4]}} & iq_0_4_bdbIdx_qidx;                         
-  assign alu_deq_1_bdbIdx_qidx = {3{grant_1[0]}} & iq_1_0_bdbIdx_qidx |
-                                  {3{grant_1[1]}} & iq_1_1_bdbIdx_qidx |
-                                  {3{grant_1[2]}} & iq_1_2_bdbIdx_qidx |
-                                  {3{grant_1[3]}} & iq_1_3_bdbIdx_qidx |
-                                  {3{grant_1[4]}} & iq_1_4_bdbIdx_qidx;
-  assign alu_deq_2_bdbIdx_qidx = {3{grant_2[0]}} & iq_2_0_bdbIdx_qidx |
-                                  {3{grant_2[1]}} & iq_2_1_bdbIdx_qidx |
-                                  {3{grant_2[2]}} & iq_2_2_bdbIdx_qidx |
-                                  {3{grant_2[3]}} & iq_2_3_bdbIdx_qidx |
-                                  {3{grant_2[4]}} & iq_2_4_bdbIdx_qidx;
+  // assign alu_deq_1_bdbIdx_offset = {6{grant_1[0]}} & iq_1_0_bdbIdx_offset |
+  //                                  {6{grant_1[1]}} & iq_1_1_bdbIdx_offset |
+  //                                  {6{grant_1[2]}} & iq_1_2_bdbIdx_offset |
+  //                                  {6{grant_1[3]}} & iq_1_3_bdbIdx_offset |
+  //                                  {6{grant_1[4]}} & iq_1_4_bdbIdx_offset;
+  // assign alu_deq_2_bdbIdx_offset = {6{grant_2[0]}} & iq_2_0_bdbIdx_offset |
+  //                                  {6{grant_2[1]}} & iq_2_1_bdbIdx_offset |
+  //                                  {6{grant_2[2]}} & iq_2_2_bdbIdx_offset |
+  //                                  {6{grant_2[3]}} & iq_2_3_bdbIdx_offset |
+  //                                  {6{grant_2[4]}} & iq_2_4_bdbIdx_offset;
+  // assign alu_deq_0_bdbIdx_qidx = {3{grant_0[0]}} & iq_0_0_bdbIdx_qidx |
+  //                                 {3{grant_0[1]}} & iq_0_1_bdbIdx_qidx |
+  //                                 {3{grant_0[2]}} & iq_0_2_bdbIdx_qidx |
+  //                                 {3{grant_0[3]}} & iq_0_3_bdbIdx_qidx |
+  //                                 {3{grant_0[4]}} & iq_0_4_bdbIdx_qidx;                         
+  // assign alu_deq_1_bdbIdx_qidx = {3{grant_1[0]}} & iq_1_0_bdbIdx_qidx |
+  //                                 {3{grant_1[1]}} & iq_1_1_bdbIdx_qidx |
+  //                                 {3{grant_1[2]}} & iq_1_2_bdbIdx_qidx |
+  //                                 {3{grant_1[3]}} & iq_1_3_bdbIdx_qidx |
+  //                                 {3{grant_1[4]}} & iq_1_4_bdbIdx_qidx;
+  // assign alu_deq_2_bdbIdx_qidx = {3{grant_2[0]}} & iq_2_0_bdbIdx_qidx |
+  //                                 {3{grant_2[1]}} & iq_2_1_bdbIdx_qidx |
+  //                                 {3{grant_2[2]}} & iq_2_2_bdbIdx_qidx |
+  //                                 {3{grant_2[3]}} & iq_2_3_bdbIdx_qidx |
+  //                                 {3{grant_2[4]}} & iq_2_4_bdbIdx_qidx;
 assign alu_deq_0_robIdx_offset = {14{grant_0[0]}} & iq_0_0_robIdx_offset |
                                    {14{grant_0[1]}} & iq_0_1_robIdx_offset |
                                    {14{grant_0[2]}} & iq_0_2_robIdx_offset |
@@ -3602,8 +3602,8 @@ assign alu_deq_0_robIdx_offset = {14{grant_0[0]}} & iq_0_0_robIdx_offset |
   assign alu_deq_2_robIdx_qidx = {3{grant_2[0]}} & iq_2_0_robIdx_qidx |
                                   {3{grant_2[1]}} & iq_2_1_robIdx_qidx |
                                   {3{grant_2[2]}} & iq_2_2_robIdx_qidx |
-                                  {3{grant_2[3]}} & iq_2_3_bdbIdx_qidx |
-                                  {3{grant_2[4]}} & iq_2_4_bdbIdx_qidx;
+                                  {3{grant_2[3]}} & iq_2_3_robIdx_qidx |
+                                  {3{grant_2[4]}} & iq_2_4_robIdx_qidx;
 
 assign alu_deq_0_prjlpv = {3{grant_0[0]}} & iq_0_0_prjlpv |
                           {3{grant_0[1]}} & iq_0_1_prjlpv |

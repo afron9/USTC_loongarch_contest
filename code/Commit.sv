@@ -64,7 +64,7 @@
 
   // signals to npc for branch prediction
   output logic fte_npc_flush,   // connected
-  output logic fte_npc_jumpEn,  // connected
+  // output logic fte_npc_jumpEn,  // connected
   output logic [31:0] fte_npc_jumpTgt,  // connected
 
   // fetch queue flush
@@ -404,7 +404,7 @@ logic ecode;
 logic esubcode;
 logic era;
 logic excep_flush;
-logic npc_jumpEn;
+// logic npc_jumpEn;
 logic [31:0] npc_jumpTgt;
 logic [31:0] pc_plus4_0;
 
@@ -447,9 +447,9 @@ always @ (posedge clock)  begin
   end
 end
 
-assign npc_jumpEn = int_jumpEn | fault_jumpEn_0 | syscall_0_jumpEn | break_0_jumpEn |
-                     fault_jumpEn_1 | syscall_1_jumpEn | break_1_jumpEn | priv_jumpEn |
-                     branch_0_jumpEn | branch_1_jumpEn;
+// assign npc_jumpEn = int_jumpEn | fault_jumpEn_0 | syscall_0_jumpEn | break_0_jumpEn |
+                    //  fault_jumpEn_1 | syscall_1_jumpEn | break_1_jumpEn | priv_jumpEn |
+                    //  branch_0_jumpEn | branch_1_jumpEn;
 
 assign npc_jumpTgt = int_jumpEn ? eentry :
                      fault_jumpEn_0 ? eentry:
@@ -466,11 +466,11 @@ assign npc_jumpTgt = int_jumpEn ? eentry :
 
 always @ (posedge clock) begin
   if(reset) begin
-    fte_npc_jumpEn <= 1'b0;
+    // fte_npc_jumpEn <= 1'b0;
     fte_npc_jumpTgt <= 32'h0;
   end
   else begin
-    fte_npc_jumpEn <= npc_jumpEn;
+    // fte_npc_jumpEn <= npc_jumpEn;
     fte_npc_jumpTgt <= npc_jumpTgt;
   end
 end

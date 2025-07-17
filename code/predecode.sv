@@ -263,10 +263,10 @@ assign op_pre[29] = ibar | dbar | preld;
 
 // 纠正指令
 assign is_b = b | bl;
-assign pre_dest = pc + {{4{inst[9]}}, inst[9:0],inst[25:10], 2'b00}; // 预计算分支目标地址
 
 
-assign rdVld = ~(sys | cacop | tlb | idle | invtlb | st | b | br | ibar | dbar | preld | isn_alu_mul);
+
+assign rdVld = ~(sys | cacop | tlb | idle | invtlb | st | b | br | ibar | dbar | preld | isn_alu_mul) & (|rd);
 assign rd = (time_tid) ? inst[9:5] :
             (bl) ? 5'b00001 :
             inst[4:0]; // 默认值

@@ -22,8 +22,10 @@
 
 module fronted_back(
   input logic llbit,
+  input logic [1:0] plv,
   input logic clock,
   input logic reset,
+
   input logic r_cache_valid,    //input ICache read valid 
   input logic miss,             //input ICache miss
   input logic flush,            //input flush from backend
@@ -41,45 +43,59 @@ module fronted_back(
   output logic [31:0] io_pc_0,
   output logic [31:0] io_pc_1,
   output logic [31:0] io_pc_2,
+
   output logic [21:0] io_op_0,
   output logic [21:0] io_op_1,
   output logic [21:0] io_op_2,
+
   output logic [`FUNC_WIDTH-1:0] io_func_0,
   output logic [`FUNC_WIDTH-1:0] io_func_1,
   output logic [`FUNC_WIDTH-1:0] io_func_2,
+
   output logic [31:0] io_imm_0,
   output logic [31:0] io_imm_1,
   output logic [31:0] io_imm_2,
+
   output logic io_rdVld_0,
   output logic io_rdVld_1,
   output logic io_rdVld_2,
+
   output logic [4:0] io_rd_0,    //output rd of instruction 0
   output logic [4:0] io_rd_1,    //output rd of instruction 1
   output logic [4:0] io_rd_2,    //output rd of instruction 2
+
   output logic [`Preg_FL_Width-1:0] io_prd_0,
   output logic [`Preg_FL_Width-1:0] io_prd_1,
   output logic [`Preg_FL_Width-1:0] io_prd_2,
+
   output logic [`Preg_FL_Width-1:0] io_pprd_0,  
   output logic [`Preg_FL_Width-1:0] io_pprd_1,  
   output logic [`Preg_FL_Width-1:0] io_pprd_2, 
+
   output logic io_rjVld_0,
   output logic io_rjVld_1,
   output logic io_rjVld_2,
+
   output logic io_rkVld_0,
   output logic io_rkVld_1,
   output logic io_rkVld_2, 
+
   output logic [`Preg_FL_Width-1:0] io_prk_0,   
   output logic [`Preg_FL_Width-1:0] io_prk_1,   
   output logic [`Preg_FL_Width-1:0] io_prk_2,   
+
   output logic [`Preg_FL_Width-1:0] io_prj_0,   
   output logic [`Preg_FL_Width-1:0] io_prj_1,   
   output logic [`Preg_FL_Width-1:0] io_prj_2,  
+
   output logic [31:0] predicted_nextpc_0,  //output predicted next pc of instruction 0
   output logic [31:0] predicted_nextpc_1,  //output predicted next pc of instruction 1
   output logic [31:0] predicted_nextpc_2,  //output predicted next pc of instruction 2
+
   output logic [`EXCEPT_WIDTH-1:0] exception_0,    //output exception of instruction 0
   output logic [`EXCEPT_WIDTH-1:0] exception_1,    //output exception of instruction 1
   output logic [`EXCEPT_WIDTH-1:0] exception_2,    //output exception of instruction 2
+
   output logic io_deq_valid_0_select,
   output logic io_deq_valid_1_select,
   output logic io_deq_valid_2_select,
@@ -88,20 +104,22 @@ module fronted_back(
   // signals related to commit 
   input logic fl_enq_valid_0,     //free list 入队请求
   input logic fl_enq_valid_1,     //free List 入队请求
-  input logic fl_enq_valid_2,     //free List 入队请求
+ 
+
   input logic [`Preg_FL_Width-1:0] fl_enq_bits_0,   //Free List 0入队物理寄存器号
   input logic [`Preg_FL_Width-1:0] fl_enq_bits_1,   //Free List 1入队物理寄存器号
-  input logic [`Preg_FL_Width-1:0] fl_enq_bits_2,    //Free List 2入队物理寄存器号
-  output logic fl_enq_ready_0,   //Free List 0 not full
-  output logic fl_enq_ready_1,   //Free List 1 not full
-  output logic fl_enq_ready_2,   //Free List 2 not full
+
+
+  
   input logic cmt_rdVld_0,
   input logic cmt_rdVld_1,
   input logic [4:0] cmt_rd_0,    //input rd of instruction 0
   input logic [4:0] cmt_rd_1,    //input rd of instruction 1
   input logic [`Preg_FL_Width-1:0] cmt_prd_0,   //input Preg of instruction 0
   input logic [`Preg_FL_Width-1:0] cmt_prd_1,   //input Preg of instruction 1
-  input logic cmt_flush          //input flush signal
+  input logic cmt_srat_flush,          //input flush signal
+  input logic cmt_fl_flush,
+  input logic cmt_fq_flush            //input flush signal for fetch queue
     );
 
     // predecode
@@ -152,6 +170,20 @@ module fronted_back(
     logic fl_deq_ready_0;
     logic fl_deq_ready_1;
     logic fl_deq_ready_2;
+    logic fl_enq_ready_0;
+    logic fl_enq_ready_1;
+    logic fl_enq_ready_2;
+    logic freelist_enq_valid_0;
+    logic freelist_enq_valid_1;
+    logic freelist_enq_valid_2;
+    logic [`Preg_FL_Width-1:0] freelist_enq_bits_0;
+    logic [`Preg_FL_Width-1:0] freelist_enq_bits_1;
+    logic [`Preg_FL_Width-1:0] freelist_enq_bits_2;
+    logic [1:0] counter;
+    logic [2:0] enq_Ptr_0;
+    logic [2:0] enq_Ptr_1;
+
+
  
 
     // RAT signals
@@ -222,7 +254,7 @@ module fronted_back(
     // input signals
     .clock(clock),      
     .reset(reset),
-    .flush(flush),                    //input flush from backend yes
+    .flush(cmt_fq_flush),                    //input flush from backend yes
 
     // predecode interface
     .enq_valid_0(enq_valid),      //input 1st instruction valid yes
@@ -484,15 +516,15 @@ module fronted_back(
       // input general signals
     .clock(clock),
     .reset(reset),
-    .flush(flush),
+    .flush(cmt_fl_flush),
 
     // enq signals
-    .fl_enq_valid_0(fl_enq_valid_0),  //input: Free List 0入队请求 yes
-    .fl_enq_valid_1(fl_enq_valid_1),  //input: Free List 1入队请求 yes
-    .fl_enq_valid_2(fl_enq_valid_2),  //input: Free List 2入队请求 yes
-    .fl_enq_bits_0(fl_enq_bits_0),    //input: Old Preg 0     yes
-    .fl_enq_bits_1(fl_enq_bits_1),    //input: Old Preg 1     yes
-    .fl_enq_bits_2(fl_enq_bits_2),    //input: Old Preg 2     yes
+    .fl_enq_valid_0(freelist_enq_valid_0),  //input: Free List 0入队请求 yes
+    .fl_enq_valid_1(freelist_enq_valid_1),  //input: Free List 1入队请求 yes
+    .fl_enq_valid_2(freelist_enq_valid_2),  //input: Free List 2入队请求 yes
+    .fl_enq_bits_0(freelist_enq_bits_0),    //input: Old Preg 0     yes
+    .fl_enq_bits_1(freelist_enq_bits_1),    //input: Old Preg 1     yes
+    .fl_enq_bits_2(freelist_enq_bits_2),    //input: Old Preg 2     yes
     .fl_enq_ready_0(fl_enq_ready_0),  //output not full       yes
     .fl_enq_ready_1(fl_enq_ready_1),  //output not full       yes
     .fl_enq_ready_2(fl_enq_ready_2),  //output not full       yes
@@ -555,13 +587,14 @@ module fronted_back(
     .cmt_rd_1(cmt_rd_1),  //yes
     .cmt_prd_0(cmt_prd_0),    //yes
     .cmt_prd_1(cmt_prd_1),    //yes
-    .cmt_flush(cmt_flush) //yes
+    .cmt_flush(cmt_srat_flush) //yes
   );
 
   
 
   Decoder  Decoder_inst_0 (
     .llbit(llbit),    //yes
+    .plv(plv),
     .pc(pc_select_0),   //yes
     .inst(inst_select_0),   //yes
     .imm(imm_0),        //yes
@@ -573,6 +606,7 @@ module fronted_back(
 
   Decoder  Decoder_inst_1 (
     .llbit(llbit),    //yes
+    .plv(plv),
     .pc(pc_select_1),   //yes
     .inst(inst_select_1),
     .imm(imm_1),
@@ -584,6 +618,7 @@ module fronted_back(
 
   Decoder  Decoder_inst_2 (
     .llbit(llbit),
+    .plv(plv),
     .pc(pc_select_2),   //yes
     .inst(inst_select_2),   //yes
     .imm(imm_2),     //yes  
@@ -592,4 +627,77 @@ module fronted_back(
     .predicted_nextpc(predicted_nextpc_2),    //yes
     .exception(exception_2)     //yes
   );  //yes
+
+
+  assign counter = {fl_enq_valid_0  & fl_enq_valid_1 ,
+                    fl_enq_valid_0 | fl_enq_valid_1 }; 
+
+ logic [2:0] casez_tmp;
+ logic [2:0] casez_tmp_0;
+
+
+ always @ (*) begin
+  casez(counter)
+  2'b00: begin
+    casez_tmp = enq_Ptr_0;
+  end
+  2'b01: begin
+    casez_tmp = {enq_Ptr_0[1],enq_Ptr_0[0],enq_Ptr_0[2]};
+  end
+  2'b11: begin
+    casez_tmp = {enq_Ptr_0[2],enq_Ptr_0[1:0]};
+  end
+  default: begin
+    casez_tmp = enq_Ptr_0;
+  end
+  endcase
+ end
+
+ always @ (*) begin
+  casez(counter)
+  2'b00: begin
+    casez_tmp_0 = enq_Ptr_1;
+  end
+  2'b01: begin
+    casez_tmp_0 = {enq_Ptr_1[1],enq_Ptr_1[0],enq_Ptr_1[2]};
+  end
+  2'b11: begin
+    casez_tmp_0 = {enq_Ptr_1[2],enq_Ptr_1[1:0]};
+  end
+  default: begin
+    casez_tmp_0 = enq_Ptr_1;
+  end
+  endcase
+ end
+
+  
+
+  always @ (posedge clock) begin
+    if(reset) begin
+      enq_Ptr_0 <= 3'b001;
+      enq_Ptr_1 <= 3'b010;
+
+    end
+    else if(cmt_fl_flush) begin
+      enq_Ptr_0 <= 3'b001;
+      enq_Ptr_1 <= 3'b010;
+
+    end
+    else begin
+      enq_Ptr_0 <= casez_tmp;
+      enq_Ptr_1 <= casez_tmp_0;
+
+    end  
+  end
+
+  assign freelist_enq_valid_0 = fl_enq_valid_0 & enq_Ptr_0[0] | fl_enq_valid_0 & enq_Ptr_1[0];
+  assign freelist_enq_valid_1 = fl_enq_valid_1 & enq_Ptr_0[1] | fl_enq_valid_1 & enq_Ptr_1[1];
+  assign freelist_enq_valid_2 = fl_enq_valid_1 & enq_Ptr_0[2] | fl_enq_valid_1 & enq_Ptr_1[2];
+
+  assign freelist_enq_bits_0 = fl_enq_bits_0 & {`Preg_FL_Width{enq_Ptr_0[0]}} |
+                               fl_enq_bits_1 & {`Preg_FL_Width{enq_Ptr_1[0]}};
+  assign freelist_enq_bits_1 = fl_enq_bits_0 & {`Preg_FL_Width{enq_Ptr_0[1]}} |
+                               fl_enq_bits_1 & {`Preg_FL_Width{enq_Ptr_1[1]}};
+  assign freelist_enq_bits_2 = fl_enq_bits_0 & {`Preg_FL_Width{enq_Ptr_0[2]}} |
+                               fl_enq_bits_1 & {`Preg_FL_Width{enq_Ptr_1[2]}};
 endmodule

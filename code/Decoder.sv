@@ -22,6 +22,7 @@
 `include "defs.vh"
 module Decoder(
     input logic llbit,
+    input logic [1:0] plv,
     input logic [31:0] pc,
     input logic[61:0] inst,
     output logic [31:0] imm,
@@ -32,6 +33,9 @@ module Decoder(
     );
     // General decode
     logic pc_fault;
+    logic priv_fault;
+
+
     logic [31:0] inst_data;
     logic [29:0] pre_op;
     logic pre_op_4_0_zero;
@@ -43,8 +47,10 @@ module Decoder(
     logic [31:0] pc_plus4;
     logic [31:0] pc_b_bl;
     assign pc_fault = pc[0] | pc[1];
+    assign priv_fault = ~plv[1] & ~plv[0] & ~op[17];
     assign exception = pc_fault ? 7'b0010000:
                         op[21]? 7'b0011010:
+                        priv_fault ? 7'b0011100:
                         7'b1111100;   
     assign predicted_nextpc = pre_op[20] | pre_op[21] ? pc_b_bl :
                               pc_plus4; 

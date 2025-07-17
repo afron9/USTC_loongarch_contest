@@ -87,7 +87,7 @@ module csr_reg(
     input interrupt_en,
     input [7:0] interrupt,
 
-    output is_privileged,
+    // output is_privileged,
 
     output has_int
     );
@@ -257,7 +257,12 @@ assign ecode_out = csr_estat[`ECODE];
 assign datf_out     = csr_crmd[`DATF];
 assign datm_out     = csr_crmd[`DATM];
 
-assign is_privileged = (csr_crmd[`PLV] == 2'b0); //特权级
+assign plv_out = {2{excp_flush}} & 2'b0            |
+                      {2{ertn}} & csr_prmd[`PPLV] |
+                      {2{crmd_wen  }} & wr_data[`PLV]   |
+                      {2{!excp_flush && !ertn && !crmd_wen}} & csr_crmd[`PLV];
+
+// assign is_privileged = (csr_crmd[`PLV] == 2'b0); //特权级
 
 assign rd_data = {32{rd_addr == CRMD  }}  & csr_crmd    |
                  {32{rd_addr == PRMD  }}  & csr_prmd    |

@@ -31,33 +31,43 @@ module Dispatcher(
   input logic inst_valid_0,
   input logic inst_valid_1,
   input logic inst_valid_2,
+
   input logic [31:0] io_pc_0,
   input logic [31:0] io_pc_1,
   input logic [31:0] io_pc_2,
+
   input logic [21:0] io_op_0,
   input logic [21:0] io_op_1,
   input logic [21:0] io_op_2,
+
   input logic [`FUNC_WIDTH-1:0] io_func_0,
   input logic [`FUNC_WIDTH-1:0] io_func_1,
   input logic [`FUNC_WIDTH-1:0] io_func_2,
+
   input logic [31:0] io_imm_0,
   input logic [31:0] io_imm_1,
   input logic [31:0] io_imm_2,
+
   input logic io_rdVld_0,
   input logic io_rdVld_1,
   input logic io_rdVld_2,
+
   input logic [4:0] io_rd_0,
   input logic [4:0] io_rd_1,
   input logic [4:0] io_rd_2,
+
   input logic [`Preg_FL_Width-1:0] io_preg_0,
   input logic [`Preg_FL_Width-1:0] io_preg_1,
   input logic [`Preg_FL_Width-1:0] io_preg_2,
+
   input logic [`Preg_FL_Width-1:0] io_Opreg_0,
   input logic [`Preg_FL_Width-1:0] io_Opreg_1,
   input logic [`Preg_FL_Width-1:0] io_Opreg_2,
+
   input logic io_rjVld_0,
   input logic io_rjVld_1,
   input logic io_rjVld_2,
+  
   output logic dis_stall_reg,
   input logic [`Preg_FL_Width-1:0] io_prj_0,
   input logic [`Preg_FL_Width-1:0] io_prj_1,
@@ -142,6 +152,11 @@ module Dispatcher(
   output logic cmt_0_valid,
   output logic cmt_1_valid,
   output logic cmt_2_valid,
+
+  output logic cmt_bdb_0_valid,
+  output logic cmt_bdb_1_valid,
+  output logic cmt_bdb_2_valid,
+
   output logic [31:0] dsp_cmt_pc_0,
   output logic [31:0] dsp_cmt_pc_1,
   output logic [31:0] dsp_cmt_pc_2,
@@ -220,7 +235,17 @@ module Dispatcher(
 
 
     );
+    logic info_0_prd_valid;
+    logic info_1_prd_valid;
+    logic info_2_prd_valid;
 
+    assign info_0_prd_valid = cmt_0_valid & dsp_bke_rdVld_0;
+    assign info_1_prd_valid = cmt_1_valid & dsp_bke_rdVld_1;
+    assign info_2_prd_valid = cmt_2_valid & dsp_bke_rdVld_2;
+
+    assign cmt_bdb_0_valid = cmt_0_valid & dsp_bke_op_0[18];
+    assign cmt_bdb_1_valid = cmt_1_valid & dsp_bke_op_1[18];
+    assign cmt_bdb_2_valid = cmt_2_valid & dsp_bke_op_2[18];
 
 
     Dispatch  Dispatch_inst (
@@ -393,9 +418,9 @@ module Dispatcher(
   ReadyBoard  ReadyBoard_inst (
     .clk(clock),
     .rst(reset),
-    .info_0_prd_valid(cmt_0_valid),
-    .info_1_prd_valid(cmt_1_valid),
-    .info_2_prd_valid(cmt_2_valid),
+    .info_0_prd_valid(info_0_prd_valid),
+    .info_1_prd_valid(info_1_prd_valid),
+    .info_2_prd_valid(info_2_prd_valid),
 
     .info_0_prj(dsp_cmt_prj_0),
     .info_0_prk(dsp_cmt_prk_0),

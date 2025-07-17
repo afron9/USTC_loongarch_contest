@@ -42,8 +42,8 @@ module MuldivPipeline(
     input logic [2:0] prklpv,        // connected
 
     // regfile signals
-    input logic [`Preg_FL_Width-1:0] rf_prj,  // connected
-    input logic [`Preg_FL_Width-1:0] rf_prk,  // connected
+    output logic [`Preg_FL_Width-1:0] rf_prj,  // connected
+    output logic [`Preg_FL_Width-1:0] rf_prk,  // connected
     input logic [31:0] rf_prjData,              // connected
     input logic [31:0] rf_prkData,        // connected
     output logic [`Preg_FL_Width-1:0] rf_prd,   // connected
@@ -66,7 +66,8 @@ module MuldivPipeline(
     input logic [31:0] fwd_prjdata, // connected
     input logic [31:0] fwd_prkdata, // connected
 
-    output logic [`Preg_FL_Width-1:0] wakebus_4_prd
+    output logic [`Preg_FL_Width-1:0] wakebus_4_prd,
+    output logic div_ready
 
     );
     // readfile stage signals 13
@@ -118,8 +119,6 @@ module MuldivPipeline(
             prjlpv_rf <= 3'b0;
             prklpv_rf <= 3'b0;
             inst_valid_rf <= 1'b0;
-            prj_ex_vld <= 1'b0;
-            prk_ex_vld <= 1'b0;
 
         end 
         else if(flush)  begin
@@ -134,8 +133,6 @@ module MuldivPipeline(
             prjlpv_rf <= 3'b0;
             prklpv_rf <= 3'b0;
             inst_valid_rf <= 1'b0;
-            prj_ex_vld <= 1'b0;
-            prk_ex_vld <= 1'b0;
 
         end 
         else if(inst_valid) begin
@@ -150,8 +147,6 @@ module MuldivPipeline(
             prjlpv_rf <= {prjlpv[1:0],1'b0}; 
             prklpv_rf <= {prklpv[1:0],1'b0};
             inst_valid_rf <= inst_valid;
-            prj_ex_vld <= prj_rf_vld;
-            prk_ex_vld <= prk_rf_vld;
 
         end
     end
@@ -231,6 +226,17 @@ module MuldivPipeline(
     assign fwd_prddata = res;
 
     assign wakebus_4_prd = {`Preg_FL_Width{inst_valid_ex & rdVld_ex & ready}} & prd_ex;
+
+    mul_div_top  mul_div_top_inst (
+        .clk(clock),
+        .rst(reset),
+        .src1(src_1),
+        .src2(src_2),
+        .op(op_ex),
+        .result(res),
+        .ready(ready),
+        .div_ready(div_ready)
+      );
 
 
 endmodule

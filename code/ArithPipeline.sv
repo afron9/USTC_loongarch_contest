@@ -91,8 +91,8 @@ module ArithPipeline(
     logic [31:0] imm_ex;
     logic [13:0] robIdx_offset_ex;
     logic [2:0] robIdx_qidx_ex;
-    logic [2:0] prjlpv_ex;
-    logic [2:0] prklpv_ex;
+    // logic [2:0] prjlpv_ex;
+    // logic [2:0] prklpv_ex;
     logic [31:0] pc_ex;
     logic [`FUNC_WIDTH-1:0] func_ex;
     logic inst_valid_ex;
@@ -186,8 +186,8 @@ module ArithPipeline(
             imm_ex <= 32'b0;
             robIdx_offset_ex <= 14'b0;
             robIdx_qidx_ex <= 3'b0;
-            prjlpv_ex <= 3'b0;
-            prklpv_ex <= 3'b0;
+            // prjlpv_ex <= 3'b0;
+            // prklpv_ex <= 3'b0;
             inst_valid_ex <= 1'b0;
             pc_ex <= 32'b0;
             func_ex <= `FUNC_WIDTH'b0;
@@ -204,8 +204,8 @@ module ArithPipeline(
             imm_ex <= 32'b0;
             robIdx_offset_ex <= 14'b0;
             robIdx_qidx_ex <= 3'b0;
-            prjlpv_ex <= 3'b0;
-            prklpv_ex <= 3'b0;
+            // prjlpv_ex <= 3'b0;
+            // prklpv_ex <= 3'b0;
             inst_valid_ex <= 1'b0;
             pc_ex <= 32'b0;
             func_ex <= `FUNC_WIDTH'b0;
@@ -222,8 +222,8 @@ module ArithPipeline(
             imm_ex <= imm_rf;
             robIdx_offset_ex <= robIdx_offset_rf;
             robIdx_qidx_ex <= robIdx_qidx_rf;
-            prjlpv_ex <= {prjlpv_rf[1:0],1'b0};
-            prklpv_ex <= {prklpv_rf[1:0],1'b0};
+            // prjlpv_ex <= {prjlpv_rf[1:0],1'b0};
+            // prklpv_ex <= {prklpv_rf[1:0],1'b0};
             inst_valid_ex <= inst_valid_rf;
             pc_ex <= pc_rf;
             func_ex <= func_rf;

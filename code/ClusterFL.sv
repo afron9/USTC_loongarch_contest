@@ -24,6 +24,7 @@ module ClusterFL(
   input logic clock,
   input logic reset,
   input logic flush,
+  
   input logic fl_enq_valid_0,
   input logic fl_enq_valid_1,
   input logic fl_enq_valid_2,

@@ -27,66 +27,70 @@ module LSPipeline(
     input logic flush,
 
     // 14 inputs
-    input logic inst_valid,
-    input logic [`Preg_FL_Width-1:0] io_prj,
-    input logic [`Preg_FL_Width-1:0] io_prk,
-    input logic [`Preg_FL_Width-1:0] io_prd,
-    input logic io_rdVld,
-    input logic [21:0] io_op,
-    input logic [`FUNC_WIDTH-1:0] io_func,
-    input logic [31:0] io_imm,
-    input logic [13:0] io_robIdx_offset,
-    input logic [3:0] io_robIdx_qidx,
-    input logic [2:0] io_prjlpv,
-    input logic [2:0] io_prklpv,
-    input logic islatest,
-    input logic [8:0] io_id,
+    input logic inst_valid,     //connected
+    input logic [`Preg_FL_Width-1:0] io_prj,    //connected
+    input logic [`Preg_FL_Width-1:0] io_prk,    //connected
+    input logic [`Preg_FL_Width-1:0] io_prd,    //connected
+    input logic io_rdVld,   //connected
+    input logic [21:0] io_op,    //connected
+    input logic [`FUNC_WIDTH-1:0] io_func,    //connected
+    input logic [31:0] io_imm,    //connected
+    input logic [13:0] io_robIdx_offset,    //connected
+    input logic [2:0] io_robIdx_qidx,    //connected
+    input logic [2:0] io_prjlpv,    //connected
+    input logic [2:0] io_prklpv,    //connected
+    input logic islatest,    //connected
+    input logic [8:0] io_id,    //connected
 
-    output logic [`Preg_FL_Width-1:0] io_rf_rd_prj,
-    output logic [`Preg_FL_Width-1:0] io_rf_rd_prk,
-    input logic [31:0] io_rf_rd_prjData,
-    input logic [31:0] io_rf_rd_prkData,
-    output logic [`Preg_FL_Width-1:0] io_rf_wr_prd,
-    output logic io_rf_wr_prdVld,
+    output logic [`Preg_FL_Width-1:0] io_rf_rd_prj, //connected
+    output logic [`Preg_FL_Width-1:0] io_rf_rd_prk, //connected
+    input logic [31:0] io_rf_rd_prjData,    //connected
+    input logic [31:0] io_rf_rd_prkData,    //connected
+    output logic [`Preg_FL_Width-1:0] io_rf_wr_prd, 
+    output logic io_rf_wr_prdVld, 
     output logic [31:0] io_rf_wr_prdData,
 
-    output logic [13:0] io_cmt_robIdx_offset,
-    output logic [2:0] io_cmt_robIdx_qidx,
-    output logic io_cmt_wen,
-    output logic io_cmt_wdata_complete,
-    output logic io_cmt_wdata_nxtCmtEn,
+    output logic [13:0] io_cmt_robIdx_offset,   //connected
+    output logic [2:0] io_cmt_robIdx_qidx,      //connected
+    output logic [`EXCEPT_WIDTH-1:0] io_cmt_except, //connected
+    output logic io_cmt_wen,    //connected
+    output logic io_cmt_wdata_complete, //connected
+    output logic io_cmt_wdata_nxtCmtEn, //connected
 
-    output logic [`Preg_FL_Width-1:0] fwd_prd,
-    output logic [`Preg_FL_Width-1:0] fwd_prj,
-    output logic [`Preg_FL_Width-1:0] fwd_prk,
-    input logic [31:0] fwd_prjData,
-    input logic [31:0] fwd_prkData,
-    output logic [31:0] fwd_prdData,
-    output logic fwd_wen,
+    output logic [`Preg_FL_Width-1:0] fwd_prd,  //connected
+    output logic [`Preg_FL_Width-1:0] fwd_prj,  //connected
+    output logic [`Preg_FL_Width-1:0] fwd_prk,  //connected
+    input logic [31:0] fwd_prjData,     //connected
+    input logic [31:0] fwd_prkData,     //connected
+    output logic [31:0] fwd_prdData,    //connected
+    output logic fwd_wen,    //connected
 
-    output logic [`Preg_FL_Width-1:0] wakebus_5_prd,
-    output logic [2:0] wakebus_5_lpv,
+    output logic [`Preg_FL_Width-1:0] wakebus_5_prd,    //connected 
 
-    output logic rply_valid,
-    output logic rply,
-    output logic [8:0] rply_id,
+    output logic rply_valid_iq,     //connected
+    output logic rply_iq,     //connected
+    output logic [8:0] rply_id,     //connected
 
-    input logic stfulln,
-    input logic rdata_valid,
-    input logic st_finish,
-    input logic [31:0] mem_rdata,
-    input logic [`EXCEPT_WIDTH-1:0] mem_except,
-    input logic miss,
-    output logic [31:0] vaddr,
-    output logic mem_valid,
-    output logic [31:0] mem_wdata,
-    output logic [21:0] mem_op,
-    output logic [2:0] mem_func,
-    output logic [13:0] mem_robIdx_offset,
-    output logic [3:0] mem_robIdx_qidx
+    input logic stfulln,    //connected
+    input logic rdata_valid,    //connected
+    input logic st_finish,  //connected
+    input logic rply,   //connected
+    input logic [31:0] mem_rdata,   //connected
+    input logic [`EXCEPT_WIDTH-1:0] mem_except, //connected
+    input logic miss,   //connected
+    output logic [31:0] vaddr,  //connected
+    output logic mem_valid,     //connected
+    output logic [31:0] mem_wdata,  //connected
+    output logic [21:0] mem_op,     //connected
+    output logic [2:0] mem_func,    //connected
+    output logic [13:0] mem_robIdx_offset, //connected
+    output logic [2:0] mem_robIdx_qidx,  //connected
+    output logic mem_islatest  //connected
 
     );  
 
+
+    // readfile signals
     // 16 = 14 + 2
     logic rf_inst_valid;
     logic [`Preg_FL_Width-1:0] rf_prj;
@@ -104,6 +108,40 @@ module LSPipeline(
     logic [2:0] rf_prklpv;
     logic rf_islatest;
     logic [8:0] rf_id;
+
+    // calculate the vaddr 16
+    logic cal_inst_valid;
+    logic [`Preg_FL_Width-1:0] cal_prj;
+    logic [`Preg_FL_Width-1:0] cal_prk;
+    logic [`Preg_FL_Width-1:0] cal_prd;
+    logic cal_prjVld;
+    logic cal_prkVld;
+    logic cal_prdVld;
+    logic [21:0] cal_op;
+    logic [`FUNC_WIDTH-1:0] cal_func;
+    logic [31:0] cal_imm;
+    logic [13:0] cal_robIdx_offset;
+    logic [2:0] cal_robIdx_qidx;
+    logic cal_islatest;
+    logic [8:0] cal_id;
+    logic [31:0] cal_prjData;
+    logic [31:0] cal_prkData;
+
+    logic [31:0] src1;
+    logic [31:0] src2;
+    logic [31:0] res;
+
+    // writeback signals 10
+    logic [`Preg_FL_Width-1:0] wb_prd;
+    logic wb_prdVld;
+    logic [31:0] wb_prdData;
+    logic inst_valid_wb;
+    logic [13:0] cmt_robIdx_offset_wb;
+    logic [2:0] cmt_robIdx_qidx_wb;
+    logic [21:0] cmt_op_wb;
+    logic [`EXCEPT_WIDTH-1:0] cmt_except_wb;
+    logic rply_wb;
+    logic [8:0] rply_id_wb;
 
     always @ (posedge clock)    begin
         if(reset) begin
@@ -138,6 +176,171 @@ module LSPipeline(
             rf_islatest <= 1'b0;
             rf_id <= 9'b0;
         end
-        
+        else if(inst_valid & ~miss & rf_op[19] | stfulln) begin
+            rf_inst_valid <= inst_valid;
+            rf_prj <= io_prj;
+            rf_prk <= io_prk;
+            rf_prd <= io_prd;
+            rf_prdVld <= io_rdVld;
+            rf_op <= io_op;
+            rf_func <= io_func;
+            rf_imm <= io_imm;
+            rf_robIdx_offset <= io_robIdx_offset;
+            rf_robIdx_qidx <= io_robIdx_qidx;
+            rf_prjlpv <= {io_prjlpv[1:0], 1'h0};
+            rf_prklpv <= {io_prklpv[1:0], 1'h0};
+            rf_islatest <= islatest;
+            rf_id <= io_id;
+        end       
     end
+
+    assign rf_prjVld = ~(| rf_prj);
+    assign rf_prkVld = ~(| rf_prk);
+
+    assign io_rf_rd_prj = rf_prj;
+    assign io_rf_rd_prk = rf_prk;
+
+    always @ (posedge clock)    begin
+        if(reset)   begin
+            cal_inst_valid <= 1'b0;
+            cal_prj <= `Preg_FL_Width'b0;
+            cal_prk <= `Preg_FL_Width'b0;
+            cal_prd <= `Preg_FL_Width'b0;
+            cal_prjVld <= 1'b0;
+            cal_prkVld <= 1'b0;
+            cal_prdVld <= 1'b0;
+            cal_op <= 22'b0;
+            cal_func <= `FUNC_WIDTH'b0;
+            cal_imm <= 32'b0;
+            cal_robIdx_offset <= 14'b0;
+            cal_robIdx_qidx <= 3'b0;
+            cal_islatest <= 1'b0;
+            cal_id <= 9'b0;
+            cal_prjData <= 32'b0;
+            cal_prkData <= 32'b0;
+        end
+        else if(flush)  begin
+            cal_inst_valid <= 1'b0;
+            cal_prj <= `Preg_FL_Width'b0;
+            cal_prk <= `Preg_FL_Width'b0;
+            cal_prd <= `Preg_FL_Width'b0;
+            cal_prjVld <= 1'b0;
+            cal_prkVld <= 1'b0;
+            cal_prdVld <= 1'b0;
+            cal_op <= 22'b0;
+            cal_func <= `FUNC_WIDTH'b0;
+            cal_imm <= 32'b0;
+            cal_robIdx_offset <= 14'b0;
+            cal_robIdx_qidx <= 3'b0;
+            cal_islatest <= 1'b0;
+            cal_id <= 9'b0;
+            cal_prjData <= 32'b0;
+            cal_prkData <= 32'b0;
+        end
+        else if(rf_inst_valid & ~miss & rf_op[19] | stfulln) begin
+            cal_inst_valid <= rf_inst_valid;
+            cal_prj <= rf_prj;
+            cal_prk <= rf_prk;
+            cal_prd <= rf_prd;
+            cal_prjVld <= rf_prjVld;
+            cal_prkVld <= rf_prkVld;
+            cal_prdVld <= rf_prdVld;
+            cal_op <= rf_op;
+            cal_func <= rf_func;
+            cal_imm <= rf_imm;
+            cal_robIdx_offset <= rf_robIdx_offset;
+            cal_robIdx_qidx <= rf_robIdx_qidx;
+            cal_islatest <= rf_islatest; 
+            cal_id <= rf_id; 
+            cal_prjData <= io_rf_rd_prjData;
+            cal_prkData <= io_rf_rd_prkData;
+        end       
+    end
+    assign fwd_prj = cal_prj;
+    assign fwd_prk = cal_prk;
+
+    assign src1 = {32{cal_prjVld}} & cal_prjData |
+                  {32{~cal_prjVld}} & fwd_prjData;
+
+    assign src2 = cal_imm;
+    assign vaddr = res;
+    assign mem_valid = cal_inst_valid & ~miss & (cal_op[19] | stfulln);
+    assign mem_wdata = {32{cal_prkVld}} & cal_prkData |
+                       {32{~cal_prkVld}} & fwd_prkData;
+
+    assign mem_op = cal_op;
+    assign mem_func = cal_func;
+    assign mem_robIdx_offset = cal_robIdx_offset;
+    assign mem_robIdx_qidx = cal_robIdx_qidx;
+    assign mem_islatest = cal_islatest;
+
+    always @ (posedge clock)    begin
+        if(reset) begin
+            wb_prd <= `Preg_FL_Width'b0;
+            wb_prdVld <= 1'b0;
+            wb_prdData <= 32'b0;
+            inst_valid_wb <= 1'b0;
+            cmt_robIdx_offset_wb <= 14'b0;
+            cmt_robIdx_qidx_wb <= 3'b0;
+            cmt_op_wb <= 22'b0;
+            cmt_except_wb <= `EXCEPT_WIDTH'b0;
+            rply_wb <= 1'b0;
+            rply_id_wb <= 9'b0;
+        end
+        else if(flush) begin
+            wb_prd <= `Preg_FL_Width'b0;
+            wb_prdVld <= 1'b0;
+            wb_prdData <= 32'b0;
+            inst_valid_wb <= 1'b0;
+            cmt_robIdx_offset_wb <= 14'b0;
+            cmt_robIdx_qidx_wb <= 3'b0;
+            cmt_op_wb <= 22'b0;
+            cmt_except_wb <= `EXCEPT_WIDTH'b0;
+            rply_wb <= 1'b0;
+            rply_id_wb <= 9'b0;
+        end
+        else if((st_finish | rdata_valid) & cal_inst_valid) begin
+            wb_prd <= cal_prd;
+            wb_prdVld <= cal_prdVld;
+            wb_prdData <= mem_rdata; // connected
+            inst_valid_wb <= cal_inst_valid; 
+            cmt_robIdx_offset_wb <= cal_robIdx_offset; 
+            cmt_robIdx_qidx_wb <= cal_robIdx_qidx; 
+            cmt_op_wb <= cal_op; 
+            cmt_except_wb <= mem_except; 
+            rply_wb <= rply; 
+            rply_id_wb <= cal_id; 
+        end
+    end
+
+    assign rply_valid_iq = inst_valid_wb ;
+    assign rply_iq = rply_wb;
+    assign rply_id = rply_id_wb;
+
+    assign wakebus_5_prd = wb_prd;
+
+    assign fwd_prd = wb_prd;
+    assign fwd_wen = inst_valid_wb & wb_prdVld & ~rply_wb;
+    assign fwd_prdData = wb_prdData;
+
+    assign io_cmt_robIdx_offset = cmt_robIdx_offset_wb;
+    assign io_cmt_robIdx_qidx = cmt_robIdx_qidx_wb;
+    assign io_cmt_except = cmt_except_wb;
+    assign io_cmt_wen = inst_valid_wb & ~rply_wb;
+    assign io_cmt_wdata_complete = inst_valid_wb & ~cmt_op_wb[17] & ~rply_wb;
+    assign io_cmt_wdata_nxtCmtEn = inst_valid_wb & ~cmt_op_wb[20] & ~rply_wb;
+
+    assign io_rf_wr_prd = wb_prd;
+    assign io_rf_wr_prdVld = wb_prdVld & ~rply_wb & inst_valid_wb; 
+    assign io_rf_wr_prdData = wb_prdData;
+
+    BLevelPAdder  agu (
+    .io_src1(src1),
+    .io_src2(src2),
+    .io_cin(1'b0),
+    .io_res(res),
+    .io_cout(/* unused */ )
+  );
+
+    
 endmodule

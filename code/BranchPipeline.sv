@@ -36,7 +36,7 @@ module BranchPipeline(
     input logic [31:0] pc,             // connected
     input logic [21:0] op,         // connected
     input logic [31:0] imm,          // connected
-    input logic [14:0] robIdx_offset, // connected
+    input logic [13:0] robIdx_offset, // connected
     input logic [2:0] robIdx_qidx,  // connected
     input logic [5:0] bdbIdx_offset, // connected
     input logic [2:0] bdbIdx_qidx,  // connected
@@ -44,8 +44,8 @@ module BranchPipeline(
     input logic [2:0] prklpv,        // connected
 
     // readfile signals
-    input logic [`Preg_FL_Width-1:0] rf_prj,  // connected
-    input logic [`Preg_FL_Width-1:0] rf_prk,  // connected
+    output logic [`Preg_FL_Width-1:0] rf_prj,  // connected
+    output logic [`Preg_FL_Width-1:0] rf_prk,  // connected
     input logic [31:0] rf_prjData,              // connected
     input logic [31:0] rf_prkData,        // connected
     output logic [`Preg_FL_Width-1:0] rf_prd,   // connected
