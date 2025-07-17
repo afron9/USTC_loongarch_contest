@@ -73,13 +73,13 @@ module dcache #(
   output logic [2:0] d_wsize,
   output logic [7:0] d_wlen,
   output logic [3:0] d_wstrb,
-  output logic [19:0] tag_buf1_infer
+  output logic [19:0] tag_buf1_infer,
+  output logic finish_sb
 );
 
   logic miss_infer, miss_commit;
   logic fake_miss_infer, fake_miss_commit;
   logic surface_miss_infer;
-  logic finish_sb;
 
   assign surface_miss_infer0 = surface_miss_infer;
   assign surface_miss_infer1 = surface_miss_infer;

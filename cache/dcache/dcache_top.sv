@@ -1,6 +1,7 @@
 `define D_CACHE_LINE_NUM 256
 `define D_CACHE_LINE_SIZE 4
-
+`define EXCEPT_WIDTH 7
+//`include "defs.vh"
 module dcache_top (
   input  logic         clk, rstn,
   input  logic [13:0]  code,
@@ -29,8 +30,9 @@ module dcache_top (
   output logic         read_willing,
   output logic         write_willing,
   output logic         rdata_valid,
-  output logic         miss,
-  output logic         exception_ALE_buf2,
+  output logic         miss0,
+  output logic         miss1,
+  output logic [`EXCEPT_WIDTH-1:0]   mem_exception,
   output logic         enq_ready,
   output logic         handling_cacop,
   output logic         replay_uncache_load,
@@ -40,10 +42,10 @@ module dcache_top (
   output logic [2:0]   d_wsize,
   output logic [7:0]   d_wlen,
   output logic [3:0]   d_wstrb,
-  output logic         finish_sb,
   output logic [19:0]  tag_buf1_infer
 );
 
+  logic finish_sb;
   logic [1:0] load_type_infer, store_type_sb;
   logic cacop_en_sb, sign_extend_infer, valid_infer, valid_sb;
   logic [29-$clog2(`D_CACHE_LINE_NUM)-$clog2(`D_CACHE_LINE_SIZE):0] tag_infer, tag_commit;
@@ -52,7 +54,9 @@ module dcache_top (
   logic [1:0] byte_offset_infer, byte_offset_commit;
   logic cacop_finish;
   logic [1:0] cacop_code_commit;
-  logic exception_ALE;
+  logic exception_ALE, exception_ALE_buf2;
+
+  assign mem_exception = exception_ALE_buf2 ? `EXCEPT_WIDTH'b0010010 : {`EXCEPT_WIDTH{1'b0}};
 
   logic [31:0] wdata_commit;
 
@@ -174,7 +178,8 @@ module dcache_top (
     .axi_read_addr(axi_read_addr),
     .read_willing(read_willing),
     .write_willing(write_willing),
-    .surface_miss_infer(miss),
+    .surface_miss_infer0(miss0),
+    .surface_miss_infer1(miss1),
     .surface_miss_commit(miss_commit),
     .finish_sb(finish_sb),
     .cacop_finish(cacop_finish),
@@ -213,7 +218,7 @@ module dcache_top (
     .commit(commit),
     .finish(finish_sb),
     .flush(flush),
-    .deq_ready(~miss_commit),
+    .deq_ready(~miss_commit & ~miss0),
     .cacop_finish(cacop_finish),
     .deq_data(wdata_commit),
     .deq_addr({tag_commit, index_commit, offset_commit, byte_offset_commit}),

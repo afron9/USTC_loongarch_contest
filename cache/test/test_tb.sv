@@ -41,7 +41,7 @@ dcache_top  dcache_top_inst (
   .cacop_code(2'b00),.refill_enable(refill_enable_d),.replace_enable(replace_enable_d),.axi_rdata(axi_rdata_d),.rob_idx_in(3'b0),
   .rob_offset_in(14'b0),.rob_idx_lookup(3'b0),.rob_offset_lookup(14'b0),.uncache_load_is_latest(1'b1),.axi_wdata(axi_wdata_d),
   .axi_write_addr(axi_write_addr_d),.axi_read_addr(axi_read_addr_d),.rdata(rdata),.read_willing(read_willing_d),.write_willing(write_willing_d),
-  .rdata_valid(rdata_valid),.miss(miss_d),.exception_ALE_buf2(),.enq_ready(),.handling_cacop(),.replay_uncache_load(),.valid_buf2_sb(),
+  .rdata_valid(rdata_valid),.miss0(miss_d),.miss1(),.mem_exception(),.enq_ready(),.handling_cacop(),.replay_uncache_load(),.valid_buf2_sb(),
   .d_rsize(d_rsize),.d_rlen(d_rlen),.d_wsize(d_wsize),.d_wlen(d_wlen),.d_wstrb(d_wstrb),.lower_read_willing(d_arready),
   .lower_write_willing(awready),.tag_buf1_infer(tag_buf1_infer),.ptag_buf1_infer(tag_buf1_infer),.uncache_buf1_infer(1'b0)
 );
@@ -54,7 +54,7 @@ icache_inst (
   .clk(clk),.rstn(rstn),.valid(valid_i),.addr(addr_i),.flush(1'b0),.stall(1'b0),.axi_rdata(axi_rdata_i),.cacop_en(1'b0),.cacop_code(2'b00),
   .refill_enable(refill_enable_i),.instr1(instr1),.instr2(instr2),.instr3(instr3),.instr4(instr4),.instr_valid(instr_valid),
   .read_willing(read_willing_i),.axi_write_addr(axi_write_addr_i),.axi_read_addr(axi_read_addr_i),.axi_wdata(axi_wdata_i),
-  .exception_ADEF_buf2(),.handling_cacop(),.miss(miss_i),.i_rlen(i_rlen),.lower_read_willing(i_arready),.ptag_buf1(ptag_buf1),.vtag_buf1(ptag_buf1),
+  .handling_cacop(),.miss0(miss_i),.miss1(),.miss2(),.miss3(),.miss4(),.i_rlen(i_rlen),.lower_read_willing(i_arready),.ptag_buf1(ptag_buf1),.vtag_buf1(ptag_buf1),
   .uncache(1'b0)
 );
 
