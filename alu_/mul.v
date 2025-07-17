@@ -28,7 +28,10 @@ module mul(
     input [31:0] src2,     //乘数
     input sign,//使能选择1有符号，0无符号
     input h_l,//使能选择1高位，0低位
-    output [31:0] res    //结果
+    output [31:0] res,    //积高32位
+
+    input use_mul, //使能选择1使用乘法器，0使用除法器
+    output ready //ready信号
     );
  
 wire [31:0]sign_;
@@ -59,6 +62,7 @@ booth  booth_inst2 (
     .out(booth_2_out),
     .add1(booth_2_add1)
   );    
+
 
 wire [63:0]booth_3_src1;
 wire [2:0]booth_3_src2;
@@ -243,17 +247,21 @@ booth  booth_inst16 (
   );
 
 wire [63:0]booth_0_src1;
-wire [2:0]booth_0_src2;
-wire [63:0]booth_0_out;
-wire booth_0_add1;
+// wire [2:0]booth_0_src2;
+// wire [63:0]booth_0_out;
+// wire booth_0_add1;
 assign booth_0_src1 = {sign_[31:0], src1};
-assign booth_0_src2 = {src2[0], 2'b10};
-booth  booth_inst0 (
-    .a(booth_0_src1),
-    .b(booth_0_src2),
-    .out(booth_0_out),
-    .add1(booth_0_add1)
-  );
+// assign booth_0_src2 = {src2[0], 2'b10};
+// booth  booth_inst0 (
+//     .a(booth_0_src1),
+//     .b(booth_0_src2),
+//     .out(booth_0_out),
+//     .add1(booth_0_add1)
+//   );
+  wire [63:0]booth_0_out;
+  wire booth_0_add1;
+  assign booth_0_out = src2[0] ? (~booth_0_src1) : 64'b0; //如果src2[0]为1，则乘以src1，否则为0
+  assign booth_0_add1 = src2[0]; 
 
 reg [63:0]num_0;
 reg [63:0]num_1;
@@ -274,6 +282,9 @@ reg [63:0]num_15;
 reg [63:0]num_16;
 reg [16:0]add1;
 reg h_l_temp;
+
+reg ready1;
+reg ready2;
 
 always @(posedge clk ) begin
     if (!rstn) begin
@@ -296,6 +307,7 @@ always @(posedge clk ) begin
         num_16 <= 64'b0;
         add1 <= 17'b0;
         h_l_temp <= 1'b0;
+        ready1 <= 1'b0;
     end else begin
         num_0 <= booth_0_out;
         num_1 <= booth_1_out;
@@ -320,6 +332,12 @@ always @(posedge clk ) begin
                  booth_4_add1, booth_3_add1, booth_2_add1, booth_1_add1,
                  booth_0_add1};
         h_l_temp <= h_l;
+
+        if (use_mul) begin
+            ready1 <= 1'b1;
+        end else begin
+            ready1 <= 1'b0;
+        end
 
     end
 end
@@ -1484,6 +1502,8 @@ always @(posedge clk ) begin
     final_cin <= 1'b0;
     final_src1 <= 64'b0;
     final_src2 <= 64'b0;
+
+    ready2 <= 1'b0;
   end else begin
     final_cin <= add1[16];
     final_src1 <= {wallce_sum64, wallce_sum63, wallce_sum62, wallce_sum61, wallce_sum60,
@@ -1513,6 +1533,8 @@ always @(posedge clk ) begin
                     wallce_c8, wallce_c7, wallce_c6, wallce_c5, wallce_c4,
                     wallce_c3, wallce_c2, wallce_c1, add1[15]};
     final_h_l <= h_l_temp;
+
+    ready2 <= ready1;
   end
 end
 
@@ -1525,4 +1547,6 @@ assign c = (final_src1 & final_src2) | (cin & final_src1) | (cin & final_src2);
 assign final_result = s + {c[62:0], 1'b0};
 
 assign res = final_h_l? final_result[63:32] : final_result[31:0];
+assign ready = ready2;
+
 endmodule
