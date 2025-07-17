@@ -119,13 +119,19 @@ initial begin
   valid_i <= 1'b0;
   addr_i = 32'h0000_1030;
   @ (posedge clk);
-  commit <= 1'b0;
+  commit <= 1'b1;
   valid_d <= 1'b1;
   addr_d <= 32'h0000_0100;
   code <= CODE_LD_W;
   wdata <= 32'h0000_000e;
   valid_i <= 1'b0;
   addr_i <= 32'h0000_1040;
+  @ (posedge clk);
+  commit <= 1'b1;
+  @ (posedge clk);
+  commit <= 1'b1;
+  @ (posedge clk);
+  commit <= 1'b0;
   # (20*CLK_PERIOD);
 end
   

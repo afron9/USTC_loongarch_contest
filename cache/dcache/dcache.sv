@@ -158,6 +158,8 @@ module dcache #(
   logic lower_read_willing_infer, lower_read_willing_commit;
   logic lower_write_willing_infer, lower_write_willing_commit;
 
+  logic former_index_sel0_commit;
+
   always @(posedge clk) begin
     if (! rstn | (~miss_infer)) have_flushed <= 1'b0;
     else if (flush) have_flushed <= 1'b1;
@@ -316,7 +318,7 @@ module dcache #(
   request_buffer_1_commit (
     .clk(clk),
     .rstn(rstn & ~flush),
-    .we(~miss_commit),
+    .we(~miss_commit | ~former_index_sel0_commit),
     .din({invalid_sc_w_commit, valid_commit, index_commit, offset_commit, tag_commit, wdata, strb_commit, cacop_en_commit, byte_offset_commit, cacop_code, uncache_commit}),
     .dout({invalid_sc_w_buf1_commit, valid_buf1_commit, index_buf1_commit, offset_buf1_commit, tag_buf1_commit, wdata_buf1_commit, strb_buf1_commit, cacop_en_buf1_commit, byte_offset_buf1_commit, cacop_code_buf1, uncache_buf1_commit})
   );
@@ -351,17 +353,6 @@ module dcache #(
     .dout({tag_buf2_commit, index_buf2_commit, wdata_buf2_commit, strb_buf2_commit, uncache_buf2_commit, byte_offset_buf2_commit,
           use_table_data_buf2_commit, valid_buf2_commit, cacop_en_buf2_commit, offset_buf2_commit, dirty_table_read_data_buf2_commit})
   );
-
-  // register # (
-  //   .WIDTH()
-  // )
-  // request_buffer_3_commit (
-  //   .clk(clk),
-  //   .rstn(rstn & (~flush | (miss_commit))),
-  //   .we(~miss_commit),
-  //   .din({hit_commit, read_data_way0_commit, read_data_way1_commit}),
-  //   .dout({hit_buf2_commit, read_data_way0_buf2_commit, read_data_way1_buf2_commit})
-  // )
 
   logic [$clog2(D_CACHE_LINE_NUM)-1:0] index_sel_value_tag_commit_temp;
 
@@ -585,6 +576,11 @@ module dcache #(
     .infer_use(use_table_data_infer),
     .commit_use(use_table_data_commit)
   );
+
+  always @(posedge clk) begin
+    if (! rstn) former_index_sel0_commit <= 1'b0;
+    former_index_sel0_commit <= index_sel_commit[0];
+  end
 
   assign hit_infer[0] = (read_tag_way0_infer == ptag_buf2_infer) & v_infer[0]; 
   assign hit_infer[1] = (read_tag_way1_infer == ptag_buf2_infer) & v_infer[1];

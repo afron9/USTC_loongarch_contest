@@ -213,7 +213,7 @@ module dcache_top (
     .commit(commit),
     .finish(finish_sb),
     .flush(flush),
-    .deq_ready(~miss_commit & ~miss),
+    .deq_ready(~miss_commit),
     .cacop_finish(cacop_finish),
     .deq_data(wdata_commit),
     .deq_addr({tag_commit, index_commit, offset_commit, byte_offset_commit}),
