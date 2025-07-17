@@ -34,6 +34,7 @@ logic [31:0] araddr, awaddr;
 logic [1:0] arburst, awburst, rresp, bresp, arlock, awlock;
 logic [3:0] arcache, awcache;
 logic [2:0] arprot, awprot;
+logic [19:0] tag_buf1_infer, ptag_buf1;
 
 dcache_top  dcache_top_inst (
   .clk(clk),.rstn(rstn),.code(code),.valid(valid_d),.addr(addr_d),.flush(1'b0),.wdata(wdata),.commit(commit),
@@ -42,18 +43,19 @@ dcache_top  dcache_top_inst (
   .axi_write_addr(axi_write_addr_d),.axi_read_addr(axi_read_addr_d),.rdata(rdata),.read_willing(read_willing_d),.write_willing(write_willing_d),
   .rdata_valid(rdata_valid),.miss(miss_d),.exception_ALE_buf2(),.enq_ready(),.handling_cacop(),.replay_uncache_load(),.valid_buf2_sb(),
   .d_rsize(d_rsize),.d_rlen(d_rlen),.d_wsize(d_wsize),.d_wlen(d_wlen),.d_wstrb(d_wstrb),.lower_read_willing(d_arready),
-  .lower_write_willing(awready)
+  .lower_write_willing(awready),.tag_buf1_infer(tag_buf1_infer),.ptag_buf1_infer(tag_buf1_infer),.uncache_buf1_infer(1'b0)
 );
 
 icache # (
-  .I_CACHE_LINE_NUM(256),
+  .I_CACHE_LINE_NUM(64),
   .I_CACHE_LINE_SIZE(4)
 )
 icache_inst (
   .clk(clk),.rstn(rstn),.valid(valid_i),.addr(addr_i),.flush(1'b0),.stall(1'b0),.axi_rdata(axi_rdata_i),.cacop_en(1'b0),.cacop_code(2'b00),
   .refill_enable(refill_enable_i),.instr1(instr1),.instr2(instr2),.instr3(instr3),.instr4(instr4),.instr_valid(instr_valid),
   .read_willing(read_willing_i),.axi_write_addr(axi_write_addr_i),.axi_read_addr(axi_read_addr_i),.axi_wdata(axi_wdata_i),
-  .exception_ADEF_buf2(),.handling_cacop(),.miss(miss_i),.i_rlen(i_rlen),.lower_read_willing(i_arready)
+  .exception_ADEF_buf2(),.handling_cacop(),.miss(miss_i),.i_rlen(i_rlen),.lower_read_willing(i_arready),.ptag_buf1(ptag_buf1),.vtag_buf1(ptag_buf1),
+  .uncache(1'b0)
 );
 
 axi_arbitrate  axi_arbitrate_inst (
@@ -90,7 +92,7 @@ initial begin
   addr_d <= 32'h0000_0100;
   code <= CODE_ST_B;
   wdata <= 32'h0000_000a;
-  valid_i <= 1'b1;
+  valid_i <= 1'b0;
   addr_i <= 32'h0000_1000;
   @ (posedge clk);
   commit <= 1'b0;
@@ -98,7 +100,7 @@ initial begin
   addr_d <= 32'h0000_0101;
   code <= CODE_ST_B;
   wdata <= 32'h0000_000b;
-  valid_i <= 1'b1;
+  valid_i <= 1'b0;
   addr_i <= 32'h0000_1010;
   @ (posedge clk);
   commit <= 1'b0;
@@ -106,7 +108,7 @@ initial begin
   addr_d <= 32'h0000_0102;
   code <= CODE_ST_B;
   wdata <= 32'h0000_000c;
-  valid_i <= 1'b1;
+  valid_i <= 1'b0;
   addr_i <= 32'h0000_1020;
   @ (posedge clk);
   commit <= 1'b1;
@@ -114,7 +116,7 @@ initial begin
   addr_d <= 32'h0000_0103;
   code <= CODE_ST_B;
   wdata <= 32'h0000_000d;
-  valid_i <= 1'b1;
+  valid_i <= 1'b0;
   addr_i = 32'h0000_1030;
   @ (posedge clk);
   commit <= 1'b0;
@@ -122,9 +124,9 @@ initial begin
   addr_d <= 32'h0000_0100;
   code <= CODE_LD_W;
   wdata <= 32'h0000_000e;
-  valid_i <= 1'b1;
+  valid_i <= 1'b0;
   addr_i <= 32'h0000_1040;
-  # (5*CLK_PERIOD);
+  # (20*CLK_PERIOD);
 end
   
 endmodule

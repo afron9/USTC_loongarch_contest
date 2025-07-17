@@ -553,7 +553,7 @@ module dcache #(
 
   logic [31:0] read_data_way0_buf2, read_data_way1_buf2;
 
-  assign rdata_sel_value = hit_buf2_infer[0] ? read_data_way0_buf2 : read_data_way1_buf2;
+  assign rdata_sel_value = hit_infer[0] ? read_data_way0 : read_data_way1;
 
   register # (
     .WIDTH(32+32+128+128)

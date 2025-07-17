@@ -39,7 +39,7 @@ module icache #(
   logic [1:0] offset, offset_buf1, offset_buf2;
   logic [25-$clog2(I_CACHE_LINE_NUM):0] vtag, ptag_buf2;
   logic exception_ADEF, exception_ADEF_buf1;
-  logic [127:0] read_data_way0, read_data_way1, chosen_read_data, chosen_read_data_buf2, chosen_read_data_buf2_backup;
+  logic [127:0] read_data_way0, read_data_way1, chosen_read_data, chosen_read_data_buf2, chosen_read_data_buf2_backup, chosen_read_data_buf2_backup_temp;
   logic [511:0] line_data_way0, line_data_way1, victim_line_data, victim_line_data_buf2;
   logic [25-$clog2(I_CACHE_LINE_NUM):0] douta_tag_way0, douta_tag_way1;
   logic [1:0] cacop_code_buf1;
@@ -71,7 +71,7 @@ module icache #(
   logic [1:0] data_table_write_en, use_table_write_en, tag_table_write_en, v_table_write_en;
   logic [25-$clog2(I_CACHE_LINE_NUM):0] tag_table_write_data, victim_tag, victim_tag_buf2;
 
-  assign real_hit = index_sel[0] ? hit_buf2_backup : hit;
+  assign real_hit = index_sel[0] ? (hit_buf2_backup || (ptag_buf1 == ptag_buf2)) : hit;
 
   always @(posedge clk) begin
     if (! rstn | (~miss)) have_flushed <= 1'b0;
@@ -156,8 +156,10 @@ module icache #(
     .rstn(rstn | ~flush),
     .we(~former_miss),
     .din({hit, chosen_read_data}),
-    .dout({hit_buf2_backup, chosen_read_data_buf2_backup})
+    .dout({hit_buf2_backup, chosen_read_data_buf2_backup_temp})
   );
+
+  assign chosen_read_data_buf2_backup = (ptag_buf1 == ptag_buf2) ? instr_temp_backup : chosen_read_data_buf2_backup_temp;
 
   icache_FSM  icache_FSM_inst (
     .clk(clk),
@@ -233,7 +235,7 @@ module icache #(
   assign victim_line_data = use_info[0] ? line_data_way1 : line_data_way0;
   assign victim_tag = use_info[1] ? line_data_way0 : line_data_way1;
 
-  logic [127:0] instr_temp;
+  logic [127:0] instr_temp, instr_temp_backup;
   logic [511:0] axi_rdata_buf;
 
   always @(posedge clk) begin
@@ -247,6 +249,15 @@ module icache #(
       2'b01: instr_temp = axi_rdata_buf[255:128];
       2'b10: instr_temp = axi_rdata_buf[383:256];
       2'b11: instr_temp = axi_rdata_buf[511:384];
+    endcase
+  end
+
+  always @(*) begin
+    case (offset_buf1)
+      2'b00: instr_temp_backup = axi_rdata_buf[127:0];
+      2'b01: instr_temp_backup = axi_rdata_buf[255:128];
+      2'b10: instr_temp_backup = axi_rdata_buf[383:256];
+      2'b11: instr_temp_backup = axi_rdata_buf[511:384];
     endcase
   end
 

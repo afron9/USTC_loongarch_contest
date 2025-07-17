@@ -29,7 +29,9 @@ module dirty_table #(
     end
   end
   
-  assign infer_read_data = regs[infer_addr];
-  assign commit_read_data = regs[commit_addr];
+  assign infer_read_data =  {write_en_infer[1] ? infer_write_data : regs[infer_addr][1], 
+                             write_en_infer[0] ? infer_write_data : regs[infer_addr][0]};
+  assign commit_read_data = {write_en_commit[1] ? commit_write_data : regs[commit_addr][1], 
+                             write_en_commit[0] ? commit_write_data : regs[commit_addr][0]};
   
 endmodule

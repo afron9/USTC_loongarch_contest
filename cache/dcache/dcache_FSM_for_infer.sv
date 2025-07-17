@@ -12,8 +12,10 @@ module dcache_FSM_for_infer (
   output logic        write_willing,
   output logic        clear_miss,
   output logic [1:0]  index_sel,
+  output logic [1:0]  index_sel_for_read,
   output logic        bram_enable,
-  output logic        fake_miss
+  output logic        fake_miss,
+  output logic        clear_dirty
 );
 
   localparam IDLE = 3'd0,
@@ -27,7 +29,9 @@ module dcache_FSM_for_infer (
   assign clear_miss = read_willing & refill_enable;
   assign index_sel[0] = (cs == CLEAR_MISS);
   assign index_sel[1] = clear_miss;
+  assign index_sel_for_read = (cs == REFILL) | clear_miss;
   assign bram_enable = ~((read_willing & ~refill_enable) | (write_willing & ~replace_enable));
+  assign clear_dirty = (cs == REPLACE);
 
   assign fake_miss = (cs == CLEAR_MISS) || (cs == HANDLE_INDEX_S2);
 

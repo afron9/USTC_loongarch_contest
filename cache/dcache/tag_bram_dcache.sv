@@ -32,13 +32,16 @@
    always @(posedge clka)
      if (ena) begin
        if (wea) BRAM[addra] <= dina;
-       ramDataA <= BRAM[addra];
+
+       if (wea) ramDataA <= dina;
+       else ramDataA <= BRAM[addra];
      end
  
    always @(posedge clka)
      if (enb) begin
        if (web) BRAM[addrb] <= dinb;
-       ramDataB <= BRAM[addrb];
+       if (web) ramDataB <= dinb;
+       else ramDataB <= BRAM[addrb];
      end
  
    generate

@@ -13,8 +13,10 @@ module dcache_FSM_for_commit (
   output logic        write_willing,
   output logic        clear_miss,
   output logic [1:0]  index_sel,
+  output logic [1:0]  index_sel_for_read,
   output logic        bram_enable,
-  output logic        fake_miss
+  output logic        fake_miss,
+  output logic        clear_dirty
 );
 
   localparam IDLE = 3'd0,
@@ -28,8 +30,11 @@ module dcache_FSM_for_commit (
   assign clear_miss = (read_willing & refill_enable) | (replace_enable & write_willing & (uncache | cacop_en));
   assign index_sel[0] = (cs == CLEAR_MISS);
   assign index_sel[1] = clear_miss;
+  assign index_sel_for_read[0] = (cs == CLEAR_MISS);
+  assign index_sel_for_read[1] = (cs == REFILL) | clear_miss;
   assign bram_enable = ~((read_willing & ~refill_enable) | (write_willing & ~replace_enable));
   assign fake_miss = (cs == CLEAR_MISS) || (cs == HANDLE_INDEX_S2);
+  assign clear_dirty = (cs == REPLACE & ~replace_enable);
 
   always @(posedge clk) begin
     if (! rstn) begin

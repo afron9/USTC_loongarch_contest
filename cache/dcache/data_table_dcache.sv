@@ -103,7 +103,7 @@ module data_table_dcache #(
     .COLWIDTH(8),
     .RAMDEPTH(DEPTH)
   )
-  data_bram_inst (
+  data_way1 (
     .addra(infer_addr),
     .addrb(commit_addr),
     .dina(infer_write_data),

@@ -123,7 +123,11 @@ module axi_read_fsm (
       end
       D_R: begin
         if (rvalid && rlast) begin
-          if (i_read_willing) begin
+          if (d_read_willing) begin
+            if (arready) ns = D_R;
+            else ns = D_AR;
+          end
+          else if (i_read_willing) begin
             if (arready) ns = I_R;
             else ns = I_AR;
           end
@@ -140,6 +144,10 @@ module axi_read_fsm (
           if (d_read_willing) begin
             if (arready) ns = D_R;
             else ns = D_AR;
+          end
+          else if (i_read_willing) begin
+            if (arready) ns = I_R;
+            else ns = I_AR;
           end
           else ns = IDLE;
         end

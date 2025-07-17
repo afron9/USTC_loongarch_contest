@@ -26,7 +26,9 @@
    always @(posedge clka)
      if (ena) begin
        if (wea) BRAM[addra] <= dina;
-       ramDataA <= BRAM[addra];
+
+       if (wea) ramDataA <= dina;
+       else ramDataA <= BRAM[addra];
      end
 
    generate

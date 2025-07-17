@@ -43,7 +43,8 @@ module store_buffer (
   output logic        empty_of_not_finish //没有未完成的指令了
 );
 
-  logic [2:0] i_d_cacop, i_cacop, d_cacop;
+  logic [2:0] i_d_cacop;
+  logic d_cacop, i_cacop;
   assign i_cacop = ~i_d_cacop[0];
   assign d_cacop = i_d_cacop[0];
 
