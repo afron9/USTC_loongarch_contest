@@ -23,15 +23,20 @@ module icache #(
   output logic [31:0] axi_write_addr,
   output logic [31:0] axi_read_addr,
   output logic [511:0] axi_wdata,
-  output logic exception_ADEF_buf2,
+  //output logic exception_ADEF_buf2,
   output logic handling_cacop,
-  output logic miss,
+  output logic miss0,
+  output logic miss1,
+  output logic miss2,
+  output logic miss3,
+  output logic miss4,
   output logic [7:0] i_rlen,
   output logic [19:0] vtag_buf1
 );
 //由于一次性给出128位数据，所以会忽略低四位数据
 
   logic [127:0] instr;
+  logic exception_ADEF_buf2;
 
   assign {instr4, instr3, instr2, instr1} = instr;
 
@@ -46,6 +51,14 @@ module icache #(
   logic cacop_code0_buf1, cacop_code1_buf1, cacop_code2_buf1;
   logic cacop_victim_way, cacop_victim_way_buf1;
   logic valid_buf1, valid_buf2;
+
+  logic miss;
+
+  assign miss0 = miss;
+  assign miss1 = miss;
+  assign miss2 = miss;
+  assign miss3 = miss;
+  assign miss4 = miss;
 
   logic have_flushed;
 
@@ -114,7 +127,7 @@ module icache #(
 
   assign handling_cacop = cacop_en_buf1;
 
-  assign next_miss = ((~(|real_hit)) | uncache) & valid_buf1;
+  assign next_miss = ((~(|real_hit)) | uncache) & valid_buf1 & ~exception_ADEF_buf1 & ~flush;
 
   always @(posedge clk) begin
     if (! rstn) miss <= 1'b0;
@@ -268,7 +281,7 @@ module icache #(
 
   assign axi_wdata = victim_line_data_buf2;
 
-  assign instr_valid = valid_buf2 & ~miss & ~have_flushed & ~exception_ADEF_buf2;
+  assign instr_valid = valid_buf2 & ~miss & ~have_flushed;
 
   assign i_rlen = uncache_buf2 ? 8'd3 : 8'd15;
 

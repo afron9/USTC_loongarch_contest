@@ -52,9 +52,9 @@ module dcache #(
   output logic [31:0] axi_read_addr,
   output logic read_willing,
   output logic write_willing,
-  output logic surface_miss_infer, //一定要注意cache miss的时序，不能让它从状态机的组合逻辑出来
+  output logic surface_miss_infer0, //一定要注意cache miss的时序，不能让它从状态机的组合逻辑出来
+  output logic surface_miss_infer1,
   output logic surface_miss_commit,
-  output logic finish_sb,
   output logic cacop_finish,
   output logic [29:0] store_buffer_lookup_addr,
   output logic [31:0] enq_addr,
@@ -78,6 +78,11 @@ module dcache #(
 
   logic miss_infer, miss_commit;
   logic fake_miss_infer, fake_miss_commit;
+  logic surface_miss_infer;
+  logic finish_sb;
+
+  assign surface_miss_infer0 = surface_miss_infer;
+  assign surface_miss_infer1 = surface_miss_infer;
 
   assign surface_miss_infer = miss_infer | fake_miss_infer;
   assign surface_miss_commit = miss_commit | fake_miss_commit;
