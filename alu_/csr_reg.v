@@ -257,8 +257,10 @@ assign ecode_out = csr_estat[`ECODE];
 assign datf_out     = csr_crmd[`DATF];
 assign datm_out     = csr_crmd[`DATM];
 
-assign plv_out = csr_crmd[`PLV];
-
+assign plv_out = {2{excp_flush}} & 2'b0            |
+                      {2{ertn}} & csr_prmd[`PPLV] |
+                      {2{crmd_wen  }} & wr_data[`PLV]   |
+                      {2{!excp_flush && !ertn && !crmd_wen}} & csr_crmd[`PLV];
 
 assign is_privileged = (csr_crmd[`PLV] == 2'b0); //特权级
 
