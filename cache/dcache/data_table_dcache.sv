@@ -27,30 +27,40 @@ module data_table_dcache #(
   logic [WIDTH/8-1:0] we_infer_way0, we_infer_way1;
   logic [WIDTH/8-1:0] we_commit_way0, we_commit_way1, we_commit_temp, we_commit;
 
-  logic [WIDTH-1:0] commit_write_data_temp1, commit_write_data_temp2;
+  logic [WIDTH-1:0] commit_write_data_temp1, commit_write_data_temp2, commit_write_data_temp3;
+
+  always @(*) begin
+    case (commit_strb)
+      4'b0010: commit_write_data_temp1 = {16'b0, commit_write_data[7:0], 8'b0};
+      4'b0100: commit_write_data_temp1 = {8'b0, commit_write_data[7:0], 16'b0};
+      4'b1000: commit_write_data_temp1 = {commit_write_data[7:0], 24'b0};
+      4'b1100: commit_write_data_temp1 = {commit_write_data[15:0], 8'b0};
+      default: commit_write_data_temp1 = commit_write_data;
+    endcase
+  end
 
   always @(*) begin
     case (commit_offset)
       2'b11: begin
-        commit_write_data_temp1 = {commit_write_data, 96'b0};
+        commit_write_data_temp2 = {commit_write_data_temp1, 96'b0};
         we_commit_temp = {commit_strb, {12{1'b0}}};
       end
       2'b10: begin
-        commit_write_data_temp1 = {32'b0, commit_write_data, 64'b0};
+        commit_write_data_temp2 = {32'b0, commit_write_data_temp1, 64'b0};
         we_commit_temp = {4'b0, commit_strb, {8{1'b0}}};
       end
       2'b01: begin
-        commit_write_data_temp1 = {64'b0, commit_write_data, 32'b0};
+        commit_write_data_temp2 = {64'b0, commit_write_data_temp1, 32'b0};
         we_commit_temp = {8'b0, commit_strb, {4{1'b0}}};
       end
       2'b00: begin
-        commit_write_data_temp1 = {96'b0, commit_write_data};
+        commit_write_data_temp2 = {96'b0, commit_write_data_temp1};
         we_commit_temp = {12'b0, commit_strb};
       end
     endcase
   end
 
-  assign commit_write_data_temp2 = from_axi ? commit_axi_data : commit_write_data_temp1;
+  assign commit_write_data_temp3 = from_axi ? commit_axi_data : commit_write_data_temp3;
 
   assign we_commit = from_axi ? {(WIDTH/8){1'b1}} : we_commit_temp;
   assign we_infer_way0 = {(WIDTH/8){infer_write_en[0]}};

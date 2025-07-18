@@ -1,4 +1,4 @@
-module data_table_cache #(
+module data_table_icache #(
   parameter DEPTH = 256,
   parameter WIDTH = 512
 ) (

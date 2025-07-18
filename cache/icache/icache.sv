@@ -187,7 +187,7 @@ module icache #(
     .bram_enable(bram_enable)
   );
 
-  data_table_cache # (
+  data_table_icache # (
     .DEPTH(I_CACHE_LINE_NUM),
     .WIDTH(512)
   )
