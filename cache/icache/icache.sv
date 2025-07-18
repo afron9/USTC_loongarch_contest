@@ -283,6 +283,6 @@ module icache #(
 
   assign instr_valid = valid_buf2 & ~miss & ~have_flushed;
 
-  assign i_rlen = uncache_buf2 ? 8'd3 : 8'd15;
+  assign i_rlen = 8'd15;
 
 endmodule
