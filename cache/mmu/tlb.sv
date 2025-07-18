@@ -1,4 +1,4 @@
-`define WIDTH 65
+`define WIDTH 90
 `define E 0
 `define ASID 10:1
 `define G 11
@@ -49,15 +49,15 @@ module tlb (
   input  logic [5:0]  ESTATE_Ecode,
   input  logic [9:0]  ASID_ASID,
   input  logic [3:0]  rand_index,
+  input  logic [31:0] rj_data,
+  input  logic [31:0] rk_data,
+  input  logic [4:0]  invtlb_op,
   output logic [19:0] addr_out_i,
   output logic [1:0]  TLB_MAT_i,
   output logic [19:0] addr_out_d,
   output logic [1:0]  TLB_MAT_d,
   output logic        tlbsrch,
   output logic        tlbrd,
-  output logic        tlbwr,
-  output logic        tlbfill,
-  output logic        invtlb,
   output logic [31:0] TLBIDX_data,
   output logic [31:0] TLBEHI_data,
   output logic [31:0] TLBELO0_data,
@@ -76,6 +76,7 @@ module tlb (
   logic [15:0] match_i, match_d, match_tlbsrch;
   logic [15:0] odd_page_i, odd_page_d, odd_page_tlbsrch;
   logic [3:0] match_entry_i, match_entry_d, match_entry_tlbsrch;
+  logic tlbwr, tlbfill, invtlb;
 
   assign tlbsrch = (func[4:2] == 3'b001) & tlb_instr_valid;
   assign tlbrd = (func[4:2] == 3'b010) & tlb_instr_valid;
@@ -172,10 +173,34 @@ module tlb (
                                       TLBELO1[`TLBELO_PPN], TLBELO1[`TLBELO_PLV], TLBELO1[`TLBELO_MAT], TLBELO1[`TLBELO_D], TLBELO1[`TLBELO_V], TLBEHI_VPPN, 
                                       TLBIDX[`TLBIDX_PS], TLBELO2[`TLBELO_G] & TLBELO1[`TLBELO_G], ASID_ASID, tlbwr_E_in};
       end
-      else if (tlbrd) begin
+      if (tlbfill) begin
         tlb_entries[rand_index] <= {tlbwr_CONDITION_in, TLBELO2[`TLBELO_PPN], TLBELO2[`TLBELO_PLV], TLBELO2[`TLBELO_MAT], TLBELO2[`TLBELO_D], TLBELO2[`TLBELO_V], 
                                       TLBELO1[`TLBELO_PPN], TLBELO1[`TLBELO_PLV], TLBELO1[`TLBELO_MAT], TLBELO1[`TLBELO_D], TLBELO1[`TLBELO_V], TLBEHI_VPPN, 
                                       TLBIDX[`TLBIDX_PS], TLBELO2[`TLBELO_G] & TLBELO1[`TLBELO_G], ASID_ASID, tlbwr_E_in};
+      end
+      if (invtlb) begin
+        if (invtlb_op[4:1] == 4'b0000) begin
+          tlb_entries[0] <= `WIDTH'b0;
+          tlb_entries[1] <= `WIDTH'b0;
+          tlb_entries[2] <= `WIDTH'b0;
+          tlb_entries[3] <= `WIDTH'b0;
+          tlb_entries[4] <= `WIDTH'b0;
+          tlb_entries[5] <= `WIDTH'b0;
+          tlb_entries[6] <= `WIDTH'b0;
+          tlb_entries[7] <= `WIDTH'b0;
+          tlb_entries[8] <= `WIDTH'b0;
+          tlb_entries[9] <= `WIDTH'b0;
+          tlb_entries[10] <= `WIDTH'b0;
+          tlb_entries[11] <= `WIDTH'b0;
+          tlb_entries[12] <= `WIDTH'b0;
+          tlb_entries[13] <= `WIDTH'b0;
+          tlb_entries[14] <= `WIDTH'b0;
+          tlb_entries[15] <= `WIDTH'b0;
+        end
+
+        if (invtlb_op == 5'b00010) begin
+          
+        end
       end
     end
   end
