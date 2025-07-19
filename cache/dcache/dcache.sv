@@ -255,7 +255,7 @@ module dcache #(
     .clk(clk),
     .rstn(rstn),
     .cacop_en(cacop_en_buf2_commit),
-    .uncache(uncache_buf2_commit),
+    .uncache(uncache_buf2_commit & valid_buf2_commit),
     .refill_enable(refill_enable_commit),
     .replace_enable(replace_enable_commit),
     .miss(miss_commit),

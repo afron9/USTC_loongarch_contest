@@ -179,7 +179,7 @@ module icache #(
     .rstn(rstn),
     .refill_enable(refill_enable),
     .miss(miss),
-    .uncache(uncache),
+    .uncache(uncache_buf2 & valid_buf2),
     .read_willing(read_willing),
     .lower_read_willing(lower_read_willing),
     .clear_miss(clear_miss),
