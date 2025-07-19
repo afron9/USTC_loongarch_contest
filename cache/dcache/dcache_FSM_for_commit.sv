@@ -28,6 +28,7 @@ module dcache_FSM_for_commit (
              HANDLE_INDEX_S2 = 3'd4;
 
   logic [2:0] cs, ns;
+  logic have_raised_read_willing, have_raised_write_willing;
 
   assign clear_miss = (read_willing & refill_enable) | (replace_enable & write_willing & (uncache | cacop_en));
   assign index_sel[0] = (cs == CLEAR_MISS);
@@ -52,14 +53,26 @@ module dcache_FSM_for_commit (
   end
 
   always @(posedge clk) begin
+    if (! rstn) have_raised_read_willing <= 1'b0;
+    else if (refill_enable) have_raised_read_willing <= 1'b0;
+    else if (ns == REFILL) have_raised_read_willing <= 1'b1;
+  end
+
+  always @(posedge clk) begin
     if (! rstn) read_willing <= 1'b0;
-    else if (ns == REFILL) read_willing <= 1'b1;
+    else if (ns == REFILL & ~have_raised_read_willing) read_willing <= 1'b1;
     else read_willing <= ~lower_read_willing & read_willing;
+  end
+  
+  always @(posedge clk) begin
+    if (! rstn) have_raised_write_willing <= 1'b0;
+    else if (replace_enable) have_raised_write_willing <= 1'b0;
+    else if (ns == REPLACE) have_raised_write_willing <= 1'b1;
   end
 
   always @(posedge clk) begin
     if (! rstn) write_willing <= 1'b0;
-    else if (ns == REPLACE) write_willing <= 1'b1;
+    else if (ns == REPLACE & ~have_raised_write_willing) write_willing <= 1'b1;
     else write_willing <= ~lower_write_willing & write_willing;
   end
 

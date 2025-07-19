@@ -15,6 +15,7 @@ module icache_FSM (
              CLEAR_MISS = 2'd2;
 
   logic [1:0] cs, ns;
+  logic have_raised_read_willing;
 
   assign clear_miss = (read_willing & refill_enable);
   assign index_sel[0] = (cs == CLEAR_MISS);
@@ -29,8 +30,14 @@ module icache_FSM (
   end
 
   always @(posedge clk) begin
+    if (! rstn) have_raised_read_willing <= 1'b0;
+    else if (refill_enable) have_raised_read_willing <= 1'b0;
+    else if (ns == REFILL) have_raised_read_willing <= 1'b1;
+  end
+
+  always @(posedge clk) begin
     if (! rstn) read_willing <= 1'b0;
-    else if (ns == REFILL) read_willing <= 1'b1;
+    else if (ns == REFILL & ~have_raised_read_willing) read_willing <= 1'b1;
     else read_willing <= ~lower_read_willing & read_willing;
   end
 
