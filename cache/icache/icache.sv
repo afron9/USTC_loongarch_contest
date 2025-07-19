@@ -276,8 +276,8 @@ module icache #(
 
   assign instr = index_sel[0] ? instr_temp : chosen_read_data_buf2;
 
-  assign axi_read_addr = {ptag_buf2, index_buf2, offset_buf2, 4'b0};
-  assign axi_write_addr = {victim_tag_buf2, index_buf2, offset_buf2, 4'b0};
+  assign axi_read_addr = {ptag_buf2, index_buf2, 6'b0};
+  assign axi_write_addr = {victim_tag_buf2, index_buf2, 6'b0};
 
   assign axi_wdata = victim_line_data_buf2;
 

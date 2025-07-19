@@ -1,4 +1,4 @@
-module encoder_16_4_normal (
+module encoder_16_4 (
     input  logic [15:0] match,       // 16位输入信号
     output logic [ 3:0] match_entry    // 4位输出信号
 );
