@@ -30,12 +30,12 @@ module dcache_FSM_for_commit (
   logic [2:0] cs, ns;
   logic have_raised_read_willing, have_raised_write_willing;
 
-  assign clear_miss = (read_willing & refill_enable) | (replace_enable & write_willing & (uncache | cacop_en));
+  assign clear_miss = (cs == REFILL & refill_enable) | (replace_enable & (cs == REPLACE) & (uncache | cacop_en));
   assign index_sel[0] = (cs == CLEAR_MISS);
   assign index_sel[1] = clear_miss;
   assign index_sel_for_read[0] = (cs == CLEAR_MISS);
   assign index_sel_for_read[1] = (cs == REFILL) | clear_miss;
-  assign bram_enable = ~((read_willing & ~refill_enable) | (write_willing & ~replace_enable));
+  assign bram_enable = ~((cs == REFILL & ~refill_enable) | (cs == REPLACE & ~replace_enable));
   assign fake_miss = (cs == CLEAR_MISS) || (cs == HANDLE_INDEX_S2);
   assign clear_dirty = (cs == REPLACE & ~replace_enable);
   assign handling_index_s2 = (cs == HANDLE_INDEX_S2);

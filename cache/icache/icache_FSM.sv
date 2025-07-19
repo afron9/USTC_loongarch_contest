@@ -17,10 +17,10 @@ module icache_FSM (
   logic [1:0] cs, ns;
   logic have_raised_read_willing;
 
-  assign clear_miss = (read_willing & refill_enable);
+  assign clear_miss = (cs == REFILL & refill_enable);
   assign index_sel[0] = (cs == CLEAR_MISS);
   assign index_sel[1] = clear_miss;
-  assign bram_enable = ~((read_willing & ~refill_enable));
+  assign bram_enable = ~((cs == REFILL & ~refill_enable));
 
   always @(posedge clk) begin
     if (! rstn) begin

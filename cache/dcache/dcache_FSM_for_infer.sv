@@ -29,11 +29,11 @@ module dcache_FSM_for_infer (
   logic [2:0] cs, ns;
   logic have_raised_read_willing, have_raised_write_willing;
 
-  assign clear_miss = read_willing & refill_enable;
+  assign clear_miss = (cs == REFILL) & refill_enable;
   assign index_sel[0] = (cs == CLEAR_MISS);
   assign index_sel[1] = clear_miss;
   assign index_sel_for_read = (cs == REFILL) | clear_miss;
-  assign bram_enable = ~((read_willing & ~refill_enable) | (write_willing & ~replace_enable));
+  assign bram_enable = ~((cs == REFILL & ~refill_enable) | (cs == REPLACE & ~replace_enable));
   assign clear_dirty = (cs == REPLACE);
 
   assign fake_miss = (cs == CLEAR_MISS) || (cs == HANDLE_INDEX_S2);
