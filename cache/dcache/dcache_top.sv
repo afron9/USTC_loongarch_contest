@@ -56,7 +56,7 @@ module dcache_top (
   logic [1:0] cacop_code_commit;
   logic exception_ALE, exception_ALE_buf2;
 
-  assign mem_exception = exception_ALE_buf2 ? `EXCEPT_WIDTH'b0010010 : {`EXCEPT_WIDTH{1'b0}};
+  assign mem_exception = exception_ALE_buf2 ? `EXCEPT_WIDTH'b0010010 : `EXCEPT_WIDTH'h7c;
 
   logic [31:0] wdata_commit;
 
