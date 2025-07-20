@@ -20,14 +20,14 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 
-module npc#(parameter initial_addr_next = 32'h1c000010)(
+module npc#(parameter initial_addr_next = 32'h1c000000)(
     input wire clk,
     input wire reset,
     input wire stall,
     input wire miss,  //第一个miss
     input wire [31:0] br_dest,
     input wire [31:0] pre_dest,
-    input wire [31:0] flush_br,
+    input wire  flush_br,
     input wire flush_pre,
     output reg [31:0] npc
     );

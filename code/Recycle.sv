@@ -41,11 +41,12 @@ module Recycle(
     logic req_3;
     logic req_4;
 
-    assign req_0  = ~valid_0 & exi_0;
-    assign req_1  = ~valid_1 & exi_1;
-    assign req_2  = ~valid_2 & exi_2;
-    assign req_3  = ~valid_3 & exi_3;
-    assign req_4  = ~valid_4 & exi_4;
+    assign req_0  = valid_0 & ~exi_0;
+    assign req_1  = valid_1 & ~exi_1;
+    assign req_2  = valid_2 & ~exi_2;
+    assign req_3  = valid_3 & ~exi_3;
+    assign req_4  = valid_4 & ~exi_4;
+    
     assign recycle_bits = req_0 ? 5'b00001 :
                                   req_1 ? 5'b00010 :
                                   req_2 ? 5'b00100 :

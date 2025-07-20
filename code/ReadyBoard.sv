@@ -4187,18 +4187,37 @@ module ReadyBoard(
         end
     end 
 
+logic prj_1_eq_prd_0;
+logic prj_2_eq_prd_0;
+logic prk_1_eq_prd_0;
+logic prk_2_eq_prd_0;
+logic prj_2_eq_prd_1;
+logic prk_2_eq_prd_1;
+
+assign prj_1_eq_prd_0 = (info_0_prd == info_1_prj) & info_0_prd_valid;
+assign prj_2_eq_prd_0 = (info_0_prd == info_2_prj) & info_0_prd_valid;
+assign prk_1_eq_prd_0 = (info_0_prd == info_1_prk) & info_0_prd_valid;
+assign prk_2_eq_prd_0 = (info_0_prd == info_2_prk) & info_0_prd_valid;
+assign prj_2_eq_prd_1 = (info_1_prd == info_2_prj) & info_1_prd_valid;
+assign prk_2_eq_prd_1 = (info_1_prd == info_2_prk) & info_1_prd_valid;
+
 // read ready signals
 assign prj_0_ready = info_0_prj_ready_T;
 assign prj_0_lpv = info_0_prj_lpv_T;
-assign prj_1_ready = info_1_prj_ready_T;
+
+assign prj_1_ready = info_1_prj_ready_T & ~prj_1_eq_prd_0;
 assign prj_1_lpv = info_1_prj_lpv_T;
-assign prj_2_ready = info_2_prj_ready_T;
+
+assign prj_2_ready = info_2_prj_ready_T & ~prj_2_eq_prd_0 & ~prj_2_eq_prd_1;
 assign prj_2_lpv = info_2_prj_lpv_T;
-assign prk_0_ready = info_0_prk_ready_T;
+
+assign prk_0_ready = info_0_prk_ready_T ;
 assign prk_0_lpv = info_0_prk_lpv_T;
-assign prk_1_ready = info_1_prk_ready_T;
+
+assign prk_1_ready = info_1_prk_ready_T & ~prk_1_eq_prd_0;
 assign prk_1_lpv = info_1_prk_lpv_T;
-assign prk_2_ready = info_2_prk_ready_T;
+
+assign prk_2_ready = info_2_prk_ready_T & ~prk_2_eq_prd_0 & ~prk_2_eq_prd_1;
 assign prk_2_lpv = info_2_prk_lpv_T;
 
 

@@ -204,7 +204,13 @@ module backend(
     output logic mem_islatest,
     output logic mem_valid,
     input logic [`EXCEPT_WIDTH-1:0] mem_except,
-    input logic st_finish
+    input logic st_finish,
+
+    // debug signals
+    input logic [`Preg_FL_Width-1:0] debug0_rf_num,
+    input logic [`Preg_FL_Width-1:0] debug1_rf_num,
+    output logic [31:0] debug0_rf_data,
+    output logic [31:0] debug1_rf_data
 
     );
 
@@ -281,7 +287,7 @@ module backend(
     logic alu_enq_2_robIdx_high;
 
     assign alu_enq_0_valid = alu_0_req | alu_1_req | alu_2_req;
-    assign alu_enq_1_valid = (alu_2_req & ~alu_1_req) | (~alu_2_req & alu_0_req) | (alu_1_req & ~alu_0_req);
+    assign alu_enq_1_valid = (alu_2_req & alu_1_req) | (alu_2_req & alu_0_req) | (alu_1_req & alu_0_req);
     assign alu_enq_2_valid = alu_2_req & alu_1_req & alu_0_req;
 // 1
     assign alu_enq_0_pc = alu_0_req ? dsp_bke_pc_0 :
@@ -852,7 +858,7 @@ module backend(
 
   // 0
   assign br_enq_0_valid = branch_0_req | branch_1_req | branch_2_req;
-  assign br_enq_1_valid = (branch_2_req & ~branch_1_req) | (~branch_2_req & branch_0_req) | (branch_1_req & branch_0_req);
+  assign br_enq_1_valid = (branch_2_req & branch_1_req) | (branch_2_req & branch_0_req) | (branch_1_req & branch_0_req);
   assign br_enq_2_valid = branch_0_req & branch_1_req & branch_2_req;
   // 1
   assign br_enq_0_pc = branch_0_req ? dsp_bke_pc_0 :
@@ -1259,7 +1265,7 @@ module backend(
 
   // 1
   assign mul_enq_0_valid = mul_0_req | mul_1_req | mul_2_req;
-  assign mul_enq_1_valid = (mul_2_req & ~mul_1_req) | (~mul_2_req & mul_0_req) | (mul_1_req & ~mul_0_req);
+  assign mul_enq_1_valid = (mul_2_req & mul_1_req) | (mul_2_req & mul_0_req) | (mul_1_req & mul_0_req);
   assign mul_enq_2_valid = mul_0_req & mul_1_req & mul_2_req;
   // 2
   assign mul_enq_0_pc = mul_0_req ? dsp_bke_pc_0 :
@@ -1425,7 +1431,7 @@ module backend(
   IssueQueue_mul  IssueQueue_mul_inst (
     .clock(clock),
     .reset(reset),
-    .flushb(bke_flush_4),
+    .flush(bke_flush_4),
 
     .enq_ready(mul_ready),
     .io_enq_0_valid(mul_enq_0_valid),
@@ -1515,7 +1521,7 @@ module backend(
   MuldivPipeline  MuldivPipeline_inst (
     .clock(clock),
     .reset(reset),
-    .flushb(bke_flush_4),
+    .flush(bke_flush_4),
 
     .inst_valid(mul_deq_valid),
     .prj(mul_deq_prj),
@@ -1647,7 +1653,7 @@ module backend(
   logic [`FUNC_WIDTH-1:0] ld_st_enq_2_func;
 
   assign ld_st_enq_0_valid = ld_st_0_req | ld_st_1_req | ld_st_2_req;
-  assign ld_st_enq_1_valid = (ld_st_2_req & ~ld_st_1_req) | (~ld_st_2_req & ld_st_0_req) | (ld_st_1_req & ~ld_st_0_req);
+  assign ld_st_enq_1_valid = (ld_st_2_req & ld_st_1_req) | (ld_st_2_req & ld_st_0_req) | (ld_st_1_req & ld_st_0_req);
   assign ld_st_enq_2_valid = ld_st_0_req & ld_st_1_req & ld_st_2_req;
 
   assign ld_st_enq_0_pc = ld_st_0_req ? dsp_bke_pc_0 :
@@ -1916,6 +1922,7 @@ module backend(
     .flush(bke_flush_5),
 
     .inst_valid(mem_deq_valid),
+    .io_pc(mem_deq_pc),
     .io_prj(mem_deq_prj),
     .io_prk(mem_deq_prk),
     .io_prd(mem_deq_prd),
@@ -2034,7 +2041,12 @@ module backend(
     .rd_prkData_6(cmt_rf_prkdata_6),
     .wr_prd_6(cmt_rf_prd_6),
     .wr_prdData_6(cmt_rf_prddata_6),
-    .wr_prd_vld_6(cmt_rf_rdVld_6)
+    .wr_prd_vld_6(cmt_rf_rdVld_6),
+
+    .debug0_rf_num(debug0_rf_num),
+    .debug0_rf_data(debug0_rf_data),
+    .debug1_rf_num(debug1_rf_num),
+    .debug1_rf_data(debug1_rf_data)
   );
 
   forward  forward_inst (

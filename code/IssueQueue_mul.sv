@@ -554,8 +554,6 @@ module IssueQueue_mul(
           iq_0_1_robIdx_offset <= io_enq_1_robIdx_offset;
           iq_0_1_robIdx_qidx <= io_enq_1_robIdx_qidx;
           iq_0_1_robIdx_high <= io_enq_1_robIdx_high;
-          iq_0_1_prjlpv <= io_enq_1_prjlpv;
-          iq_0_1_prklpv <= io_enq_1_prklpv;
         end
         else if(io_enq_2_valid & free_entry_2[1]) begin
           iq_0_1_pc <= io_enq_2_pc;
@@ -570,8 +568,6 @@ module IssueQueue_mul(
           iq_0_1_robIdx_offset <= io_enq_2_robIdx_offset;
           iq_0_1_robIdx_qidx <= io_enq_2_robIdx_qidx;
           iq_0_1_robIdx_high <= io_enq_2_robIdx_high;
-          iq_0_1_prjlpv <= io_enq_2_prjlpv;
-          iq_0_1_prklpv <= io_enq_2_prklpv;
           iq_0_1_robIdx_offset <= io_enq_2_robIdx_offset;
           iq_0_1_robIdx_qidx <= io_enq_2_robIdx_qidx;
           iq_0_1_robIdx_high <= io_enq_2_robIdx_high;

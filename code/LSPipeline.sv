@@ -28,6 +28,7 @@ module LSPipeline(
 
     // 14 inputs
     input logic inst_valid,     //connected
+    input logic [31:0] io_pc,    //connected
     input logic [`Preg_FL_Width-1:0] io_prj,    //connected
     input logic [`Preg_FL_Width-1:0] io_prk,    //connected
     input logic [`Preg_FL_Width-1:0] io_prd,    //connected
@@ -108,6 +109,7 @@ module LSPipeline(
     logic [2:0] rf_prklpv;
     logic rf_islatest;
     logic [8:0] rf_id;
+    logic [31:0] rf_pc;
 
     // calculate the vaddr 16
     logic cal_inst_valid;
@@ -126,6 +128,7 @@ module LSPipeline(
     logic [8:0] cal_id;
     logic [31:0] cal_prjData;
     logic [31:0] cal_prkData;
+    logic [31:0] cal_pc;
 
     logic [31:0] src1;
     logic [31:0] src2;
@@ -136,12 +139,14 @@ module LSPipeline(
     logic wb_prdVld;
     logic [31:0] wb_prdData;
     logic inst_valid_wb;
+    logic [31:0] pc_wb;
     logic [13:0] cmt_robIdx_offset_wb;
     logic [2:0] cmt_robIdx_qidx_wb;
     logic [21:0] cmt_op_wb;
     logic [`EXCEPT_WIDTH-1:0] cmt_except_wb;
     logic rply_wb;
     logic [8:0] rply_id_wb;
+    logic mem_valid_reg;
 
     always @ (posedge clock)    begin
         if(reset) begin
@@ -159,6 +164,7 @@ module LSPipeline(
             rf_prklpv <= 3'b0;
             rf_islatest <= 1'b0;
             rf_id <= 9'b0;
+            rf_pc <= 32'b0;
         end
         else if(flush)  begin
             rf_inst_valid <= 1'b0;
@@ -175,8 +181,9 @@ module LSPipeline(
             rf_prklpv <= 3'b0;
             rf_islatest <= 1'b0;
             rf_id <= 9'b0;
+            rf_pc <= 32'b0;
         end
-        else if(inst_valid & ~miss & rf_op[19] | stfulln) begin
+        else if( ~miss & (rf_op[19] | stfulln)) begin
             rf_inst_valid <= inst_valid;
             rf_prj <= io_prj;
             rf_prk <= io_prk;
@@ -191,11 +198,12 @@ module LSPipeline(
             rf_prklpv <= {io_prklpv[1:0], 1'h0};
             rf_islatest <= islatest;
             rf_id <= io_id;
+            rf_pc <= io_pc;
         end       
     end
 
-    assign rf_prjVld = ~(| rf_prj);
-    assign rf_prkVld = ~(| rf_prk);
+    assign rf_prjVld = ~(| rf_prjlpv);
+    assign rf_prkVld = ~(| rf_prklpv);
 
     assign io_rf_rd_prj = rf_prj;
     assign io_rf_rd_prk = rf_prk;
@@ -218,6 +226,7 @@ module LSPipeline(
             cal_id <= 9'b0;
             cal_prjData <= 32'b0;
             cal_prkData <= 32'b0;
+            cal_pc <= 32'b0;
         end
         else if(flush)  begin
             cal_inst_valid <= 1'b0;
@@ -236,8 +245,9 @@ module LSPipeline(
             cal_id <= 9'b0;
             cal_prjData <= 32'b0;
             cal_prkData <= 32'b0;
+            cal_pc <= 32'b0;
         end
-        else if(rf_inst_valid & ~miss & rf_op[19] | stfulln) begin
+        else if( ~miss & (rf_op[19] | stfulln)) begin
             cal_inst_valid <= rf_inst_valid;
             cal_prj <= rf_prj;
             cal_prk <= rf_prk;
@@ -254,7 +264,9 @@ module LSPipeline(
             cal_id <= rf_id; 
             cal_prjData <= io_rf_rd_prjData;
             cal_prkData <= io_rf_rd_prkData;
-        end       
+            cal_pc <= rf_pc;
+        end  
+      
     end
     assign fwd_prj = cal_prj;
     assign fwd_prk = cal_prk;
@@ -264,7 +276,7 @@ module LSPipeline(
 
     assign src2 = cal_imm;
     assign vaddr = res;
-    assign mem_valid = cal_inst_valid & ~miss & (cal_op[19] | stfulln);
+    assign mem_valid = cal_inst_valid & ~miss & (cal_op[19] | stfulln) & ~mem_valid_reg;
     assign mem_wdata = {32{cal_prkVld}} & cal_prkData |
                        {32{~cal_prkVld}} & fwd_prkData;
 
@@ -273,6 +285,18 @@ module LSPipeline(
     assign mem_robIdx_offset = cal_robIdx_offset;
     assign mem_robIdx_qidx = cal_robIdx_qidx;
     assign mem_islatest = cal_islatest;
+
+    always @ (posedge clock) begin
+        if(reset) begin
+            mem_valid_reg <= 1'b0;
+        end
+        else if(flush) begin
+            mem_valid_reg <= 1'b0;
+        end
+        else if(~miss & (cal_op[19] | stfulln)) begin
+            mem_valid_reg <= mem_valid;
+        end
+    end
 
     always @ (posedge clock)    begin
         if(reset) begin
@@ -286,6 +310,7 @@ module LSPipeline(
             cmt_except_wb <= `EXCEPT_WIDTH'b0;
             rply_wb <= 1'b0;
             rply_id_wb <= 9'b0;
+            pc_wb <= 32'b0;
         end
         else if(flush) begin
             wb_prd <= `Preg_FL_Width'b0;
@@ -298,18 +323,20 @@ module LSPipeline(
             cmt_except_wb <= `EXCEPT_WIDTH'b0;
             rply_wb <= 1'b0;
             rply_id_wb <= 9'b0;
+            pc_wb <= 32'b0;
         end
-        else if((st_finish | rdata_valid) & cal_inst_valid) begin
+        else if(st_finish | rdata_valid) begin
             wb_prd <= cal_prd;
             wb_prdVld <= cal_prdVld;
             wb_prdData <= mem_rdata; // connected
-            inst_valid_wb <= cal_inst_valid; 
+            inst_valid_wb <= 1'b1; 
             cmt_robIdx_offset_wb <= cal_robIdx_offset; 
             cmt_robIdx_qidx_wb <= cal_robIdx_qidx; 
             cmt_op_wb <= cal_op; 
             cmt_except_wb <= mem_except; 
             rply_wb <= rply; 
             rply_id_wb <= cal_id; 
+            pc_wb <= cal_pc;
         end
     end
 

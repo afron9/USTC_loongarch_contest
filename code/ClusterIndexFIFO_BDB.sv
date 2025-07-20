@@ -222,7 +222,7 @@ module ClusterIndexFIFO_BDB(
         end
     end
 
-    assign IndexFIFO_0_enq_valid = (enqPtr_0[0] & enq_0_valid) | (enqPtr_1[0] & enq_1_valid) | (enqPtr_2[0] & enq_2_valid)& allEnqReady;
+    assign IndexFIFO_0_enq_valid = ((enqPtr_0[0] & enq_0_valid) | (enqPtr_1[0] & enq_1_valid) | (enqPtr_2[0] & enq_2_valid))& allEnqReady;
     assign IndexFIFO_0_enq_bits_offset = {32{enqPtr_0[0]}} & enq_0_bits_offset | 
                                          {32{enqPtr_1[0]}} & enq_1_bits_offset | 
                                          {32{enqPtr_2[0]}} & enq_2_bits_offset;
@@ -272,7 +272,7 @@ module ClusterIndexFIFO_BDB(
         .flush(flush)
     );
 
-    assign IndexFIFO_1_enq_valid = (enqPtr_0[1] & enq_0_valid) | (enqPtr_1[1] & enq_1_valid) | (enqPtr_2[1] & enq_2_valid)& allEnqReady;
+    assign IndexFIFO_1_enq_valid = ((enqPtr_0[1] & enq_0_valid) | (enqPtr_1[1] & enq_1_valid) | (enqPtr_2[1] & enq_2_valid))& allEnqReady;
     assign IndexFIFO_1_enq_bits_offset = {32{enqPtr_0[1]}} & enq_0_bits_offset | 
                                          {32{enqPtr_1[1]}} & enq_1_bits_offset | 
                                          {32{enqPtr_2[1]}} & enq_2_bits_offset;
@@ -321,7 +321,7 @@ module ClusterIndexFIFO_BDB(
         .flush(flush)
     );
 
-    assign IndexFIFO_2_enq_valid = (enqPtr_0[2] & enq_0_valid) | (enqPtr_1[2] & enq_1_valid) | (enqPtr_2[2] & enq_2_valid)& allEnqReady;
+    assign IndexFIFO_2_enq_valid = ((enqPtr_0[2] & enq_0_valid) | (enqPtr_1[2] & enq_1_valid) | (enqPtr_2[2] & enq_2_valid))& allEnqReady;
     assign IndexFIFO_2_enq_bits_offset = {32{enqPtr_0[2]}} & enq_0_bits_offset | 
                                          {32{enqPtr_1[2]}} & enq_1_bits_offset | 
                                          {32{enqPtr_2[2]}} & enq_2_bits_offset;

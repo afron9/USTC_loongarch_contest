@@ -288,13 +288,13 @@ module Dispatch(
     assign dsp_cmt_rdVld_1 = io_inst_pkg_1[65];
     assign dsp_cmt_rdVld_2 = io_inst_pkg_2[65];
 
-    assign dsp_bke_rjVld_0 = io_inst_pkg_0[66];
-    assign dsp_bke_rjVld_1 = io_inst_pkg_1[66];
-    assign dsp_bke_rjVld_2 = io_inst_pkg_2[66];
+    assign dsp_bke_rjVld_0 = io_inst_pkg_0[67];
+    assign dsp_bke_rjVld_1 = io_inst_pkg_1[67];
+    assign dsp_bke_rjVld_2 = io_inst_pkg_2[67];
 
-    assign dsp_bke_rkVld_0 = io_inst_pkg_0[67];
-    assign dsp_bke_rkVld_1 = io_inst_pkg_1[67];
-    assign dsp_bke_rkVld_2 = io_inst_pkg_2[67];
+    assign dsp_bke_rkVld_0 = io_inst_pkg_0[66];
+    assign dsp_bke_rkVld_1 = io_inst_pkg_1[66];
+    assign dsp_bke_rkVld_2 = io_inst_pkg_2[66];
 
     assign dsp_bke_func_0 = io_inst_pkg_0[72:68];
     assign dsp_bke_func_1 = io_inst_pkg_1[72:68];
@@ -344,8 +344,8 @@ module Dispatch(
     assign op_true_2 = (~dis_stall_reg & io_op_2 | dis_stall_reg & op_reg_2);
     assign dis_stall = ROB_stall | IQ_stall | BDB_stall;
 
-    assign inst_pkg_0 = { io_bdb_offset_0, io_except_0, io_pc_0, io_op_0, io_func_0, io_rjVld_0,io_rkVld_0,io_rdVld_0, io_prj_0, io_prk_0, io_rd_0, io_preg_0,io_Opreg_0, io_imm_0};
-    assign inst_pkg_1 = { io_bdb_offset_1, io_except_1, io_pc_1, io_op_1, io_func_1, io_rjVld_1,io_rkVld_1, io_rdVld_1, io_prj_1, io_prk_1, io_rd_1, io_preg_1, io_Opreg_1, io_imm_1};
+    assign inst_pkg_0 = { io_bdb_offset_0, io_except_0, io_pc_0, io_op_0, io_func_0, io_rjVld_0, io_rkVld_0, io_rdVld_0, io_prj_0, io_prk_0, io_rd_0, io_preg_0, io_Opreg_0, io_imm_0};
+    assign inst_pkg_1 = { io_bdb_offset_1, io_except_1, io_pc_1, io_op_1, io_func_1, io_rjVld_1, io_rkVld_1, io_rdVld_1, io_prj_1, io_prk_1, io_rd_1, io_preg_1, io_Opreg_1, io_imm_1};
     assign inst_pkg_2 = { io_bdb_offset_2, io_except_2, io_pc_2, io_op_2, io_func_2, io_rjVld_2, io_rkVld_2, io_rdVld_2, io_prj_2, io_prk_2, io_rd_2, io_preg_2, io_Opreg_2, io_imm_2};
 
     assign io_inst_pkg_0 = {`PKG_WIDTH{~dis_stall & ~dis_stall_reg}} & inst_pkg_0  | {`PKG_WIDTH{~dis_stall & dis_stall_reg}} & inst_pkg_reg_0;

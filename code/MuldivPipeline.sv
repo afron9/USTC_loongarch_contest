@@ -232,7 +232,7 @@ module MuldivPipeline(
         .rst(reset),
         .src1(src_1),
         .src2(src_2),
-        .op(op_ex),
+        .op(op_ex[13:0]),
         .result(res),
         .ready(ready),
         .div_ready(div_ready)

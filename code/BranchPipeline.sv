@@ -153,7 +153,7 @@ module BranchPipeline(
     // commit signals
     assign cmt_rob_widx_offset = robIdx_offset_ex;
     assign cmt_rob_widx_qidx = robIdx_qidx_ex;
-    assign cmt_rob_wen = inst_valid_ex & rdVld_ex;
+    assign cmt_rob_wen = inst_valid_ex;
     assign cmt_rob_wdata_complete = 1'b1;
     assign cmt_rob_wdata_nxtCmtEn = 1'b0; 
 

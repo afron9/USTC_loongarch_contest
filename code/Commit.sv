@@ -169,16 +169,16 @@
   input  logic [`Preg_FL_Width-1:0] dsp_rob_enq_2_bits_prj, //connected
   input  logic [`Preg_FL_Width-1:0] dsp_rob_enq_2_bits_prk, //connected
 
-  output  logic [3:0]  dsp_rob_enqIdx_0_offset,     //connected
-  output  logic  [1:0]  dsp_rob_enqIdx_0_qidx,      //connected
+  output  logic [13:0]  dsp_rob_enqIdx_0_offset,     //connected
+  output  logic  [2:0]  dsp_rob_enqIdx_0_qidx,      //connected
   output  logic       dsp_rob_enqIdx_0_high,          //connected
 
-  output  logic [3:0]  dsp_rob_enqIdx_1_offset,     //connected
-  output  logic [1:0]  dsp_rob_enqIdx_1_qidx,       //connected
+  output  logic [13:0]  dsp_rob_enqIdx_1_offset,     //connected
+  output  logic [2:0]  dsp_rob_enqIdx_1_qidx,       //connected
   output  logic       dsp_rob_enqIdx_1_high,      //connected
 
-  output  logic [3:0]  dsp_rob_enqIdx_2_offset,   //connected
-  output  logic [1:0]  dsp_rob_enqIdx_2_qidx,     //connected
+  output  logic [13:0]  dsp_rob_enqIdx_2_offset,   //connected
+  output  logic [2:0]  dsp_rob_enqIdx_2_qidx,     //connected
   output  logic       dsp_rob_enqIdx_2_high,      //connected
 
   output  logic bdb_enq_ready,    //connected
@@ -194,12 +194,12 @@
   // input  logic [1:0]  dsp_bdb_enq_2_bits_predType,
   input  logic [31:0] dsp_bdb_enq_2_bits_offset,    //connected
 
-  output logic [2:0]  dsp_bdb_enqIdx_0_offset,    //connected
-  output logic [1:0]  dsp_bdb_enqIdx_0_qidx,      //connected
-  output logic [2:0]  dsp_bdb_enqIdx_1_offset,    //connected
-  output logic [1:0]  dsp_bdb_enqIdx_1_qidx,      //connected
-  output logic [2:0]  dsp_bdb_enqIdx_2_offset,    //connected
-  output logic [1:0]  dsp_bdb_enqIdx_2_qidx,      //connected
+  output logic [5:0]  dsp_bdb_enqIdx_0_offset,    //connected
+  output logic [2:0]  dsp_bdb_enqIdx_0_qidx,      //connected
+  output logic [5:0]  dsp_bdb_enqIdx_1_offset,    //connected
+  output logic [2:0]  dsp_bdb_enqIdx_1_qidx,      //connected
+  output logic [5:0]  dsp_bdb_enqIdx_2_offset,    //connected
+  output logic [2:0]  dsp_bdb_enqIdx_2_qidx,      //connected
   output logic        dsp_flush,                  //connected
 
   output logic [`Preg_FL_Width-1:0] cmt_prd,    //connected
@@ -213,7 +213,16 @@
   output logic [13:0] csr_idx,    //connected
   input logic [31:0] csr_rdata,   //connected
   output logic [31:0] csr_wdata,  //connected
-  output logic csr_wen  //connected
+  output logic csr_wen,  //connected
+
+  output logic [31:0] deq_0_bits_pc,
+  output logic [31:0] deq_1_bits_pc,
+  output logic [21:0] deq_0_bits_op,
+  output logic [21:0] deq_1_bits_op,
+  output logic [`FUNC_WIDTH-1:0] deq_0_bits_func, //connected
+  output logic [`FUNC_WIDTH-1:0] deq_1_bits_func, //connected
+  output logic deq_0_valid,
+  output logic deq_1_valid
 
   );
 
@@ -228,7 +237,7 @@ logic wen_0_cmt_nxtCmtEn;
 // logic wen_1_cmt_nxtCmtEn;
 
 logic deq_0_bits_complete;
-logic deq_1_bits_complete;
+// logic deq_1_bits_complete;
 logic [13:0] deq_0_hptr;
 logic [2:0] deq_0_qidx;
 logic [13:0] deq_1_hptr;
@@ -242,22 +251,22 @@ logic [`Preg_FL_Width-1:0] deq_0_bits_prd;
 logic [`Preg_FL_Width-1:0] deq_1_bits_prd;
 logic [`Preg_FL_Width-1:0] deq_0_bits_pprd;
 logic [`Preg_FL_Width-1:0] deq_1_bits_pprd;
-logic [31:0] deq_0_bits_pc;
-logic [31:0] deq_1_bits_pc;
-logic [21:0] deq_0_bits_op;
-logic [21:0] deq_1_bits_op;
-logic [`FUNC_WIDTH-1:0] deq_0_bits_func;
-logic [`FUNC_WIDTH-1:0] deq_1_bits_func;
+// logic [31:0] deq_0_bits_pc;
+// logic [31:0] deq_1_bits_pc;
+// logic [21:0] deq_0_bits_op;
+// logic [21:0] deq_1_bits_op;
+// logic [`FUNC_WIDTH-1:0] deq_0_bits_func;
+// logic [`FUNC_WIDTH-1:0] deq_1_bits_func;
 logic [31:0] deq_0_bits_imm;
-logic [31:0] deq_1_bits_imm;
+// logic [31:0] deq_1_bits_imm;
 logic [`Preg_FL_Width-1:0] deq_0_bits_prj;
 logic [`Preg_FL_Width-1:0] deq_1_bits_prj;
 logic [`Preg_FL_Width-1:0] deq_0_bits_prk;
 logic [`Preg_FL_Width-1:0] deq_1_bits_prk;
 logic [`EXCEPT_WIDTH-1:0] deq_0_bits_excep;
 logic [`EXCEPT_WIDTH-1:0] deq_1_bits_excep;
-logic deq_0_valid;  //output retire successful instruction
-logic deq_1_valid;  //output retire successful instruction
+// logic deq_0_valid;  //output retire successful instruction
+// logic deq_1_valid;  //output retire successful instruction
 
 // execution in commit unit
 logic wait_ll;
@@ -384,8 +393,8 @@ logic cmt_deq_bits_predFail;
 logic [31:0] cmt_deq_bits_offset;
 logic cmt_deq_ready;
 
-assign int_jumpEn = has_int | deq_0_valid;
-assign fault_jumpEn_0 = (deq_0_bits_excep == 7'b1111100) & deq_0_valid;
+assign int_jumpEn = has_int & deq_0_valid;
+assign fault_jumpEn_0 = (deq_0_bits_excep != 7'b1111100) & deq_0_valid;
 assign syscall_0_jumpEn = is_syscall_0;
 assign break_0_jumpEn = is_break_0;
 assign has_int_or_excp_0 = int_jumpEn | fault_jumpEn_0 | syscall_0_jumpEn | break_0_jumpEn;
@@ -486,7 +495,6 @@ always @ (posedge clock) begin
     fte_fq_flush <= 1'b0;
     fte_rnm_srat_flush <= 1'b0;
     fte_rnm_fList_flush <= 1'b0;
-    fte_npc_flush <= 1'b0;
     fte_fq_flush <= 1'b0;
     bke_sb_flush <= 1'b0;
     bke_flush_0 <= 1'b0;
@@ -625,10 +633,10 @@ assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 |
     .deq_1_bits_pc(deq_1_bits_pc),    //yes
     .deq_1_bits_op(deq_1_bits_op),    //yes
     .deq_1_bits_func(deq_1_bits_func),  //yes
-    .deq_1_bits_imm(deq_1_bits_imm),    //yes
+    // .deq_1_bits_imm(deq_1_bits_imm),    //yes
     .deq_1_bits_prj(deq_1_bits_prj),    //yes
     .deq_1_bits_prk(deq_1_bits_prk),    //yes
-    .deq_1_bits_complete(deq_1_bits_complete),  //yes
+    // .deq_1_bits_complete(deq_1_bits_complete),  //yes
     .deq_1_hptr(deq_1_hptr),    //yes
     .deq_1_qidx(deq_1_qidx),    //yes
 

@@ -197,9 +197,9 @@ module Dispatcher(
   output logic [31:0] dsp_cmt_bdb_offset_1,
   output logic [31:0] dsp_cmt_bdb_offset_2,
 
-  output logic [31:0] dsp_cmt_pprd_0,
-  output logic [31:0] dsp_cmt_pprd_1,
-  output logic [31:0] dsp_cmt_pprd_2,
+  output logic [`Preg_FL_Width-1:0] dsp_cmt_pprd_0,
+  output logic [`Preg_FL_Width-1:0] dsp_cmt_pprd_1,
+  output logic [`Preg_FL_Width-1:0] dsp_cmt_pprd_2,
 
   output logic [4:0] dsp_cmt_rd_0,
   output logic [4:0] dsp_cmt_rd_1,

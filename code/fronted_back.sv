@@ -96,9 +96,13 @@ module fronted_back(
   output logic [`EXCEPT_WIDTH-1:0] exception_1,    //output exception of instruction 1
   output logic [`EXCEPT_WIDTH-1:0] exception_2,    //output exception of instruction 2
 
-  output logic io_deq_valid_0_select,
-  output logic io_deq_valid_1_select,
-  output logic io_deq_valid_2_select,
+  output logic [31:0] io_badv_0,
+  output logic [31:0] io_badv_1,
+  output logic [31:0] io_badv_2,
+
+  output logic io_deq_valid_0,
+  output logic io_deq_valid_1,
+  output logic io_deq_valid_2,
 
 
   // signals related to commit 
@@ -132,29 +136,38 @@ module fronted_back(
     logic enq_valid_1;
     logic enq_valid_2;
     logic enq_valid_3;
-    logic enq_valid;
-    assign enq_valid = enq_valid_0 | enq_valid_1 | enq_valid_2 | enq_valid_3;
 
     // Fetch Queue
-    logic io_deq_valid_0;
-    logic io_deq_valid_1;
-    logic io_deq_valid_2;
-    logic io_deq_valid_3;
+    // logic io_deq_valid_0;
+    // logic io_deq_valid_1;
+    // logic io_deq_valid_2;
+    // logic io_deq_valid_3;
+
     logic [`Fetch_Queue_Width-1:0] enq_bits_0;
     logic [`Fetch_Queue_Width-1:0] enq_bits_1;
     logic [`Fetch_Queue_Width-1:0] enq_bits_2;
     logic [`Fetch_Queue_Width-1:0] enq_bits_3;
+
     logic [`Fetch_Queue_Width-1:0] deq_bits_0;
     logic [`Fetch_Queue_Width-1:0] deq_bits_1;
     logic [`Fetch_Queue_Width-1:0] deq_bits_2;
-    logic [`Fetch_Queue_Width-1:0] deq_bits_3;
-    logic [`Fetch_Queue_Width-1:0] deq_bits_0_select;   //当前周期被选中的指令0
-    logic [`Fetch_Queue_Width-1:0] deq_bits_1_select;   //当前周期被选中的指令1
-    logic [`Fetch_Queue_Width-1:0] deq_bits_2_select;   //当前周期被选中的指令2
-    logic deq_ready_0;
-    logic deq_ready_1;
-    logic deq_ready_2;
-    logic deq_ready_3;
+
+    logic deq_valid_0;
+    logic deq_valid_1;
+    logic deq_valid_2;
+
+    assign io_deq_valid_0 = deq_valid_0 & deq_ready;
+    assign io_deq_valid_1 = deq_valid_1 & deq_ready;
+    assign io_deq_valid_2 = deq_valid_2 & deq_ready;
+    // logic [`Fetch_Queue_Width-1:0] deq_bits_3;
+    
+    // logic [`Fetch_Queue_Width-1:0] deq_bits_0_select;   //当前周期被选中的指令0
+    // logic [`Fetch_Queue_Width-1:0] deq_bits_1_select;   //当前周期被选中的指令1
+    // logic [`Fetch_Queue_Width-1:0] deq_bits_2_select;   //当前周期被选中的指令2
+    // logic deq_ready_0;
+    // logic deq_ready_1;
+    // logic deq_ready_2;
+    // logic deq_ready_3;
     logic deq_ready;
 
     // Free List
@@ -221,6 +234,8 @@ module fronted_back(
   logic [21:0] op_2;
 
     Clusterpredecode  Clusterpredecode_inst (
+      .clock(clock),
+      .reset(reset),
       .r_cache_valid(r_cache_valid),    //input ICache read valid yes
       .miss(miss),                      //input ICache miss yes
       .flush(flush),                    //input flush from backend yes
@@ -257,29 +272,30 @@ module fronted_back(
     .flush(cmt_fq_flush),                    //input flush from backend yes
 
     // predecode interface
-    .enq_valid_0(enq_valid),      //input 1st instruction valid yes
+    .enq_valid_0(enq_valid_0),      //input 1st instruction valid yes
     .enq_bits_0(enq_bits_0),         //yes
-    .enq_valid_1(enq_valid),      //input 2nd instruction valid yes
+    .enq_valid_1(enq_valid_1),      //input 2nd instruction valid yes
     .enq_bits_1(enq_bits_1),         //yes
-    .enq_valid_2(enq_valid),      //input 3rd instruction valid yes
+    .enq_valid_2(enq_valid_2),      //input 3rd instruction valid yes
     .enq_bits_2(enq_bits_2),         //yes
-    .enq_valid_3(enq_valid),      //input 4th instruction valid yes
+    .enq_valid_3(enq_valid_3),      //input 4th instruction valid yes
     .enq_bits_3(enq_bits_3),         //yes
     .enq_ready(enq_ready),          //output fetch queue not full yes
 
     // rnm & decoder interface
-    .io_deq_valid_0(io_deq_valid_0), //output fetch queue 0 not empty yes
-    .io_deq_valid_1(io_deq_valid_1), //output fetch queue 1 not empty yes
-    .io_deq_valid_2(io_deq_valid_2), //output fetch queue 2 not empty yes
-    .io_deq_valid_3(io_deq_valid_3), //output fetch queue 3 not empty yes
-    .deq_bits_0(deq_bits_0),         //yes
-    .deq_bits_1(deq_bits_1),         //yes
-    .deq_bits_2(deq_bits_2),         //yes
-    .deq_bits_3(deq_bits_3),         //yes
-    .deq_ready_0(deq_ready_0),      //input ready to rnm & decode no
-    .deq_ready_1(deq_ready_1),      //input ready to rnm & decode no
-    .deq_ready_2(deq_ready_2),      //input ready to rnm & decode no
-    .deq_ready_3(deq_ready_3)       //input ready to rnm & decode no
+    .io_deq_valid_0(deq_valid_0), //output fetch queue 0 not empty yes
+    .io_deq_valid_1(deq_valid_1), //output fetch queue 1 not empty yes
+    .io_deq_valid_2(deq_valid_2), //output fetch queue 2 not empty yes
+    // .io_deq_valid_3(io_deq_valid_3), //output fetch queue 3 not empty yes
+    .io_deq_bits_0(deq_bits_0),         //yes
+    .io_deq_bits_1(deq_bits_1),         //yes
+    .io_deq_bits_2(deq_bits_2),         //yes
+    // .deq_bits_3(deq_bits_3),         //yes
+    // .deq_ready_0(deq_ready_0),      //input ready to rnm & decode no
+    // .deq_ready_1(deq_ready_1),      //input ready to rnm & decode no
+    // .deq_ready_2(deq_ready_2),      //input ready to rnm & decode no
+    // .deq_ready_3(deq_ready_3)       //input ready to rnm & decode no
+    .deq_ready(deq_ready)            //input ready to rnm & decode no
   );
 
   // deq_ready需要的条件: 1. free list not full; 2. dispatch ok
@@ -289,11 +305,11 @@ module fronted_back(
   assign enq_bits_3 = fq_data_3;
 
 
-  logic [3:0] mask;
-  logic circle_1;
-  logic circle_2;
-  logic circle_3;
-  logic circle_4;
+  // logic [3:0] mask;
+  // logic circle_1;
+  // logic circle_2;
+  // logic circle_3;
+  // logic circle_4;
   logic fl_rdVld_select_0;
   logic fl_rdVld_select_1;
   logic fl_rdVld_select_2;
@@ -331,27 +347,31 @@ module fronted_back(
  
   logic fl_ok;
 
+  logic [31:0] badv_0;
+  logic [31:0] badv_1;
+  logic [31:0] badv_2;
 
-  always @ (posedge clock) begin
-    if(reset) begin
-      mask <= 4'b1110;
-    end
-    else begin
-      mask <= {mask[2:0], mask[3]};
-    end
-  end
+
+  // always @ (posedge clock) begin
+    // if(reset) begin
+      // mask <= 4'b1110;
+    // end
+    // else begin
+      // mask <= {mask[2:0], mask[3]};
+    // end
+  // end
   // fq_data 
     // 0: rdVld；1：rkVld；2：rjVld:
     //[7:3] rd; [12:8] rk; [17:13] rj;[47:18] op_pre; [48:79] inst; [80:111] pc
-  assign rj_1_eq_rd_0 = rjVld_select_1 & fl_rdVld_select_0 &(&(rj_select_1 ^ rd_select_0));
-  assign rk_1_eq_rd_0 = rkVld_select_1 & fl_rdVld_select_0 &(&(rk_select_1 ^ rd_select_0));
-  assign rj_2_eq_rd_0 = rjVld_select_2 & fl_rdVld_select_0 &(&(rj_select_2 ^ rd_select_0));
-  assign rk_2_eq_rd_0 = rkVld_select_2 & fl_rdVld_select_0 &(&(rk_select_2 ^ rd_select_0));
-  assign rj_2_eq_rd_1 = rjVld_select_2 & fl_rdVld_select_1 &(&(rj_select_2 ^ rd_select_1));
-  assign rk_2_eq_rd_1 = rkVld_select_2 & fl_rdVld_select_1 &(&(rk_select_2 ^ rd_select_1));
-  assign rd_1_eq_rd_0 = fl_rdVld_select_1 & fl_rdVld_select_0 &(&(rd_select_1 ^ rd_select_0));
-  assign rd_2_eq_rd_0 = fl_rdVld_select_2 & fl_rdVld_select_0 &(&(rd_select_2 ^ rd_select_0));
-  assign rd_2_eq_rd_1 = fl_rdVld_select_2 & fl_rdVld_select_1 &(&(rd_select_2 ^ rd_select_1));
+  assign rj_1_eq_rd_0 = rjVld_select_1 & fl_rdVld_select_0 & ~(|(rj_select_1 ^ rd_select_0));
+  assign rk_1_eq_rd_0 = rkVld_select_1 & fl_rdVld_select_0 & ~(|(rk_select_1 ^ rd_select_0));
+  assign rj_2_eq_rd_0 = rjVld_select_2 & fl_rdVld_select_0 & ~(|(rj_select_2 ^ rd_select_0));
+  assign rk_2_eq_rd_0 = rkVld_select_2 & fl_rdVld_select_0 & ~(|(rk_select_2 ^ rd_select_0));
+  assign rj_2_eq_rd_1 = rjVld_select_2 & fl_rdVld_select_1 & ~(|(rj_select_2 ^ rd_select_1));
+  assign rk_2_eq_rd_1 = rkVld_select_2 & fl_rdVld_select_1 & ~(|(rk_select_2 ^ rd_select_1));
+  assign rd_1_eq_rd_0 = fl_rdVld_select_1 & fl_rdVld_select_0 & ~(|(rd_select_1 ^ rd_select_0));
+  assign rd_2_eq_rd_0 = fl_rdVld_select_2 & fl_rdVld_select_0 & ~(|(rd_select_2 ^ rd_select_0));
+  assign rd_2_eq_rd_1 = fl_rdVld_select_2 & fl_rdVld_select_1 & ~(|(rd_select_2 ^ rd_select_1));
 
   assign Psrc_rj_0 = prj_0;
   assign Psrc_rk_0 = prk_0;
@@ -368,42 +388,42 @@ module fronted_back(
   assign OPreg_2 = rd_2_eq_rd_1 ? fl_deq_bits_1 :
                    rd_2_eq_rd_0 ? fl_deq_bits_0 : pprd_2;
 
-  assign circle_1 = mask[3] & mask[2] & mask[1] & ~mask[0];
-  assign circle_2 = mask[3] & mask[2] & ~mask[1] & mask[0];
-  assign circle_3 = mask[3] & ~mask[2] & mask[1] & mask[0];
-  assign circle_4 = ~mask[3] & mask[2] & mask[1] & mask[0];
+  // assign circle_1 = mask[3] & mask[2] & mask[1] & ~mask[0];
+  // assign circle_2 = mask[3] & mask[2] & ~mask[1] & mask[0];
+  // assign circle_3 = mask[3] & ~mask[2] & mask[1] & mask[0];
+  // assign circle_4 = ~mask[3] & mask[2] & mask[1] & mask[0];
 
-  assign fl_rdVld_select_0 = deq_bits_0_select[0];
-  assign fl_rdVld_select_1 = deq_bits_1_select[0];
-  assign fl_rdVld_select_2 = deq_bits_2_select[0];
+  assign fl_rdVld_select_0 = deq_bits_0[0];
+  assign fl_rdVld_select_1 = deq_bits_1[0];
+  assign fl_rdVld_select_2 = deq_bits_2[0];
 
-  assign rkVld_select_0 = deq_bits_0_select[1];
-  assign rkVld_select_1 = deq_bits_1_select[1];
-  assign rkVld_select_2 = deq_bits_2_select[1];
+  assign rkVld_select_0 = deq_bits_0[1];
+  assign rkVld_select_1 = deq_bits_1[1];
+  assign rkVld_select_2 = deq_bits_2[1];
   
-  assign rjVld_select_0 = deq_bits_0_select[2];
-  assign rjVld_select_1 = deq_bits_1_select[2];
-  assign rjVld_select_2 = deq_bits_2_select[2];
+  assign rjVld_select_0 = deq_bits_0[2];
+  assign rjVld_select_1 = deq_bits_1[2];
+  assign rjVld_select_2 = deq_bits_2[2];
 
-  assign rd_select_0 = deq_bits_0_select[7:3];
-  assign rd_select_1 = deq_bits_1_select[7:3];
-  assign rd_select_2 = deq_bits_2_select[7:3];
+  assign rd_select_0 = deq_bits_0[7:3];
+  assign rd_select_1 = deq_bits_1[7:3];
+  assign rd_select_2 = deq_bits_2[7:3];
 
-  assign rk_select_0 = deq_bits_0_select[12:8];
-  assign rk_select_1 = deq_bits_1_select[12:8];
-  assign rk_select_2 = deq_bits_2_select[12:8];
+  assign rk_select_0 = deq_bits_0[12:8];
+  assign rk_select_1 = deq_bits_1[12:8];
+  assign rk_select_2 = deq_bits_2[12:8];
 
-  assign rj_select_0 = deq_bits_0_select[17:13];  
-  assign rj_select_1 = deq_bits_1_select[17:13];
-  assign rj_select_2 = deq_bits_2_select[17:13];
+  assign rj_select_0 = deq_bits_0[17:13];  
+  assign rj_select_1 = deq_bits_1[17:13];
+  assign rj_select_2 = deq_bits_2[17:13];
 
-  assign inst_select_0 = deq_bits_0_select[79:18];
-  assign inst_select_1 = deq_bits_1_select[79:18];
-  assign inst_select_2 = deq_bits_2_select[79:18];
+  assign inst_select_0 = deq_bits_0[79:18];
+  assign inst_select_1 = deq_bits_1[79:18];
+  assign inst_select_2 = deq_bits_2[79:18];
 
-  assign pc_select_0 = deq_bits_0_select[111:80];
-  assign pc_select_1 = deq_bits_1_select[111:80];
-  assign pc_select_2 = deq_bits_2_select[111:80];
+  assign pc_select_0 = deq_bits_0[111:80];
+  assign pc_select_1 = deq_bits_1[111:80];
+  assign pc_select_2 = deq_bits_2[111:80];
 
   assign io_pc_0 = pc_select_0;
   assign io_pc_1 = pc_select_1;
@@ -454,47 +474,47 @@ module fronted_back(
   assign io_rdVld_2 = fl_rdVld_select_2;
 
 
-  assign deq_bits_0_select = {`Fetch_Queue_Width{circle_1}} & deq_bits_0 |
-                             {`Fetch_Queue_Width{circle_2}} & deq_bits_3 |
-                             {`Fetch_Queue_Width{circle_3}} & deq_bits_2 |
-                             {`Fetch_Queue_Width{circle_4}} & deq_bits_1;
+  // assign deq_bits_0_select = {`Fetch_Queue_Width{circle_1}} & deq_bits_0 |
+                            //  {`Fetch_Queue_Width{circle_2}} & deq_bits_3 |
+                            //  {`Fetch_Queue_Width{circle_3}} & deq_bits_2 |
+                            //  {`Fetch_Queue_Width{circle_4}} & deq_bits_1;
 
-  assign deq_bits_1_select = {`Fetch_Queue_Width{circle_1}} & deq_bits_1 |
-                             {`Fetch_Queue_Width{circle_2}} & deq_bits_0 |
-                             {`Fetch_Queue_Width{circle_3}} & deq_bits_3 |
-                             {`Fetch_Queue_Width{circle_4}} & deq_bits_2;
+  // assign deq_bits_1_select = {`Fetch_Queue_Width{circle_1}} & deq_bits_1 |
+                            //  {`Fetch_Queue_Width{circle_2}} & deq_bits_0 |
+                            //  {`Fetch_Queue_Width{circle_3}} & deq_bits_3 |
+                            //  {`Fetch_Queue_Width{circle_4}} & deq_bits_2;
 
-  assign deq_bits_2_select = {`Fetch_Queue_Width{circle_1}} & deq_bits_2 |
-                             {`Fetch_Queue_Width{circle_2}} & deq_bits_1 |
-                             {`Fetch_Queue_Width{circle_3}} & deq_bits_0 |
-                             {`Fetch_Queue_Width{circle_4}} & deq_bits_3;
+  // assign deq_bits_2_select = {`Fetch_Queue_Width{circle_1}} & deq_bits_2 |
+                            //  {`Fetch_Queue_Width{circle_2}} & deq_bits_1 |
+                            //  {`Fetch_Queue_Width{circle_3}} & deq_bits_0 |
+                            //  {`Fetch_Queue_Width{circle_4}} & deq_bits_3;
 
-  assign io_deq_valid_0_select = circle_1 & io_deq_valid_0 & deq_bits_0[`Fetch_Queue_Width-1] |
-                                 circle_2 & io_deq_valid_3 & deq_bits_3[`Fetch_Queue_Width-1] |
-                                 circle_3 & io_deq_valid_2 & deq_bits_2[`Fetch_Queue_Width-1] |
-                                 circle_4 & io_deq_valid_1 & deq_bits_1[`Fetch_Queue_Width-1];
+  // assign io_deq_valid_0_select = circle_1 & io_deq_valid_0 & deq_bits_0[`Fetch_Queue_Width-1] |
+                                //  circle_2 & io_deq_valid_3 & deq_bits_3[`Fetch_Queue_Width-1] |
+                                //  circle_3 & io_deq_valid_2 & deq_bits_2[`Fetch_Queue_Width-1] |
+                                //  circle_4 & io_deq_valid_1 & deq_bits_1[`Fetch_Queue_Width-1];
 
-  assign io_deq_valid_1_select = circle_1 & io_deq_valid_1 & deq_bits_1[`Fetch_Queue_Width-1]|
-                                 circle_2 & io_deq_valid_0 & deq_bits_0[`Fetch_Queue_Width-1] |
-                                 circle_3 & io_deq_valid_3 & deq_bits_3[`Fetch_Queue_Width-1] |
-                                 circle_4 & io_deq_valid_2 & deq_bits_2[`Fetch_Queue_Width-1];
+  // assign io_deq_valid_1_select = circle_1 & io_deq_valid_1 & deq_bits_1[`Fetch_Queue_Width-1]|
+                                //  circle_2 & io_deq_valid_0 & deq_bits_0[`Fetch_Queue_Width-1] |
+                                //  circle_3 & io_deq_valid_3 & deq_bits_3[`Fetch_Queue_Width-1] |
+                                //  circle_4 & io_deq_valid_2 & deq_bits_2[`Fetch_Queue_Width-1];
 
-  assign io_deq_valid_2_select = circle_1 & io_deq_valid_2 & deq_bits_2[`Fetch_Queue_Width-1]|
-                                 circle_2 & io_deq_valid_1 & deq_bits_1[`Fetch_Queue_Width-1] |
-                                 circle_3 & io_deq_valid_0 & deq_bits_0[`Fetch_Queue_Width-1] |
-                                 circle_4 & io_deq_valid_3 & deq_bits_3[`Fetch_Queue_Width-1];
+  // assign io_deq_valid_2_select = circle_1 & io_deq_valid_2 & deq_bits_2[`Fetch_Queue_Width-1]|
+                                //  circle_2 & io_deq_valid_1 & deq_bits_1[`Fetch_Queue_Width-1] |
+                                //  circle_3 & io_deq_valid_0 & deq_bits_0[`Fetch_Queue_Width-1] |
+                                //  circle_4 & io_deq_valid_3 & deq_bits_3[`Fetch_Queue_Width-1];
 
                         
 
 
 
- assign fl_deq_ready_0 = io_deq_valid_0_select & fl_rdVld_select_0 & ~dis_stall;
- assign fl_deq_ready_1 = io_deq_valid_1_select & fl_rdVld_select_1 & ~dis_stall;
- assign fl_deq_ready_2 = io_deq_valid_2_select & fl_rdVld_select_2 & ~dis_stall;
+ assign fl_deq_ready_0 = io_deq_valid_0 & fl_rdVld_select_0 & ~dis_stall;
+ assign fl_deq_ready_1 = io_deq_valid_1 & fl_rdVld_select_1 & ~dis_stall;
+ assign fl_deq_ready_2 = io_deq_valid_2 & fl_rdVld_select_2 & ~dis_stall;
 
- assign rdVld_0 = io_deq_valid_0_select & deq_ready & fl_rdVld_select_0;
- assign rdVld_1 = io_deq_valid_1_select & deq_ready & fl_rdVld_select_1;
- assign rdVld_2 = io_deq_valid_2_select & deq_ready & fl_rdVld_select_2;
+ assign rdVld_0 = io_deq_valid_0 & deq_ready & fl_rdVld_select_0;
+ assign rdVld_1 = io_deq_valid_1 & deq_ready & fl_rdVld_select_1;
+ assign rdVld_2 = io_deq_valid_2 & deq_ready & fl_rdVld_select_2;
 
  
 
@@ -505,10 +525,10 @@ module fronted_back(
  assign deq_ready = fl_ok & ~dis_stall;
 
   // deq_ready_0, deq_ready_1, deq_ready_2, deq_ready_3
-  assign deq_ready_0 =  deq_ready & mask[0];
-  assign deq_ready_1 =  deq_ready & mask[1];
-  assign deq_ready_2 =  deq_ready & mask[2];
-  assign deq_ready_3 =  deq_ready & mask[3];
+  // assign deq_ready_0 =  deq_ready & mask[0];
+  // assign deq_ready_1 =  deq_ready & mask[1];
+  // assign deq_ready_2 =  deq_ready & mask[2];
+  // assign deq_ready_3 =  deq_ready & mask[3];
 
 // Free List
 
@@ -601,6 +621,7 @@ module fronted_back(
     .op(op_0),   //yes
     .func(func_0),     //yes
     .predicted_nextpc(predicted_nextpc_0),    //yes
+    .badv(badv_0),
     .exception(exception_0)     //yes
   );
 
@@ -613,6 +634,7 @@ module fronted_back(
     .op(op_1),   //yes
     .func(func_1),     //yes 
     .predicted_nextpc(predicted_nextpc_1),    //yes
+    .badv(badv_1),
     .exception(exception_1)     //yes
   );
 
@@ -625,6 +647,7 @@ module fronted_back(
     .op(op_2),   //yes
     .func(func_2),     //yes
     .predicted_nextpc(predicted_nextpc_2),    //yes
+    .badv(badv_2),
     .exception(exception_2)     //yes
   );  //yes
 
@@ -700,4 +723,8 @@ module fronted_back(
                                fl_enq_bits_1 & {`Preg_FL_Width{enq_Ptr_1[1]}};
   assign freelist_enq_bits_2 = fl_enq_bits_0 & {`Preg_FL_Width{enq_Ptr_0[2]}} |
                                fl_enq_bits_1 & {`Preg_FL_Width{enq_Ptr_1[2]}};
+
+  assign io_badv_0 = badv_0;
+  assign io_badv_1 = badv_1;
+  assign io_badv_2 = badv_2;
 endmodule
