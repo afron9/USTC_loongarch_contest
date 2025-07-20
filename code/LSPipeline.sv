@@ -86,7 +86,8 @@ module LSPipeline(
     output logic [2:0] mem_func,    //connected
     output logic [13:0] mem_robIdx_offset, //connected
     output logic [2:0] mem_robIdx_qidx,  //connected
-    output logic mem_islatest  //connected
+    output logic mem_islatest,  //connected
+    output logic fulln  //connected
 
     );  
 
@@ -133,6 +134,10 @@ module LSPipeline(
     logic [31:0] src1;
     logic [31:0] src2;
     logic [31:0] res;
+  
+    logic deq_valid;
+    logic deq_ready;
+
 
     // writeback signals 10
     logic [`Preg_FL_Width-1:0] wb_prd;
@@ -146,7 +151,13 @@ module LSPipeline(
     logic [`EXCEPT_WIDTH-1:0] cmt_except_wb;
     logic rply_wb;
     logic [8:0] rply_id_wb;
-    logic mem_valid_reg;
+
+    logic [`Preg_FL_Width-1:0] deq_wb_prd;
+    logic deq_wb_prdVld;
+    logic [31:0] deq_pc_wb;
+    logic [13:0] deq_cmt_robIdx_offset_wb;
+    logic [2:0] deq_cmt_robIdx_qidx_wb;
+    logic [21:0] deq_cmt_op_wb;
 
     always @ (posedge clock)    begin
         if(reset) begin
@@ -183,7 +194,7 @@ module LSPipeline(
             rf_id <= 9'b0;
             rf_pc <= 32'b0;
         end
-        else if( ~miss & (rf_op[19] | stfulln)) begin
+        else if( ~miss & (rf_op[19] | stfulln) & fulln) begin
             rf_inst_valid <= inst_valid;
             rf_prj <= io_prj;
             rf_prk <= io_prk;
@@ -247,7 +258,7 @@ module LSPipeline(
             cal_prkData <= 32'b0;
             cal_pc <= 32'b0;
         end
-        else if( ~miss & (rf_op[19] | stfulln)) begin
+        else if(  ~miss & (rf_op[19] | stfulln) & rf_inst_valid & fulln) begin
             cal_inst_valid <= rf_inst_valid;
             cal_prj <= rf_prj;
             cal_prk <= rf_prk;
@@ -268,6 +279,8 @@ module LSPipeline(
         end  
       
     end
+
+
     assign fwd_prj = cal_prj;
     assign fwd_prk = cal_prk;
 
@@ -276,7 +289,7 @@ module LSPipeline(
 
     assign src2 = cal_imm;
     assign vaddr = res;
-    assign mem_valid = cal_inst_valid & ~miss & (cal_op[19] | stfulln) & ~mem_valid_reg;
+    assign mem_valid = cal_inst_valid & fulln & ~miss & (cal_op[19] | stfulln);
     assign mem_wdata = {32{cal_prkVld}} & cal_prkData |
                        {32{~cal_prkVld}} & fwd_prkData;
 
@@ -285,18 +298,9 @@ module LSPipeline(
     assign mem_robIdx_offset = cal_robIdx_offset;
     assign mem_robIdx_qidx = cal_robIdx_qidx;
     assign mem_islatest = cal_islatest;
+    assign deq_ready = st_finish | rdata_valid;
 
-    always @ (posedge clock) begin
-        if(reset) begin
-            mem_valid_reg <= 1'b0;
-        end
-        else if(flush) begin
-            mem_valid_reg <= 1'b0;
-        end
-        else if(~miss & (cal_op[19] | stfulln)) begin
-            mem_valid_reg <= mem_valid;
-        end
-    end
+
 
     always @ (posedge clock)    begin
         if(reset) begin
@@ -326,19 +330,26 @@ module LSPipeline(
             pc_wb <= 32'b0;
         end
         else if(st_finish | rdata_valid) begin
-            wb_prd <= cal_prd;
-            wb_prdVld <= cal_prdVld;
+            wb_prd <= deq_wb_prd;
+            wb_prdVld <= deq_wb_prdVld;
             wb_prdData <= mem_rdata; // connected
-            inst_valid_wb <= 1'b1; 
-            cmt_robIdx_offset_wb <= cal_robIdx_offset; 
-            cmt_robIdx_qidx_wb <= cal_robIdx_qidx; 
-            cmt_op_wb <= cal_op; 
+            inst_valid_wb <= 1'b1 ; 
+            cmt_robIdx_offset_wb <= deq_cmt_robIdx_offset_wb; 
+            cmt_robIdx_qidx_wb <= deq_cmt_robIdx_qidx_wb; 
+            cmt_op_wb <= deq_cmt_op_wb; 
             cmt_except_wb <= mem_except; 
             rply_wb <= rply; 
-            rply_id_wb <= cal_id; 
-            pc_wb <= cal_pc;
+            rply_id_wb <= deq_wb_prd; 
+            pc_wb <= deq_pc_wb;
+        end
+        else begin
+            inst_valid_wb <= 1'b0;
         end
     end
+
+   
+
+    
 
     assign rply_valid_iq = inst_valid_wb ;
     assign rply_iq = rply_wb;
@@ -367,6 +378,29 @@ module LSPipeline(
     .io_cin(1'b0),
     .io_res(res),
     .io_cout(/* unused */ )
+  );
+
+ 
+  fifo_st_ld  fifo_st_ld_inst (
+    .clock(clock),
+    .reset(reset),
+    .enq_valid(mem_valid),
+    .enq_ready(fulln),
+    .enq_wb_prd(cal_prd),
+    .enq_wb_prdVld(cal_prdVld),
+    .enq_pc_wb(cal_pc),
+    .enq_cmt_robIdx_offset_wb(cal_robIdx_offset),
+    .enq_cmt_robIdx_qidx_wb(cal_robIdx_qidx),
+    .enq_cmt_op_wb(cal_op),
+    .deq_valid(deq_valid),
+    .deq_ready(deq_ready),
+    .deq_wb_prd(deq_wb_prd),
+    .deq_wb_prdVld(deq_wb_prdVld),
+    .deq_pc_wb(deq_pc_wb),
+    .deq_cmt_robIdx_offset_wb(deq_cmt_robIdx_offset_wb),
+    .deq_cmt_robIdx_qidx_wb(deq_cmt_robIdx_qidx_wb),
+    .deq_cmt_op_wb(deq_cmt_op_wb),
+    .flush(flush)
   );
 
     

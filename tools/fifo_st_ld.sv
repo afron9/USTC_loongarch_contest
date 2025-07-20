@@ -18,10 +18,10 @@
 // Additional Comments:
 // 
 //////////////////////////////////////////////////////////////////////////////////
-//`include "def.vh"
-`define Preg_FL_Width 7
+`include "def.vh"
+//`define Preg_FL_Width 7
 
-module FIFO (
+module fifo_st_ld (
     input  logic                      clock,
     input  logic                      reset,
     

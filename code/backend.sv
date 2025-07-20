@@ -213,6 +213,7 @@ module backend(
     output logic [31:0] debug1_rf_data
 
     );
+    logic fulln;
 
     logic alu_enq_0_valid;
     logic alu_enq_1_valid;
@@ -1881,6 +1882,7 @@ module backend(
     .io_enq_2_prjlpv(ld_st_enq_2_prjlpv),
     .io_enq_2_prklpv(ld_st_enq_2_prklpv),
 
+    .fulln(fulln),
     .miss(dcache_miss_0),
     .stfulln(stfulln),
 
@@ -1980,7 +1982,8 @@ module backend(
     .mem_func(mem_func),
     .mem_robIdx_offset(mem_robIdx_offset),
     .mem_robIdx_qidx(mem_robIdx_qidx),
-    .mem_islatest(mem_islatest)
+    .mem_islatest(mem_islatest),
+    .fulln(fulln)
   );
 
   regfile  regfile_inst (

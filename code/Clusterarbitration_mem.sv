@@ -134,7 +134,7 @@ assign age_4_5 = temp_4_5
 assign temp_6_7_8 = req_6 & (~vld_7_8 | robIdx_high_6 ^ age_7_8[17]
     ^ {robIdx_offset_6, robIdx_qidx_6} < age_7_8[16:0]);
 assign vld_6_7_8 = temp_6_7_8 ? req_6 : vld_7_8;
-assign select_6_7_8 = temp_6_7_8 ? {2'h0, req_6, 2'h0} : select_7_8;
+assign select_6_7_8 = temp_6_7_8 ? {2'h0, req_6, 6'h0} : select_7_8;
 assign age_6_7_8 = temp_6_7_8
 ? {robIdx_high_6, robIdx_offset_6, robIdx_qidx_6}
 : age_7_8;
