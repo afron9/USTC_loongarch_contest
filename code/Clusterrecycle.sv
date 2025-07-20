@@ -54,15 +54,15 @@ output logic [8:0] recycle_bits
     logic req_6;
     logic req_7;
     logic req_8;
-    assign req_0  = ~valid_0 & instexi_0;
-    assign req_1  = ~valid_1 & instexi_1;
-    assign req_2  = ~valid_2 & instexi_2;
-    assign req_3  = ~valid_3 & instexi_3;
-    assign req_4  = ~valid_4 & instexi_4;
-    assign req_5  = ~valid_5 & instexi_5;
-    assign req_6  = ~valid_6 & instexi_6;
-    assign req_7  = ~valid_7 & instexi_7;
-    assign req_8  = ~valid_8 & instexi_8;
+    assign req_0  = valid_0 & ~instexi_0;
+    assign req_1  = valid_1 & ~instexi_1;
+    assign req_2  = valid_2 & ~instexi_2;
+    assign req_3  = valid_3 & ~instexi_3;
+    assign req_4  = valid_4 & ~instexi_4;
+    assign req_5  = valid_5 & ~instexi_5;
+    assign req_6  = valid_6 & ~instexi_6;
+    assign req_7  = valid_7 & ~instexi_7;
+    assign req_8  = valid_8 & ~instexi_8;
     assign recycle_bits = req_0 ? 9'b000000001 :
                           req_1 ? 9'b000000010 :
                           req_2 ? 9'b000000100 :

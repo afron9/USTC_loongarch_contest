@@ -60,11 +60,11 @@ module IQ_FIFO(
 
     always @(posedge clock) begin
         if(reset | flush) begin
-            q_0 <= 5'h0;
-            q_1 <= 5'h1;
-            q_2 <= 5'h2;
-            q_3 <= 5'h3;
-            q_4 <= 5'h4;
+            q_0 <= 5'h1;
+            q_1 <= 5'h2;
+            q_2 <= 5'h4;
+            q_3 <= 5'h8;
+            q_4 <= 5'h10;
             eptyn <= 1'b1;
             hptr <= 5'h1;
             tptr <= 5'h1;

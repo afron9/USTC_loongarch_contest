@@ -141,7 +141,7 @@ module BDB(
     .enqIdx_2_qidx(dsp_enqIdx_2_qidx),
     .deq_0_ready(cmt_deq_ready),
     .deq_0_bits_offset(cmt_deq_bits_offset),
-    .deq_0_bits_predType(cmt_deq_bits_predType),
+    // .deq_0_bits_predType(cmt_deq_bits_predType),
     // .deq_0_bits_jumpEn(cmt_deq_bits_jumpEn),
     .deq_0_bits_predFail(cmt_deq_bits_predFail),
     .ridx_0_offset(bke_ridx_0_offset),

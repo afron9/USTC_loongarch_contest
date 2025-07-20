@@ -3,7 +3,7 @@
 // Company: 
 // Engineer: 
 // 
-// Create Date: 2025/07/16 14:59:49
+// Create Date: 2025/07/15 09:31:41
 // Design Name: 
 // Module Name: regfile
 // Project Name: 
@@ -19,68 +19,64 @@
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
-`include "defs.vh"
 
 module regfile(
     input clk,
     input rst,
-
-    input [`Preg_FL_Width-1:0]rd_prj_0,
-    input [`Preg_FL_Width-1:0]rd_prk_0,
+    input [6:0]rd_prj_0,
+    input [6:0]rd_prk_0,
     output [31:0]rd_prjData_0,
     output [31:0]rd_prkData_0,
-    input [`Preg_FL_Width-1:0]wr_prd_0,
+    input [6:0]wr_prd_0,
     input [31:0]wr_prdData_0,
     input wr_prd_vld_0,
-
-
-    input [`Preg_FL_Width-1:0]rd_prj_1,
-    input [`Preg_FL_Width-1:0]rd_prk_1,
+    input [6:0]rd_prj_1,
+    input [6:0]rd_prk_1,
     output [31:0]rd_prjData_1,
     output [31:0]rd_prkData_1,
-    input [`Preg_FL_Width-1:0]wr_prd_1,
+    input [6:0]wr_prd_1,
     input [31:0]wr_prdData_1,
     input wr_prd_vld_1,
-
-    input [`Preg_FL_Width-1:0]rd_prj_2,
-    input [`Preg_FL_Width-1:0]rd_prk_2,
+    input [6:0]rd_prj_2,
+    input [6:0]rd_prk_2,
     output [31:0]rd_prjData_2,
     output [31:0]rd_prkData_2,
-    input [`Preg_FL_Width-1:0]wr_prd_2,
+    input [6:0]wr_prd_2,
     input [31:0]wr_prdData_2,
     input wr_prd_vld_2,
-
-    input [`Preg_FL_Width-1:0]rd_prj_3,
-    input [`Preg_FL_Width-1:0]rd_prk_3,
+    input [6:0]rd_prj_3,
+    input [6:0]rd_prk_3,
     output [31:0]rd_prjData_3,
     output [31:0]rd_prkData_3,
-    input [`Preg_FL_Width-1:0]wr_prd_3,
+    input [6:0]wr_prd_3,
     input [31:0]wr_prdData_3,
     input wr_prd_vld_3,
-
-    input [`Preg_FL_Width-1:0]rd_prj_4,
-    input [`Preg_FL_Width-1:0]rd_prk_4,
+    input [6:0]rd_prj_4,
+    input [6:0]rd_prk_4,
     output [31:0]rd_prjData_4,
     output [31:0]rd_prkData_4,
-    input [`Preg_FL_Width-1:0]wr_prd_4,
+    input [6:0]wr_prd_4,
     input [31:0]wr_prdData_4,
     input wr_prd_vld_4,
-
-    input [`Preg_FL_Width-1:0]rd_prj_5,
-    input [`Preg_FL_Width-1:0]rd_prk_5,
+    input [6:0]rd_prj_5,
+    input [6:0]rd_prk_5,
     output [31:0]rd_prjData_5,
     output [31:0]rd_prkData_5,
-    input [`Preg_FL_Width-1:0]wr_prd_5,
+    input [6:0]wr_prd_5,
     input [31:0]wr_prdData_5,
     input wr_prd_vld_5,
-
-    input [`Preg_FL_Width-1:0]rd_prj_6,
-    input [`Preg_FL_Width-1:0]rd_prk_6,
+    input [6:0]rd_prj_6,
+    input [6:0]rd_prk_6,
     output [31:0]rd_prjData_6,
     output [31:0]rd_prkData_6,
-    input [`Preg_FL_Width-1:0]wr_prd_6,
+    input [6:0]wr_prd_6,
     input [31:0]wr_prdData_6,
-    input wr_prd_vld_6
+    input wr_prd_vld_6,
+
+    input [6:0] debug0_rf_num,
+    output reg [31:0] debug0_rf_data,
+    input [6:0] debug1_rf_num,
+    output reg [31:0] debug1_rf_data
     );
 
     reg [31:0]regfile0;
@@ -2237,7 +2233,6 @@ module regfile(
     wire rd_prj_0_eq_w4 = (rd_prj_0 == wr_prd_4) & wr_prd_vld_4;
     wire rd_prj_0_eq_w5 = (rd_prj_0 == wr_prd_5) & wr_prd_vld_5;
     wire rd_prj_0_eq_w6 = (rd_prj_0 == wr_prd_6) & wr_prd_vld_6;
-    
     assign rd_prjData_0 = (|{rd_prj_0_eq_w0, 
                             rd_prj_0_eq_w1, 
                             rd_prj_0_eq_w2, 
@@ -2526,6 +2521,155 @@ module regfile(
                           ({32{rd_prk_6_eq_w4}} & wr_prdData_4) |
                           ({32{rd_prk_6_eq_w5}} & wr_prdData_5) |
                           ({32{rd_prk_6_eq_w6}} & wr_prdData_6) : rd_prkData_6_T;
+                    
                           
+    always @(*) begin
+        casez (debug0_rf_num)
+            7'd0: debug0_rf_data = regfile0;
+            7'd1: debug0_rf_data = regfile1;
+            7'd2: debug0_rf_data = regfile2;
+            7'd3: debug0_rf_data = regfile3;
+            7'd4: debug0_rf_data = regfile4;
+            7'd5: debug0_rf_data = regfile5;
+            7'd6: debug0_rf_data = regfile6;
+            7'd7: debug0_rf_data = regfile7;
+            7'd8: debug0_rf_data = regfile8;
+            7'd9: debug0_rf_data = regfile9;
+            7'd10: debug0_rf_data = regfile10;
+            7'd11: debug0_rf_data = regfile11;
+            7'd12: debug0_rf_data = regfile12;
+            7'd13: debug0_rf_data = regfile13;
+            7'd14: debug0_rf_data = regfile14;
+            7'd15: debug0_rf_data = regfile15;
+            7'd16: debug0_rf_data = regfile16;
+            7'd17: debug0_rf_data = regfile17;
+            7'd18: debug0_rf_data = regfile18;
+            7'd19: debug0_rf_data = regfile19;
+            7'd20: debug0_rf_data = regfile20;
+            7'd21: debug0_rf_data = regfile21;
+            7'd22: debug0_rf_data = regfile22;
+            7'd23: debug0_rf_data = regfile23;
+            7'd24: debug0_rf_data = regfile24;
+            7'd25: debug0_rf_data = regfile25;
+            7'd26: debug0_rf_data = regfile26;
+            7'd27: debug0_rf_data = regfile27;
+            7'd28: debug0_rf_data = regfile28;
+            7'd29: debug0_rf_data = regfile29;
+            7'd30: debug0_rf_data = regfile30;
+            7'd31: debug0_rf_data = regfile31;
+            7'd32: debug0_rf_data = regfile32;
+            7'd33: debug0_rf_data = regfile33;
+            7'd34: debug0_rf_data = regfile34;
+            7'd35: debug0_rf_data = regfile35;
+            7'd36: debug0_rf_data = regfile36;
+            7'd37: debug0_rf_data = regfile37;
+            7'd38: debug0_rf_data = regfile38;
+            7'd39: debug0_rf_data = regfile39;
+            7'd40: debug0_rf_data = regfile40;
+            7'd41: debug0_rf_data = regfile41;
+            7'd42: debug0_rf_data = regfile42;
+            7'd43: debug0_rf_data = regfile43;
+            7'd44: debug0_rf_data = regfile44;
+            7'd45: debug0_rf_data = regfile45;
+            7'd46: debug0_rf_data = regfile46;
+            7'd47: debug0_rf_data = regfile47;
+            7'd48: debug0_rf_data = regfile48;
+            7'd49: debug0_rf_data = regfile49;
+            7'd50: debug0_rf_data = regfile50;
+            7'd51: debug0_rf_data = regfile51;
+            7'd52: debug0_rf_data = regfile52;
+            7'd53: debug0_rf_data = regfile53;
+            7'd54: debug0_rf_data = regfile54;
+            7'd55: debug0_rf_data = regfile55;
+            7'd56: debug0_rf_data = regfile56;
+            7'd57: debug0_rf_data = regfile57;
+            7'd58: debug0_rf_data = regfile58;
+            7'd59: debug0_rf_data = regfile59;
+            7'd60: debug0_rf_data = regfile60;
+            7'd61: debug0_rf_data = regfile61;
+            7'd62: debug0_rf_data = regfile62;
+            7'd63: debug0_rf_data = regfile63;
+            7'd64: debug0_rf_data = regfile64;
+            7'd65: debug0_rf_data = regfile65;
+            7'd66: debug0_rf_data = regfile66;
+            7'd67: debug0_rf_data = regfile67;
+
+            default: debug0_rf_data = 32'h00000000;
+        endcase
+    end
+
+    always @(*) begin
+        casez (debug1_rf_num)
+            7'd0: debug1_rf_data = regfile0;
+            7'd1: debug1_rf_data = regfile1;
+            7'd2: debug1_rf_data = regfile2;
+            7'd3: debug1_rf_data = regfile3;
+            7'd4: debug1_rf_data = regfile4;
+            7'd5: debug1_rf_data = regfile5;
+            7'd6: debug1_rf_data = regfile6;
+            7'd7: debug1_rf_data = regfile7;
+            7'd8: debug1_rf_data = regfile8;
+            7'd9: debug1_rf_data = regfile9;
+            7'd10: debug1_rf_data = regfile10;
+            7'd11: debug1_rf_data = regfile11;
+            7'd12: debug1_rf_data = regfile12;
+            7'd13: debug1_rf_data = regfile13;
+            7'd14: debug1_rf_data = regfile14;
+            7'd15: debug1_rf_data = regfile15;
+            7'd16: debug1_rf_data = regfile16;
+            7'd17: debug1_rf_data = regfile17;
+            7'd18: debug1_rf_data = regfile18;
+            7'd19: debug1_rf_data = regfile19;
+            7'd20: debug1_rf_data = regfile20;
+            7'd21: debug1_rf_data = regfile21;
+            7'd22: debug1_rf_data = regfile22;
+            7'd23: debug1_rf_data = regfile23;
+            7'd24: debug1_rf_data = regfile24;
+            7'd25: debug1_rf_data = regfile25;
+            7'd26: debug1_rf_data = regfile26;
+            7'd27: debug1_rf_data = regfile27;
+            7'd28: debug1_rf_data = regfile28;
+            7'd29: debug1_rf_data = regfile29;
+            7'd30: debug1_rf_data = regfile30;
+            7'd31: debug1_rf_data = regfile31;
+            7'd32: debug1_rf_data = regfile32;
+            7'd33: debug1_rf_data = regfile33;
+            7'd34: debug1_rf_data = regfile34;
+            7'd35: debug1_rf_data = regfile35;
+            7'd36: debug1_rf_data = regfile36;
+            7'd37: debug1_rf_data = regfile37;
+            7'd38: debug1_rf_data = regfile38;
+            7'd39: debug1_rf_data = regfile39;
+            7'd40: debug1_rf_data = regfile40;
+            7'd41: debug1_rf_data = regfile41;
+            7'd42: debug1_rf_data = regfile42;
+            7'd43: debug1_rf_data = regfile43;
+            7'd44: debug1_rf_data = regfile44;
+            7'd45: debug1_rf_data = regfile45;
+            7'd46: debug1_rf_data = regfile46;
+            7'd47: debug1_rf_data = regfile47;
+            7'd48: debug1_rf_data = regfile48;
+            7'd49: debug1_rf_data = regfile49;
+            7'd50: debug1_rf_data = regfile50;
+            7'd51: debug1_rf_data = regfile51;
+            7'd52: debug1_rf_data = regfile52;
+            7'd53: debug1_rf_data = regfile53;
+            7'd54: debug1_rf_data = regfile54;
+            7'd55: debug1_rf_data = regfile55;
+            7'd56: debug1_rf_data = regfile56;
+            7'd57: debug1_rf_data = regfile57;
+            7'd58: debug1_rf_data = regfile58;
+            7'd59: debug1_rf_data = regfile59;
+            7'd60: debug1_rf_data = regfile60;
+            7'd61: debug1_rf_data = regfile61;
+            7'd62: debug1_rf_data = regfile62;
+            7'd63: debug1_rf_data = regfile63;
+            7'd64: debug1_rf_data = regfile64;
+            7'd65: debug1_rf_data = regfile65;
+            7'd66: debug1_rf_data = regfile66;
+            7'd67: debug1_rf_data = regfile67; 
+            default: debug1_rf_data = 32'h00000000;
+        endcase
+    end
 
 endmodule

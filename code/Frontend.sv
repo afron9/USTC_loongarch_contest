@@ -45,6 +45,9 @@ input logic [31:0] inst_1,
 input logic [31:0] inst_2,
 input logic [31:0] inst_3,
 output logic [31:0] pc,
+output logic stall_fq,
+output logic flush_pre,
+output logic inst_req,
 
 // dispatch signals
 input logic dis_stall,
@@ -104,6 +107,10 @@ output logic [`EXCEPT_WIDTH-1:0] exception_0,
 output logic [`EXCEPT_WIDTH-1:0] exception_1,
 output logic [`EXCEPT_WIDTH-1:0] exception_2,
 
+output logic [31:0] io_badv_0,
+output logic [31:0] io_badv_1,
+output logic [31:0] io_badv_2,
+
 output logic io_deq_valid_0_select,
 output logic io_deq_valid_1_select,
 output logic io_deq_valid_2_select,
@@ -128,8 +135,8 @@ input logic cmt_fq_flush
 
     );
 
-    logic stall_fq;
-    logic flush_pre;
+   
+   
     logic [31:0] pre_dest;
     logic [31:0] npc;
 
@@ -232,10 +239,14 @@ input logic cmt_fq_flush
     .exception_1(exception_1),
     .exception_2(exception_2),
 
+    .io_badv_0(io_badv_0),
+    .io_badv_1(io_badv_1),
+    .io_badv_2(io_badv_2),
 
-    .io_deq_valid_0_select(io_deq_valid_0_select),
-    .io_deq_valid_1_select(io_deq_valid_1_select),
-    .io_deq_valid_2_select(io_deq_valid_2_select),
+
+    .io_deq_valid_0(io_deq_valid_0_select),
+    .io_deq_valid_1(io_deq_valid_1_select),
+    .io_deq_valid_2(io_deq_valid_2_select),
 
 
     .fl_enq_valid_0(fl_enq_valid_0),
@@ -282,7 +293,8 @@ input logic cmt_fq_flush
     .stall(stall_fq),
     .flush(flush),
     .miss(icache_miss_2),
-    .pc(pc)
+    .pc(pc),
+    .inst_req(inst_req)
   );
 
   pc1  pc1_inst (

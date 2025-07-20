@@ -24,31 +24,31 @@ module Flist_br(
     input logic clock,
     input logic reset,
     input logic io_enq_valid,
-    input logic [3:0] io_enq_bits,
+    input logic [8:0] io_enq_bits,
     output logic alldeqvalid,
     input logic io_deq_0_ready,
-    output logic [3:0] io_deq_0_bits,
+    output logic [8:0] io_deq_0_bits,
     input logic io_deq_1_ready,
-    output logic [3:0] io_deq_1_bits,
+    output logic [8:0] io_deq_1_bits,
     input logic io_deq_2_ready,
-    output logic [3:0] io_deq_2_bits
+    output logic [8:0] io_deq_2_bits
 
     );
 
     logic fifo_2_enq_valid;
     logic fifo_2_deq_ready;
     logic fifo_2_deq_valid;
-    logic [3:0] fifo_2_deq_bits;
+    logic [8:0] fifo_2_deq_bits;
 
     logic fifo_1_enq_valid;
     logic fifo_1_deq_ready;
     logic fifo_1_deq_valid;
-    logic [3:0] fifo_1_deq_bits;
+    logic [8:0] fifo_1_deq_bits;
 
     logic fifo_enq_valid;
     logic fifo_deq_ready;
     logic fifo_deq_valid;
-    logic [3:0] fifo_deq_bits;
+    logic [8:0] fifo_deq_bits;
     logic [2:0] enqPtr_0;
     assign alldeqvalid = fifo_deq_valid & fifo_1_deq_valid & fifo_2_deq_valid;
 
@@ -56,27 +56,27 @@ module Flist_br(
     logic [2:0] deqPtr_1;
     logic [2:0] deqPtr_2;
 
-    logic [3:0] deq_0_bits_0;
-    logic [3:0] deq_0_bits_1;
-    logic [3:0] deq_0_bits_2;
-    logic [3:0] deq_1_bits_0;
-    logic [3:0] deq_1_bits_1;
-    logic [3:0] deq_1_bits_2;
-    logic [3:0] deq_2_bits_0;
-    logic [3:0] deq_2_bits_1;
-    logic [3:0] deq_2_bits_2;
+    logic [8:0] deq_0_bits_0;
+    logic [8:0] deq_0_bits_1;
+    logic [8:0] deq_0_bits_2;
+    logic [8:0] deq_1_bits_0;
+    logic [8:0] deq_1_bits_1;
+    logic [8:0] deq_1_bits_2;
+    logic [8:0] deq_2_bits_0;
+    logic [8:0] deq_2_bits_1;
+    logic [8:0] deq_2_bits_2;
 
-    assign deq_0_bits_0 = deqPtr_0[0] ? fifo_deq_bits : 4'h0;
-    assign deq_0_bits_1 = deqPtr_0[1] ? fifo_1_deq_bits : 4'h0;
-    assign deq_0_bits_2 = deqPtr_0[2] ? fifo_2_deq_bits : 4'h0;
+    assign deq_0_bits_0 = deqPtr_0[0] ? fifo_deq_bits : 8'h0;
+    assign deq_0_bits_1 = deqPtr_0[1] ? fifo_1_deq_bits : 8'h0;
+    assign deq_0_bits_2 = deqPtr_0[2] ? fifo_2_deq_bits : 8'h0;
 
-    assign deq_1_bits_0 = deqPtr_1[0] ? fifo_deq_bits : 4'h0;
-    assign deq_1_bits_1 = deqPtr_1[1] ? fifo_1_deq_bits : 4'h0;
-    assign deq_1_bits_2 = deqPtr_1[2] ? fifo_2_deq_bits : 4'h0;
+    assign deq_1_bits_0 = deqPtr_1[0] ? fifo_deq_bits : 8'h0;
+    assign deq_1_bits_1 = deqPtr_1[1] ? fifo_1_deq_bits : 8'h0;
+    assign deq_1_bits_2 = deqPtr_1[2] ? fifo_2_deq_bits : 8'h0;
 
-    assign deq_2_bits_0 = deqPtr_2[0] ? fifo_deq_bits : 4'h0;
-    assign deq_2_bits_1 = deqPtr_2[1] ? fifo_1_deq_bits : 4'h0;
-    assign deq_2_bits_2 = deqPtr_2[2] ? fifo_2_deq_bits : 4'h0;
+    assign deq_2_bits_0 = deqPtr_2[0] ? fifo_deq_bits : 8'h0;
+    assign deq_2_bits_1 = deqPtr_2[1] ? fifo_1_deq_bits : 8'h0;
+    assign deq_2_bits_2 = deqPtr_2[2] ? fifo_2_deq_bits : 8'h0;
 
     logic [2:0] casez_tmp;
     always @ (*) begin

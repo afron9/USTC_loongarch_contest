@@ -59,9 +59,9 @@ parameter THIRD = 4
 
     always @ (posedge clock) begin
         if (reset) begin
-            q_0 <= 4'h0;
-            q_1 <= 4'h1;
-            q_2 <= 4'h2;
+            q_0 <= 4'h1;
+            q_1 <= 4'h2;
+            q_2 <= 4'h4;
             eptyn <= 1'h1;
             hptr <= 3'h1;
             tptr <= 3'h1;

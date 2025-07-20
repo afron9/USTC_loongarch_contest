@@ -102,7 +102,7 @@
 `define TLB_PLV 3:2
 `define TLB_MAT 5:4
 `define TLB_G 6
-`define TLB_PPN (PALEN - 5):8
+`define TLB_PPN 31:8
 `define TLB_PPN_EN 27:8//
 
 //ASID

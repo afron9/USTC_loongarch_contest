@@ -2797,7 +2797,7 @@ module IssueQueue(
         iq_2_2_rjVld <= 1'b0;
         iq_2_2_rkVld <= 1'b0;
       end
-      else if(iq_enq_valid_2 & alu_iq_index_2[1])   begin
+      else if(iq_enq_valid_2 & alu_iq_index_2[2])   begin
         iq_2_2_prd <= alu_enq_2_prd;
         iq_2_2_prj <= alu_enq_2_prj;
         iq_2_2_prk <= alu_enq_2_prk;
@@ -2993,7 +2993,7 @@ module IssueQueue(
         iq_2_3_rjVld <= 1'b0;
         iq_2_3_rkVld <= 1'b0;
       end
-      else if(iq_enq_valid_2 & alu_iq_index_2[2])   begin
+      else if(iq_enq_valid_2 & alu_iq_index_2[3])   begin
         iq_2_3_prd <= alu_enq_2_prd;
         iq_2_3_prj <= alu_enq_2_prj;
         iq_2_3_prk <= alu_enq_2_prk;
@@ -3187,7 +3187,7 @@ module IssueQueue(
         iq_2_4_rjVld <= 1'b0;
         iq_2_4_rkVld <= 1'b0;
       end
-      else if(iq_enq_valid_2 & alu_iq_index_2[3])   begin
+      else if(iq_enq_valid_2 & alu_iq_index_2[4])   begin
         iq_2_4_prd <= alu_enq_2_prd;
         iq_2_4_prj <= alu_enq_2_prj;
         iq_2_4_prk <= alu_enq_2_prk;

@@ -19,8 +19,8 @@ module FIFO #(
     input  wire                    deq_ready,
     
     // 控制信号
-    input  wire                    flush,
-    input  wire [DEPTH-1:0]        hptr_in    // 仅当PREG=1时有效
+    input  wire                    flush
+    // input  wire [DEPTH-1:0]        hptr_in    // 仅当PREG=1时有效
 );
 
     // 数据存储
@@ -87,7 +87,7 @@ reg eptyn;  // 非空标志
         end
         else begin
             // 更新指针
-            hptr <= flush ? (PREG ? hptr_in : {{(DEPTH-1){1'b0}}, 1'b1}) : hptrNxt;
+            hptr <= flush ? {{(DEPTH-1){1'b0}}, 1'b1} : hptrNxt;
             tptr <= flush ? (PREG ? tptrNxt : {{(DEPTH-1){1'b0}}, 1'b1}) : tptrNxt;
             
             // 更新fulln标志(非满标志)
@@ -95,7 +95,7 @@ reg eptyn;  // 非空标志
                 if (flush)
                     fulln <= 1'b1;
                 else if (enq_valid)
-                    fulln <= ~(hptrNxt & tptrNxt);  // 位与操作判断是否会满
+                    fulln <= ~|(hptrNxt & tptrNxt);  // 位与操作判断是否会满
                 else if (deq_ready)
                     fulln <= 1'b1;
             end
@@ -104,7 +104,7 @@ reg eptyn;  // 非空标志
             if (flush)
                 eptyn <= (PREG || IQ) ? 1'b1 : 1'b0;
             else if (deq_ready)
-                eptyn <= ~(hptrNxt & tptrNxt);  // 位与操作判断是否会空
+                eptyn <= ~|(hptrNxt & tptrNxt);  // 位与操作判断是否会空
             else if (enq_valid)
                 eptyn <= 1'b1;
             

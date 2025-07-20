@@ -29,6 +29,7 @@ module Decoder(
     output logic [21:0] op,
     output logic [`FUNC_WIDTH-1:0] func,
     output logic [31:0] predicted_nextpc,
+    output logic [31:0] badv,
     output logic [`EXCEPT_WIDTH-1:0] exception
     );
     // General decode
@@ -47,13 +48,15 @@ module Decoder(
     logic [31:0] pc_plus4;
     logic [31:0] pc_b_bl;
     assign pc_fault = pc[0] | pc[1];
-    assign priv_fault = ~plv[1] & ~plv[0] & ~op[17];
+    assign priv_fault = plv[1] & plv[0] & op[17];
     assign exception = pc_fault ? 7'b0010000:
                         op[21]? 7'b0011010:
                         priv_fault ? 7'b0011100:
                         7'b1111100;   
     assign predicted_nextpc = pre_op[20] | pre_op[21] ? pc_b_bl :
                               pc_plus4; 
+
+    assign badv = {32{pc_fault}} & pc;
     
 
     // Decode alu
@@ -144,44 +147,44 @@ module Decoder(
     logic [31:0] mem_sign_14;
     logic [`FUNC_WIDTH-1:0] mem_func;
 
-    assign inst_data = inst[31:0];
-    assign pre_op = inst[61:32];
+    assign inst_data = inst[61:30];
+    assign pre_op = inst[29:0];
     assign pre_op_4_0_zero = ~|pre_op[4:0];
     assign pre_op_9_5_zero = ~|pre_op[9:5];
     assign pre_op_14_10_zero = ~|pre_op[14:10];
     assign pre_op_19_15_zero = ~|pre_op[19:15];
     assign pre_op_29_20_zero = ~|pre_op[29:20];
     assign pre_op_zero = pre_op_4_0_zero & pre_op_9_5_zero & pre_op_14_10_zero & pre_op_19_15_zero & pre_op_29_20_zero;
-    assign sys_brk = pre_op[5];
+    assign sys_brk = pre_op[5] & inst_data[19] & ~inst_data[18] & inst_data[17] & ~inst_data[16] & ~inst_data[15];
     assign isALUReg = pre_op[3] & ~isMULW & ~isMULHW & ~isMULHWU;
     assign isALUImm = pre_op[5] | pre_op[6] | pre_op[7] | pre_op[8]  | pre_op[14] | pre_op[15] | pre_op[29];
 
     assign alu_op_reg = {{3'b0},sra_reg, srl_reg, sll_reg, xor_reg, nor_reg, or_reg, and_reg, sltu_reg,slt_reg, sub_reg, add_reg};
-    assign alu_op_imm = {{1'b0},pre_op[29] | sys, pre_op[14], sra_imm,srl_imm,sll_imm,xor_imm,{1'b0},or_imm, and_imm,sltu_imm,slt_imm,{1'b0},add_imm | pre_op[15]};
-    assign add_reg = ~inst_data[19] & ~inst_data[18] & ~inst_data[17] & ~inst_data[16] & ~inst_data[15];
-    assign sub_reg = ~inst_data[19] & ~inst_data[18] & ~inst_data[17] & inst_data[16] & ~inst_data[15];
-    assign slt_reg = ~inst_data[19] & ~inst_data[18] & inst_data[17] & ~inst_data[16] & ~inst_data[15];
-    assign sltu_reg = ~inst_data[19] & ~inst_data[18] & inst_data[17] & ~inst_data[16] & inst_data[15];
-    assign nor_reg = ~inst_data[19] & inst_data[18] & ~inst_data[17] & ~inst_data[16] & ~inst_data[15];
-    assign and_reg = ~inst_data[19] & inst_data[18] & ~inst_data[17] & ~inst_data[16] & inst_data[15];
-    assign or_reg = ~inst_data[19] & inst_data[18] & ~inst_data[17] & inst_data[16] & ~inst_data[15];
-    assign xor_reg = ~inst_data[19] & inst_data[18] & ~inst_data[17] & inst_data[16] & inst_data[15];
-    assign sll_reg = ~inst_data[19] & inst_data[18] & inst_data[17] & inst_data[16] & ~inst_data[15];
-    assign srl_reg = ~inst_data[19] & inst_data[18] & inst_data[17] & inst_data[16] & inst_data[15];
-    assign sra_reg = inst_data[19] & ~inst_data[18] & ~inst_data[17] & ~inst_data[16] & ~inst_data[15];
-    assign invalid_alu_reg = ~(add_reg | sub_reg | slt_reg | sltu_reg | and_reg | or_reg | xor_reg | sll_reg | srl_reg | sra_reg);
+    assign alu_op_imm = {{1'b0},pre_op[29] | sys, pre_op[14], sra_imm,srl_imm,sll_imm,xor_imm,{1'b0},or_imm,and_imm,sltu_imm,slt_imm,{1'b0},add_imm | pre_op[15]};
+    assign add_reg = ~inst_data[19] & ~inst_data[18] & ~inst_data[17] & ~inst_data[16] & ~inst_data[15] & pre_op[3];
+    assign sub_reg = ~inst_data[19] & ~inst_data[18] & ~inst_data[17] & inst_data[16] & ~inst_data[15] & pre_op[3];
+    assign slt_reg = ~inst_data[19] & ~inst_data[18] & inst_data[17] & ~inst_data[16] & ~inst_data[15] & pre_op[3];
+    assign sltu_reg = ~inst_data[19] & ~inst_data[18] & inst_data[17] & ~inst_data[16] & inst_data[15] & pre_op[3];
+    assign nor_reg = ~inst_data[19] & inst_data[18] & ~inst_data[17] & ~inst_data[16] & ~inst_data[15] & pre_op[3];
+    assign and_reg = ~inst_data[19] & inst_data[18] & ~inst_data[17] & ~inst_data[16] & inst_data[15] & pre_op[3];
+    assign or_reg = ~inst_data[19] & inst_data[18] & ~inst_data[17] & inst_data[16] & ~inst_data[15] & pre_op[3];
+    assign xor_reg = ~inst_data[19] & inst_data[18] & ~inst_data[17] & inst_data[16] & inst_data[15] & pre_op[3];
+    assign sll_reg = ~inst_data[19] & inst_data[18] & inst_data[17] & inst_data[16] & ~inst_data[15] & pre_op[3];
+    assign srl_reg = ~inst_data[19] & inst_data[18] & inst_data[17] & inst_data[16] & inst_data[15] & pre_op[3];
+    assign sra_reg = inst_data[19] & ~inst_data[18] & ~inst_data[17] & ~inst_data[16] & ~inst_data[15] & pre_op[3];
+    assign invalid_alu_reg = ~(add_reg | sub_reg | slt_reg | sltu_reg | and_reg | or_reg | xor_reg | sll_reg | srl_reg | sra_reg) & isALUReg;
 
-    assign sll_imm = ~inst_data[19] & ~inst_data[18] & inst_data[15];
-    assign srl_imm = ~inst_data[19] & inst_data[18] & inst_data[15];
-    assign sra_imm = inst_data[19] & ~inst_data[18] & inst_data[15];
-    assign slt_imm =  ~inst_data[24] & ~inst_data[23] & ~inst_data[22];
-    assign sltu_imm =  ~inst_data[24] & ~inst_data[23] & inst_data[22];
-    assign add_imm = ~inst_data[24] & inst_data[23] & ~inst_data[22];
-    assign and_imm = inst_data[24] & ~inst_data[23] & inst_data[22];
-    assign or_imm = inst_data[24] & inst_data[23] & ~inst_data[22];
-    assign xor_imm = inst_data[24] & inst_data[23] & inst_data[22];
+    assign sll_imm = ~inst_data[19] & ~inst_data[18] & inst_data[15] & pre_op[6];
+    assign srl_imm = ~inst_data[19] & inst_data[18] & inst_data[15] & pre_op[6];
+    assign sra_imm = inst_data[19] & ~inst_data[18] & inst_data[15] & pre_op[6];
+    assign slt_imm =  ~inst_data[24] & ~inst_data[23] & ~inst_data[22] & pre_op[7];
+    assign sltu_imm =  ~inst_data[24] & ~inst_data[23] & inst_data[22] & pre_op[7];
+    assign add_imm = ~inst_data[24] & inst_data[23] & ~inst_data[22] & pre_op[7];
+    assign and_imm = inst_data[24] & ~inst_data[23] & inst_data[22] & pre_op[8];
+    assign or_imm = inst_data[24] & inst_data[23] & ~inst_data[22] & pre_op[8]; // Added pre_op[8] condition
+    assign xor_imm = inst_data[24] & inst_data[23] & inst_data[22] & pre_op[8]; // Added pre_op[8] condition
 
-    assign sys = inst_data[16];
+    assign sys = pre_op[5];
     assign alu_func = {{1'b0},pre_op[15],pre_op[29],sys & sys_brk, sys_brk & sys};
 
     assign alu_imm_sign_12 = {{20{inst_data[21]}}, inst_data[21:10]};

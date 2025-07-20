@@ -38,7 +38,7 @@ module csr_reg(
     output [63:0] timer_64_out,
     output [31:0] tid_out,
     output llbit_out,
-    output [27:0] lladdr_out,
+    // output [27:0] lladdr_out,
     output [31:0] ctag_out,
     output [9:0] asid_out,
     output [18:0] vppn_out,
@@ -133,7 +133,7 @@ localparam CPUCFG_13 = 14'hc3;//
 
 reg [31:0] csr_crmd;
 reg [31:0] csr_prmd;
-reg [31:0] csr_euen;
+// reg [31:0] csr_euen;
 reg [31:0] csr_ecfg;
 reg [31:0] csr_estat;
 reg [31:0] csr_era;
@@ -158,18 +158,18 @@ reg [31:0] csr_tval;
 reg [31:0] csr_ticlr;
 reg [31:0] csr_llbctl;
 reg [31:0] csr_tlbrentry;
-reg [31:0] csr_ctag;
+// reg [31:0] csr_ctag;
 reg [31:0] csr_dmw0;
 reg [31:0] csr_dmw1;
 
-reg [31:0] csr_brk;
-reg [31:0] csr_disable_cache;
-reg [31:0] csr_cpucfg1;
-reg [31:0] csr_cpucfg2;
-reg [31:0] csr_cpucfg10;
-reg [31:0] csr_cpucfg11;
-reg [31:0] csr_cpucfg12;
-reg [31:0] csr_cpucfg13;
+// reg [31:0] csr_brk;
+// reg [31:0] csr_disable_cache;
+// reg [31:0] csr_cpucfg1;
+// reg [31:0] csr_cpucfg2;
+// reg [31:0] csr_cpucfg10;
+// reg [31:0] csr_cpucfg11;
+// reg [31:0] csr_cpucfg12;
+// reg [31:0] csr_cpucfg13;
 reg [31:0] csr_cntc;//
 
 wire crmd_wen   = csr_wr_en & (wr_addr == CRMD);
@@ -216,29 +216,30 @@ wire tlbrd_valid_wr_en;
 wire tlbrd_invalid_wr_en;
 assign tlbrd_valid_wr_en = tlbrd_en && (~tlbidx_in[`NE]);
 assign tlbrd_invalid_wr_en = tlbrd_en &&  tlbidx_in[`NE];
-assign no_forward   = !excp_tlbrefill && !(eret_excp_tlbrefill && ertn) && !crmd_wen;
+// assign no_forward   = !excp_tlbrefill && !(eret_excp_tlbrefill && ertn) && !crmd_wen;
+
+// assign pg_out = (eret_excp_tlbrefill&ertn)|
+//                 crmd_wen & wr_data[`PG]|
+//                 no_forward & csr_crmd[`PG];
+
+assign pg_out = crmd_wen & wr_data[`PG]| csr_crmd[`PG];
 
 
-assign pg_out = (eret_excp_tlbrefill&ertn)|
-                crmd_wen & wr_data[`PG]|
-                no_forward & csr_crmd[`PG];
+assign da_out = crmd_wen & wr_data[`DA]|csr_crmd[`DA];
 
-assign da_out = excp_tlbrefill |
-                crmd_wen & wr_data[`DA]|
-                no_forward & csr_crmd[`DA];
-
+         
 
 assign has_int = ((csr_ecfg[`LIE] & csr_estat[`IS]) != 13'b0) & csr_crmd[`IE]; //发生中断
 
 reg [63:0]timer_64;
 reg        llbit;
-reg [27:0] lladdr;
+// reg [27:0] lladdr;
 assign eentry_out   = csr_eentry;
 assign era_out      = csr_era;
 assign timer_64_out = timer_64 + {{32{csr_cntc[31]}}, csr_cntc}; //计时器补偿
 assign tid_out      = csr_tid;
 assign llbit_out    = llbit;
-assign lladdr_out   = lladdr;
+// assign lladdr_out   = lladdr;
 assign asid_out     = csr_asid[`TLB_ASID];
 assign vppn_out     = (csr_wr_en && wr_addr == TLBEHI) ? wr_data[`VPPN] : csr_tlbehi[`VPPN];
 assign tlbehi_out   = csr_tlbehi;
@@ -292,13 +293,13 @@ assign rd_data = {32{rd_addr == CRMD  }}  & csr_crmd    |
                  {32{rd_addr == TVAL  }}  & csr_tval    |
                  {32{rd_addr == TLBRENTRY}} & csr_tlbrentry   |
                  {32{rd_addr == DMW0}}    & csr_dmw0    |
-                 {32{rd_addr == DMW1}}    & csr_dmw1    |
-                 {32{rd_addr == CPUCFG_1 }}   & csr_cpucfg1    |
-                 {32{rd_addr == CPUCFG_2 }}   & csr_cpucfg2    |
-                 {32{rd_addr == CPUCFG_10 }}  & csr_cpucfg10   |
-                 {32{rd_addr == CPUCFG_11 }}  & csr_cpucfg11   |
-                 {32{rd_addr == CPUCFG_12 }}  & csr_cpucfg12   |
-                 {32{rd_addr == CPUCFG_13 }}  & csr_cpucfg13   ;
+                 {32{rd_addr == DMW1}}    & csr_dmw1    ;
+                //  {32{rd_addr == CPUCFG_1 }}   & csr_cpucfg1    |
+                //  {32{rd_addr == CPUCFG_2 }}   & csr_cpucfg2    |
+                //  {32{rd_addr == CPUCFG_10 }}  & csr_cpucfg10   |
+                //  {32{rd_addr == CPUCFG_11 }}  & csr_cpucfg11   |
+                //  {32{rd_addr == CPUCFG_12 }}  & csr_cpucfg12   |
+                //  {32{rd_addr == CPUCFG_13 }}  & csr_cpucfg13   ;
 
 //CRMD
 always @(posedge clk or posedge rst) begin
@@ -412,7 +413,11 @@ end
 
 //ERA
 always @(posedge clk) begin
-    if (excp_flush) begin
+
+    if (rst) begin
+        csr_era <= 32'b0;
+    end
+    else if (excp_flush) begin
         csr_era <= era_in;
     end
     else if (era_wen) begin
@@ -567,7 +572,7 @@ always @(posedge clk) begin
         csr_tlbelo0[`TLB_PLV] <= wr_data[`TLB_PLV];
         csr_tlbelo0[`TLB_MAT] <= wr_data[`TLB_MAT];
         csr_tlbelo0[`TLB_G]   <= wr_data[`TLB_G];
-        csr_tlbelo0[`TLB_PPN_EN] <= wr_data[`TLB_PPN_EN];
+        csr_tlbelo0[`TLB_PPN] <= wr_data[`TLB_PPN];
     end
     else if (tlbrd_valid_wr_en) begin
         csr_tlbelo0[`TLB_V]   <= tlbelo0_in[`TLB_V];
@@ -575,7 +580,7 @@ always @(posedge clk) begin
         csr_tlbelo0[`TLB_PLV] <= tlbelo0_in[`TLB_PLV];
         csr_tlbelo0[`TLB_MAT] <= tlbelo0_in[`TLB_MAT];
         csr_tlbelo0[`TLB_G]   <= tlbelo0_in[`TLB_G];
-        csr_tlbelo0[`TLB_PPN_EN] <= tlbelo0_in[`TLB_PPN_EN];
+        csr_tlbelo0[`TLB_PPN] <= tlbelo0_in[`TLB_PPN];
     end
     else if (tlbrd_invalid_wr_en) begin
         csr_tlbelo0[`TLB_V]   <= 1'b0;
@@ -583,7 +588,7 @@ always @(posedge clk) begin
         csr_tlbelo0[`TLB_PLV] <= 2'b0;
         csr_tlbelo0[`TLB_MAT] <= 2'b0;
         csr_tlbelo0[`TLB_G]   <= 1'b0;
-        csr_tlbelo0[`TLB_PPN_EN] <= 20'b0;
+        csr_tlbelo0[`TLB_PPN] <= 24'b0;
     end
 end
 
@@ -598,7 +603,7 @@ always @(posedge clk) begin
         csr_tlbelo1[`TLB_PLV] <= wr_data[`TLB_PLV];
         csr_tlbelo1[`TLB_MAT] <= wr_data[`TLB_MAT];
         csr_tlbelo1[`TLB_G]   <= wr_data[`TLB_G];
-        csr_tlbelo1[`TLB_PPN_EN] <= wr_data[`TLB_PPN_EN];
+        csr_tlbelo1[`TLB_PPN] <= wr_data[`TLB_PPN];
     end
     else if (tlbrd_valid_wr_en) begin
         csr_tlbelo1[`TLB_V]   <= tlbelo1_in[`TLB_V];
@@ -606,7 +611,7 @@ always @(posedge clk) begin
         csr_tlbelo1[`TLB_PLV] <= tlbelo1_in[`TLB_PLV];
         csr_tlbelo1[`TLB_MAT] <= tlbelo1_in[`TLB_MAT];
         csr_tlbelo1[`TLB_G]   <= tlbelo1_in[`TLB_G];
-        csr_tlbelo1[`TLB_PPN_EN] <= tlbelo1_in[`TLB_PPN_EN];
+        csr_tlbelo1[`TLB_PPN] <= tlbelo1_in[`TLB_PPN];
     end
     else if (tlbrd_invalid_wr_en) begin
         csr_tlbelo1[`TLB_V]   <= 1'b0;
@@ -614,7 +619,7 @@ always @(posedge clk) begin
         csr_tlbelo1[`TLB_PLV] <= 2'b0;
         csr_tlbelo1[`TLB_MAT] <= 2'b0;
         csr_tlbelo1[`TLB_G]   <= 1'b0;
-        csr_tlbelo1[`TLB_PPN_EN] <= 20'b0;
+        csr_tlbelo1[`TLB_PPN] <= 24'b0;
     end
 end
 

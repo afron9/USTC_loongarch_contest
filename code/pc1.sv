@@ -33,7 +33,7 @@ module pc1(
         if(reset | flush) begin
             pc_out <= 32'h00000000;
         end
-        else if(stall | miss) begin
+        else if(stall | miss ) begin
             pc_out <= pc_out; //保持当前值
         end
         else begin

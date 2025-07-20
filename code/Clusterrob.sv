@@ -439,13 +439,13 @@ module Clusterrob(
     assign fifo_0_ptr_1_enq_rd = enqPtr_1[0] ? io_enq_bits_rd_1 : 5'h0;
     assign fifo_0_ptr_2_enq_rd = enqPtr_2[0] ? io_enq_bits_rd_2 : 5'h0;
 
-    assign fifo_0_ptr_0_enq_pprd = enqPtr_0[0] ? io_enq_bits_preg_0 : `Preg_FL_Width'h0;
-    assign fifo_0_ptr_1_enq_pprd = enqPtr_1[0] ? io_enq_bits_preg_1 : `Preg_FL_Width'h0;
-    assign fifo_0_ptr_2_enq_pprd = enqPtr_2[0] ? io_enq_bits_preg_2 : `Preg_FL_Width'h0;
+    assign fifo_0_ptr_0_enq_pprd = enqPtr_0[0] ? io_enq_bits_Opreg_0 : `Preg_FL_Width'h0;
+    assign fifo_0_ptr_1_enq_pprd = enqPtr_1[0] ? io_enq_bits_Opreg_1 : `Preg_FL_Width'h0;
+    assign fifo_0_ptr_2_enq_pprd = enqPtr_2[0] ? io_enq_bits_Opreg_2 : `Preg_FL_Width'h0;
 
-    assign fifo_0_ptr_0_enq_prd = enqPtr_0[0] ? io_enq_bits_Opreg_0 : `Preg_FL_Width'h0;
-    assign fifo_0_ptr_1_enq_prd = enqPtr_1[0] ? io_enq_bits_Opreg_1 : `Preg_FL_Width'h0;
-    assign fifo_0_ptr_2_enq_prd = enqPtr_2[0] ? io_enq_bits_Opreg_2 : `Preg_FL_Width'h0;
+    assign fifo_0_ptr_0_enq_prd = enqPtr_0[0] ? io_enq_bits_preg_0 : `Preg_FL_Width'h0;
+    assign fifo_0_ptr_1_enq_prd = enqPtr_1[0] ? io_enq_bits_preg_1 : `Preg_FL_Width'h0;
+    assign fifo_0_ptr_2_enq_prd = enqPtr_2[0] ? io_enq_bits_preg_2 : `Preg_FL_Width'h0;
 
     assign fifo_0_ptr_0_enq_excep = enqPtr_0[0] ? io_enq_bits_excep_0 : 0000000;
     assign fifo_0_ptr_1_enq_excep = enqPtr_1[0] ? io_enq_bits_excep_1 : 0000000;
@@ -479,13 +479,13 @@ module Clusterrob(
     assign fifo_1_ptr_1_enq_rd = enqPtr_1[1] ? io_enq_bits_rd_1 : 5'h0; 
     assign fifo_1_ptr_2_enq_rd = enqPtr_2[1] ? io_enq_bits_rd_2 : 5'h0; 
 
-    assign fifo_1_ptr_0_enq_pprd = enqPtr_0[1] ? io_enq_bits_preg_0 : `Preg_FL_Width'h0;
-    assign fifo_1_ptr_1_enq_pprd = enqPtr_1[1] ? io_enq_bits_preg_1 : `Preg_FL_Width'h0;
-    assign fifo_1_ptr_2_enq_pprd = enqPtr_2[1] ? io_enq_bits_preg_2 : `Preg_FL_Width'h0;
+    assign fifo_1_ptr_0_enq_pprd = enqPtr_0[1] ? io_enq_bits_Opreg_0 : `Preg_FL_Width'h0;
+    assign fifo_1_ptr_1_enq_pprd = enqPtr_1[1] ? io_enq_bits_Opreg_1 : `Preg_FL_Width'h0;
+    assign fifo_1_ptr_2_enq_pprd = enqPtr_2[1] ? io_enq_bits_Opreg_2 : `Preg_FL_Width'h0;
 
-    assign fifo_1_ptr_0_enq_prd = enqPtr_0[1] ? io_enq_bits_Opreg_0 : `Preg_FL_Width'h0;
-    assign fifo_1_ptr_1_enq_prd = enqPtr_1[1] ? io_enq_bits_Opreg_1 : `Preg_FL_Width'h0;
-    assign fifo_1_ptr_2_enq_prd = enqPtr_2[1] ? io_enq_bits_Opreg_2 : `Preg_FL_Width'h0;
+    assign fifo_1_ptr_0_enq_prd = enqPtr_0[1] ? io_enq_bits_preg_0 : `Preg_FL_Width'h0;
+    assign fifo_1_ptr_1_enq_prd = enqPtr_1[1] ? io_enq_bits_preg_1 : `Preg_FL_Width'h0;
+    assign fifo_1_ptr_2_enq_prd = enqPtr_2[1] ? io_enq_bits_preg_2 : `Preg_FL_Width'h0;
 
     assign fifo_1_ptr_0_enq_excep = enqPtr_0[1] ? io_enq_bits_excep_0 : 0000000;
     assign fifo_1_ptr_1_enq_excep = enqPtr_1[1] ? io_enq_bits_excep_1 : 0000000;
@@ -519,13 +519,13 @@ module Clusterrob(
     assign fifo_2_ptr_1_enq_rd = enqPtr_1[2] ? io_enq_bits_rd_1 : 5'h0;
     assign fifo_2_ptr_2_enq_rd = enqPtr_2[2] ? io_enq_bits_rd_2 : 5'h0;
 
-    assign fifo_2_ptr_0_enq_pprd = enqPtr_0[2] ? io_enq_bits_preg_0 : `Preg_FL_Width'h0;
-    assign fifo_2_ptr_1_enq_pprd = enqPtr_1[2] ? io_enq_bits_preg_1 : `Preg_FL_Width'h0;
-    assign fifo_2_ptr_2_enq_pprd = enqPtr_2[2] ? io_enq_bits_preg_2 : `Preg_FL_Width'h0;
+    assign fifo_2_ptr_0_enq_pprd = enqPtr_0[2] ? io_enq_bits_Opreg_0 : `Preg_FL_Width'h0;
+    assign fifo_2_ptr_1_enq_pprd = enqPtr_1[2] ? io_enq_bits_Opreg_1 : `Preg_FL_Width'h0;
+    assign fifo_2_ptr_2_enq_pprd = enqPtr_2[2] ? io_enq_bits_Opreg_2 : `Preg_FL_Width'h0;
 
-    assign fifo_2_ptr_0_enq_prd = enqPtr_0[2] ? io_enq_bits_Opreg_0 : `Preg_FL_Width'h0;
-    assign fifo_2_ptr_1_enq_prd = enqPtr_1[2] ? io_enq_bits_Opreg_1 : `Preg_FL_Width'h0;
-    assign fifo_2_ptr_2_enq_prd = enqPtr_2[2] ? io_enq_bits_Opreg_2 : `Preg_FL_Width'h0;
+    assign fifo_2_ptr_0_enq_prd = enqPtr_0[2] ? io_enq_bits_preg_0 : `Preg_FL_Width'h0;
+    assign fifo_2_ptr_1_enq_prd = enqPtr_1[2] ? io_enq_bits_preg_1 : `Preg_FL_Width'h0;
+    assign fifo_2_ptr_2_enq_prd = enqPtr_2[2] ? io_enq_bits_preg_2 : `Preg_FL_Width'h0;
 
     assign fifo_2_ptr_0_enq_excep = enqPtr_0[2] ? io_enq_bits_excep_0 : 0000000;
     assign fifo_2_ptr_1_enq_excep = enqPtr_1[2] ? io_enq_bits_excep_1 : 0000000;
@@ -543,16 +543,16 @@ module Clusterrob(
     assign fifo_2_ptr_1_enq_prk = enqPtr_1[2] ? io_enq_bits_prk_1 : `Preg_FL_Width'h0;
     assign fifo_2_ptr_2_enq_prk = enqPtr_2[2] ? io_enq_bits_prk_2 : `Preg_FL_Width'h0;
 
-    assign enqIdx_0_offset_0 = enqPtr_0[2] ? fifo_0_enqIdx : 14'h0;
-    assign enqIdx_0_offset_1 = enqPtr_1[2] ? fifo_1_enqIdx : 14'h0;
-    assign enqIdx_0_offset_2 = enqPtr_2[2] ? fifo_2_enqIdx : 14'h0;
+    assign enqIdx_0_offset_0 = enqPtr_0[0] ? fifo_0_enqIdx : 14'h0;
+    assign enqIdx_0_offset_1 = enqPtr_0[1] ? fifo_1_enqIdx : 14'h0;
+    assign enqIdx_0_offset_2 = enqPtr_0[2] ? fifo_2_enqIdx : 14'h0;
 
-    assign enqIdx_1_offset_0 = enqPtr_0[2] ? fifo_0_enqIdx : 14'h0;
-    assign enqIdx_1_offset_1 = enqPtr_1[2] ? fifo_1_enqIdx : 14'h0;
-    assign enqIdx_1_offset_2 = enqPtr_2[2] ? fifo_2_enqIdx : 14'h0;
+    assign enqIdx_1_offset_0 = enqPtr_1[0] ? fifo_0_enqIdx : 14'h0;
+    assign enqIdx_1_offset_1 = enqPtr_1[1] ? fifo_1_enqIdx : 14'h0;
+    assign enqIdx_1_offset_2 = enqPtr_1[2] ? fifo_2_enqIdx : 14'h0;
 
-    assign enqIdx_2_offset_0 = enqPtr_0[2] ? fifo_0_enqIdx : 14'h0;
-    assign enqIdx_2_offset_1 = enqPtr_1[2] ? fifo_1_enqIdx : 14'h0;
+    assign enqIdx_2_offset_0 = enqPtr_2[0] ? fifo_0_enqIdx : 14'h0;
+    assign enqIdx_2_offset_1 = enqPtr_2[1] ? fifo_1_enqIdx : 14'h0;
     assign enqIdx_2_offset_2 = enqPtr_2[2] ? fifo_2_enqIdx : 14'h0;
 
     reg [2:0] deqPtr_0;
