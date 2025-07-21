@@ -1,7 +1,6 @@
 `define D_CACHE_LINE_NUM 256
 `define D_CACHE_LINE_SIZE 4
-`define EXCEPT_WIDTH 7
-//`include "defs.vh"
+`include "defs.vh"
 module dcache_top (
   input  logic         clk, rstn,
   input  logic [13:0]  code,
@@ -218,7 +217,7 @@ module dcache_top (
     .commit(commit),
     .finish(finish_sb),
     .flush(flush),
-    .deq_ready(~miss_commit & ~miss0),
+    .deq_ready(~miss_commit),
     .cacop_finish(cacop_finish),
     .deq_data(wdata_commit),
     .deq_addr({tag_commit, index_commit, offset_commit, byte_offset_commit}),

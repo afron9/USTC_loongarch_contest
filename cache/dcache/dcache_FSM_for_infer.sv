@@ -14,9 +14,9 @@ module dcache_FSM_for_infer (
   output logic [1:0]  index_sel,
   output logic [1:0]  index_sel_for_read,
   output logic        bram_enable,
-  output logic        fake_miss,
   output logic        clear_dirty,
   output logic        handling_index_s2,
+  output logic        fake_miss1,
   output logic        former_handling_index_s2
 );
 
@@ -36,7 +36,7 @@ module dcache_FSM_for_infer (
   assign bram_enable = ~((cs == REFILL & ~refill_enable) | (cs == REPLACE & ~replace_enable));
   assign clear_dirty = (cs == REPLACE);
 
-  assign fake_miss = (cs == CLEAR_MISS) || (cs == HANDLE_INDEX_S2);
+  assign fake_miss1 = (cs == CLEAR_MISS);
 
   assign handling_index_s2 = (cs == HANDLE_INDEX_S2);
 
