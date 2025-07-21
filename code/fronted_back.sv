@@ -174,9 +174,7 @@ module fronted_back(
     logic [`Preg_FL_Width-1:0] fl_deq_bits_0;   //output Preg 0
     logic [`Preg_FL_Width-1:0] fl_deq_bits_1;   //output Preg 1
     logic [`Preg_FL_Width-1:0] fl_deq_bits_2;   //output Preg 2
-    logic fl_deq_valid_0;     //output free list 0 not empty
-    logic fl_deq_valid_1;     //output free list 1 not empty
-    logic fl_deq_valid_2;     //output free list 2 not empty
+    logic fl_deq_valid;     //output free list not empty
     logic fl_0_ok;
     logic fl_1_ok;
     logic fl_2_ok;
@@ -518,9 +516,9 @@ module fronted_back(
 
  
 
- assign fl_0_ok = (fl_rdVld_select_0 & fl_deq_valid_0) | ~fl_rdVld_select_0;
- assign fl_1_ok = (fl_rdVld_select_1 & fl_deq_valid_1) | ~fl_rdVld_select_1;
- assign fl_2_ok = (fl_rdVld_select_2 & fl_deq_valid_2) | ~fl_rdVld_select_2;
+ assign fl_0_ok = (fl_rdVld_select_0 & fl_deq_valid) | ~fl_rdVld_select_0;
+ assign fl_1_ok = (fl_rdVld_select_1 & fl_deq_valid) | ~fl_rdVld_select_1;
+ assign fl_2_ok = (fl_rdVld_select_2 & fl_deq_valid) | ~fl_rdVld_select_2;
  assign fl_ok = fl_0_ok & fl_1_ok & fl_2_ok;
  assign deq_ready = fl_ok & ~dis_stall;
 
@@ -553,9 +551,10 @@ module fronted_back(
     .fl_deq_bits_0(fl_deq_bits_0),    //output New Preg 0
     .fl_deq_bits_1(fl_deq_bits_1),    //output New Preg 1
     .fl_deq_bits_2(fl_deq_bits_2),    //output New Preg 2
-    .fl_deq_valid_0(fl_deq_valid_0),  //output free list 0 not empty  
-    .fl_deq_valid_1(fl_deq_valid_1),  //output free list 1 not empty  
-    .fl_deq_valid_2(fl_deq_valid_2),   // output free list 2 not empty 
+    // .fl_deq_valid_0(fl_deq_valid_0),  //output free list 0 not empty  
+    // .fl_deq_valid_1(fl_deq_valid_1),  //output free list 1 not empty  
+    // .fl_deq_valid_2(fl_deq_valid_2),   // output free list 2 not empty 
+    .fl_deq_valid(fl_deq_valid),
     .fl_deq_ready_0(fl_deq_ready_0),   // input apply for new preg 0 yes
     .fl_deq_ready_1(fl_deq_ready_1),   // input apply for new preg 1 yes
     .fl_deq_ready_2(fl_deq_ready_2)    // input apply for new preg 2 yes
@@ -713,9 +712,9 @@ module fronted_back(
     end  
   end
 
-  assign freelist_enq_valid_0 = fl_enq_valid_0 & enq_Ptr_0[0] | fl_enq_valid_0 & enq_Ptr_1[0];
-  assign freelist_enq_valid_1 = fl_enq_valid_1 & enq_Ptr_0[1] | fl_enq_valid_1 & enq_Ptr_1[1];
-  assign freelist_enq_valid_2 = fl_enq_valid_1 & enq_Ptr_0[2] | fl_enq_valid_1 & enq_Ptr_1[2];
+  assign freelist_enq_valid_0 = fl_enq_valid_0 & enq_Ptr_0[0] | fl_enq_valid_1 & enq_Ptr_1[0];
+  assign freelist_enq_valid_1 = fl_enq_valid_0 & enq_Ptr_0[1] | fl_enq_valid_1 & enq_Ptr_1[1];
+  assign freelist_enq_valid_2 = fl_enq_valid_0 & enq_Ptr_0[2] | fl_enq_valid_1 & enq_Ptr_1[2];
 
   assign freelist_enq_bits_0 = fl_enq_bits_0 & {`Preg_FL_Width{enq_Ptr_0[0]}} |
                                fl_enq_bits_1 & {`Preg_FL_Width{enq_Ptr_1[0]}};
