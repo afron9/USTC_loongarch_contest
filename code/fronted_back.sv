@@ -667,7 +667,7 @@ module fronted_back(
     casez_tmp = {enq_Ptr_0[1],enq_Ptr_0[0],enq_Ptr_0[2]};
   end
   2'b11: begin
-    casez_tmp = {enq_Ptr_0[2],enq_Ptr_0[1:0]};
+    casez_tmp = {enq_Ptr_0[0],enq_Ptr_0[2:1]};
   end
   default: begin
     casez_tmp = enq_Ptr_0;
@@ -684,7 +684,7 @@ module fronted_back(
     casez_tmp_0 = {enq_Ptr_1[1],enq_Ptr_1[0],enq_Ptr_1[2]};
   end
   2'b11: begin
-    casez_tmp_0 = {enq_Ptr_1[2],enq_Ptr_1[1:0]};
+    casez_tmp_0 = {enq_Ptr_1[0],enq_Ptr_1[2:1]};
   end
   default: begin
     casez_tmp_0 = enq_Ptr_1;

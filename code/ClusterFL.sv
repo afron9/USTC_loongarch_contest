@@ -108,8 +108,8 @@ module ClusterFL(
                               {`Preg_FL_Width{deq_Ptr2[2]}} & fifo_2_deq_bits;
 
   assign fl_deq_bits_0 = {`Preg_FL_Width{fl_deq_ready_0}} & io_map_deq_bits_0;
-  assign fl_deq_bits_1 = {`Preg_FL_Width{fl_deq_ready_1 & ~fl_deq_ready_0}} & io_map_deq_bits_1 |
-                          {`Preg_FL_Width{fl_deq_ready_0 & fl_deq_ready_1}} & io_map_deq_bits_0;    
+  assign fl_deq_bits_1 = {`Preg_FL_Width{fl_deq_ready_1 & ~fl_deq_ready_0}} & io_map_deq_bits_0 |
+                          {`Preg_FL_Width{fl_deq_ready_0 & fl_deq_ready_1}} & io_map_deq_bits_1;    
   assign fl_deq_bits_2 = {`Preg_FL_Width{fl_deq_ready_2 & fl_deq_ready_1 & fl_deq_ready_0}} & io_map_deq_bits_2; 
 
   always @ (*) begin
