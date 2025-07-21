@@ -51,6 +51,7 @@ module ClusterFL(
   logic fl_deq_ready_phy_1;
   logic fl_deq_ready_phy_2;
 
+<<<<<<< Updated upstream
   logic fl_deq_success_0;
   logic fl_deq_success_1;
   logic fl_deq_success_2;
@@ -82,6 +83,10 @@ module ClusterFL(
     casez(counter)
     endcase
   end
+=======
+    logic fifo_2_enq_valid;
+
+>>>>>>> Stashed changes
     FIFO # (
         .DATA_WIDTH(`Preg_FL_Width),
         .DEPTH(`Preg_FL_Depth),
