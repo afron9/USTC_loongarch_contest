@@ -50,17 +50,22 @@ module mmu #(
   //   .addr_out_d(tlb_addr_out_d)
   // );
 
-  // always @(*) begin
-  //   if (CRMD_DA) paddr = vaddr;
-  //   else if (CRMD_PG) begin
-  //     if ((vaddr[WIDTH-1:WIDTH-3]==DMW0_VSEG & ((~(|CRMD_PLA) & DMW0_PLV0) | (&CRMD_PLA & DMW0_PLV3)))) paddr = {DMW0_PSEG, vaddr[WIDTH-4:0]};
-  //     else if ((vaddr[WIDTH-1:WIDTH-3]==DMW1_VSEG & ((~(|CRMD_PLA) & DMW1_PLV0) | (&CRMD_PLA & DMW1_PLV3)))) paddr = {DMW1_PSEG, vaddr[WIDTH-4:0]};
-  //     else paddr = vaddr;
-  //   end
-  //   else paddr = vaddr;
-  // end
-
-  assign paddr_i = vaddr_i;
-  assign paddr_d = vaddr_d;
+  always @(*) begin
+    if (CRMD_DA) paddr_i = vaddr_i;
+    else if (CRMD_PG) begin
+      if ((vaddr_i[WIDTH-1:WIDTH-3]==DMW0_VSEG & ((~(|CRMD_PLA) & DMW0_PLV0) | (&CRMD_PLA & DMW0_PLV3)))) paddr_i = {DMW0_PSEG, vaddr_i[WIDTH-4:0]};
+      else if ((vaddr_i[WIDTH-1:WIDTH-3]==DMW1_VSEG & ((~(|CRMD_PLA) & DMW1_PLV0) | (&CRMD_PLA & DMW1_PLV3)))) paddr_i = {DMW1_PSEG, vaddr_i[WIDTH-4:0]};
+      else paddr_i = vaddr_i;
+    end
+    else paddr_i = vaddr_i;
+      
+    if (CRMD_DA) paddr_d = vaddr_d;
+    else if (CRMD_PG) begin
+      if ((vaddr_d[WIDTH-1:WIDTH-3]==DMW0_VSEG & ((~(|CRMD_PLA) & DMW0_PLV0) | (&CRMD_PLA & DMW0_PLV3)))) paddr_d = {DMW0_PSEG, vaddr_d[WIDTH-4:0]};
+      else if ((vaddr_d[WIDTH-1:WIDTH-3]==DMW1_VSEG & ((~(|CRMD_PLA) & DMW1_PLV0) | (&CRMD_PLA & DMW1_PLV3)))) paddr_d = {DMW1_PSEG, vaddr_d[WIDTH-4:0]};
+      else paddr_d = vaddr_d;
+    end
+    else paddr_d = vaddr_d;
+  end
 
 endmodule

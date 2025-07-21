@@ -34,18 +34,54 @@ module ClusterFL(
   output logic fl_enq_ready_0,
   output logic fl_enq_ready_1,
   output logic fl_enq_ready_2,
+
   output logic [`Preg_FL_Width-1:0] fl_deq_bits_0,
   output logic [`Preg_FL_Width-1:0] fl_deq_bits_1,
   output logic [`Preg_FL_Width-1:0] fl_deq_bits_2,
-  output logic  fl_deq_valid_0,
-  output logic  fl_deq_valid_1,
-  output logic  fl_deq_valid_2,
+  // output logic  fl_deq_valid_0,
+  // output logic  fl_deq_valid_1,
+  // output logic  fl_deq_valid_2,
+  output logic fl_deq_valid,
   input logic fl_deq_ready_0,
   input logic fl_deq_ready_1,
   input logic fl_deq_ready_2
 
     );
+  logic fl_deq_ready_phy_0;
+  logic fl_deq_ready_phy_1;
+  logic fl_deq_ready_phy_2;
 
+  logic fl_deq_success_0;
+  logic fl_deq_success_1;
+  logic fl_deq_success_2;
+
+  logic [2:0] deq_Ptr0;
+  logic [2:0] deq_Ptr1;
+  logic [2:0] deq_Ptr2;
+  logic [2:0] counter;
+  logic casez_tmp;
+  logic casez_tmp_0;
+  logic casez_tmp_1;
+
+
+  assign fl_deq_ready_phy_0 = fl_deq_ready_0 | fl_deq_ready_1 | fl_deq_ready_2;
+  assign fl_deq_ready_phy_1 = (fl_deq_ready_0 & fl_deq_ready_1) |
+                                (fl_deq_ready_0 & fl_deq_ready_2) |
+                                (fl_deq_ready_1 & fl_deq_ready_2);
+  assign fl_deq_ready_phy_2 = fl_deq_ready_0 & fl_deq_ready_1 & fl_deq_ready_2;
+
+  assign fl_deq_valid = fl_deq_valid_0 & fl_deq_valid_1 & fl_deq_valid_2;
+
+  assign fl_deq_success_0 = fl_deq_ready_phy_0 & fl_deq_valid;
+  assign fl_deq_success_1 = fl_deq_ready_phy_1 & fl_deq_valid;
+  assign fl_deq_success_2 = fl_deq_ready_phy_2 & fl_deq_valid;
+
+  assign counter = {fl_deq_success_2, fl_deq_success_1, fl_deq_success_0};
+
+  always @ (*) begin
+    casez(counter)
+    endcase
+  end
     FIFO # (
         .DATA_WIDTH(`Preg_FL_Width),
         .DEPTH(`Preg_FL_Depth),

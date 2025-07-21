@@ -34,8 +34,8 @@ module fronted_back(
   input logic [31:0] inst_1,    //input 2nd instruction
   input logic [31:0] inst_2,    //input 3rd instruction
   input logic [31:0] inst_3,    //input 4th instruction
-  output logic flush_pre,       //output flush instructions before Icache
-  output logic [31:0] pre_dest, //output branch destination found in predecode
+  output logic flush_pre,        //output flush instructions before Icache
+  output logic [31:0] pre_dest,  //output branch destination found in predecode
   output logic stall_fq,         //output fetch instructions again
 
   // signals related to dispatch
