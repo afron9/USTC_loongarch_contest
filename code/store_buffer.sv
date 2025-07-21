@@ -81,7 +81,8 @@ module store_buffer (
   assign tptr_next = (real_enq_valid && fulln) ? ShiftAdd1(tptr) : tptr;
 
   assign enq_ready = fulln;
-  assign deq_valid = eptyn & real_commit;
+
+  assign deq_valid = deq_ready & eptyn;
 
   always @(posedge clk) begin
     if (! rstn) begin
@@ -129,9 +130,9 @@ module store_buffer (
 
   always @(posedge clk) begin
     if (! rstn) eptyn <= 1'b0;
-    else if (flush) eptyn <= (~(|(cptr & rptr))) | full_of_commit;
-    else if (finish) eptyn <= ~(|(cptr_next & tptr_next));
-    else if (real_enq_valid) eptyn <= 1'b1;
+    else if (flush) eptyn <= (~(|(hptr & rptr))) | full_of_commit;
+    else if (deq_ready) eptyn <= ~(|(hptr_next & rptr_next));
+    else if (real_commit) eptyn <= 1'b1;
   end
 
   always @(posedge clk) begin
@@ -157,7 +158,6 @@ module store_buffer (
     else if (finish) empty_of_not_finish <= (|(cptr_next & hptr_next));
     else if (deq_ready & eptyn) empty_of_not_finish <= 1'b0;
   end
-  
 
   always @(*) begin
     case (hptr)

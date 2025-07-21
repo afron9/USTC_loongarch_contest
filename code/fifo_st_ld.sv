@@ -211,7 +211,7 @@ module fifo_st_ld (
             eptyn <= ~(|(hptrNxt & tptrNxt)); // 出队后判断是否为空
           end
           else if(enq_valid) begin
-            eptyn <= 1'b0; // 入队时非空
+            eptyn <= 1'b1; // 入队时非空
           end
         end
       end

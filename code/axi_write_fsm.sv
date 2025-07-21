@@ -32,7 +32,7 @@ module axi_write_fsm (
 
   assign awvalid = (cs == AW);
   assign wvalid = (cs == W);
-  assign wlast = (counter == d_wlen[1:0]);
+  assign wlast = (counter == d_wlen[1:0] && cs == W);
   assign bready = (cs == B);
   assign d_replace_enable = bvalid;
 
@@ -40,8 +40,8 @@ module axi_write_fsm (
     if (!rstn) cs <= IDLE;
     else cs <= ns;
 
-    if (!rstn | cs == IDLE) counter <= 0;
-    else if (cs == W && wready) counter <= counter + 1;
+    if (!rstn | cs == IDLE) counter <= 2'b00;
+    else if (cs == W && wready) counter <= counter + 1'b1;
   end
 
   always @(*) begin

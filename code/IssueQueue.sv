@@ -438,12 +438,12 @@ module IssueQueue(
         iq_0_0_rjRdy <= 1'b0;
       end
       else begin
-         iq_0_0_rjRdy <= iq_0_0_instexi & ((wakebus_0_prd == iq_0_0_prj |
+        iq_0_0_rjRdy <= iq_0_0_instexi & (wakebus_0_prd == iq_0_0_prj |
                         wakebus_1_prd == iq_0_0_prj |
                         wakebus_2_prd == iq_0_0_prj |
                         wakebus_3_prd == iq_0_0_prj |
                         wakebus_4_prd == iq_0_0_prj |
-                        wakebus_5_prd == iq_0_0_prj) | iq_0_0_rjRdy);
+                        wakebus_5_prd == iq_0_0_prj);
       end
     end
 
@@ -461,13 +461,12 @@ module IssueQueue(
         iq_0_0_rkRdy <= 1'b0;
       end
       else begin
-         iq_0_0_rkRdy <= iq_0_0_instexi & ((wakebus_0_prd == iq_0_0_prk |
-         wakebus_1_prd == iq_0_0_prk |
-        wakebus_2_prd == iq_0_0_prk |
-        wakebus_3_prd == iq_0_0_prk |
-        wakebus_4_prd == iq_0_0_prk |
-         wakebus_5_prd == iq_0_0_prk) | iq_0_0_rkRdy);
-
+        iq_0_0_rkRdy <= iq_0_0_instexi & (wakebus_0_prd == iq_0_0_prk |
+                        wakebus_1_prd == iq_0_0_prk |
+                        wakebus_2_prd == iq_0_0_prk |
+                        wakebus_3_prd == iq_0_0_prk |
+                        wakebus_4_prd == iq_0_0_prk |
+                        wakebus_5_prd == iq_0_0_prk);
       end
     end
 
@@ -634,12 +633,12 @@ module IssueQueue(
         iq_0_1_rjRdy <= 1'b0;
       end
       else begin
-      iq_0_1_rjRdy <= iq_0_1_instexi & ((wakebus_0_prd == iq_0_1_prj |
+        iq_0_1_rjRdy <= iq_0_1_instexi & (wakebus_0_prd == iq_0_1_prj |
                         wakebus_1_prd == iq_0_1_prj |
                         wakebus_2_prd == iq_0_1_prj |
                         wakebus_3_prd == iq_0_1_prj |
                         wakebus_4_prd == iq_0_1_prj |
-                        wakebus_5_prd == iq_0_1_prj) | iq_0_1_rjRdy);
+                        wakebus_5_prd == iq_0_1_prj);
       end
     end
 
@@ -657,12 +656,12 @@ module IssueQueue(
         iq_0_1_rkRdy <= 1'b0;
       end
       else begin
-          iq_0_1_rkRdy <= iq_0_1_instexi & ((wakebus_0_prd == iq_0_1_prj |
-                        wakebus_1_prd == iq_0_1_prj |
-                        wakebus_2_prd == iq_0_1_prj |
-                        wakebus_3_prd == iq_0_1_prj |
-                        wakebus_4_prd == iq_0_1_prj |
-                        wakebus_5_prd == iq_0_1_prj) | iq_0_1_rkRdy);
+        iq_0_1_rkRdy <= iq_0_1_instexi & (wakebus_0_prd == iq_0_1_prk |
+                        wakebus_1_prd == iq_0_1_prk |
+                        wakebus_2_prd == iq_0_1_prk |
+                        wakebus_3_prd == iq_0_1_prk |
+                        wakebus_4_prd == iq_0_1_prk |
+                        wakebus_5_prd == iq_0_1_prk);
       end
     end
 
@@ -799,12 +798,12 @@ module IssueQueue(
         iq_0_2_rjRdy <= 1'b0;
       end
       else begin
-      iq_0_2_rjRdy <= iq_0_2_instexi & ((wakebus_0_prd == iq_0_2_prj |
+        iq_0_2_rjRdy <= iq_0_2_instexi & (wakebus_0_prd == iq_0_2_prj |
                         wakebus_1_prd == iq_0_2_prj |
                         wakebus_2_prd == iq_0_2_prj |
                         wakebus_3_prd == iq_0_2_prj |
                         wakebus_4_prd == iq_0_2_prj |
-                        wakebus_5_prd == iq_0_2_prj) | iq_0_2_rjRdy);
+                        wakebus_5_prd == iq_0_2_prj);
       end
     end
 
@@ -822,12 +821,12 @@ module IssueQueue(
         iq_0_2_rkRdy <= 1'b0;
       end
       else begin
-         iq_0_2_rkRdy <= iq_0_2_instexi & ((wakebus_0_prd == iq_0_2_prk |
+        iq_0_2_rkRdy <= iq_0_2_instexi & (wakebus_0_prd == iq_0_2_prk |
                         wakebus_1_prd == iq_0_2_prk |
                         wakebus_2_prd == iq_0_2_prk |
                         wakebus_3_prd == iq_0_2_prk |
                         wakebus_4_prd == iq_0_2_prk |
-                        wakebus_5_prd == iq_0_2_prk) | iq_0_2_rkRdy);
+                        wakebus_5_prd == iq_0_2_prk);
       end
     end
 
@@ -997,12 +996,12 @@ module IssueQueue(
         iq_0_3_rjRdy <= 1'b0;
       end
       else begin
-        iq_0_3_rjRdy <= iq_0_3_instexi & ((wakebus_0_prd == iq_0_3_prj |
+        iq_0_3_rjRdy <= iq_0_3_instexi & (wakebus_0_prd == iq_0_3_prj |
                         wakebus_1_prd == iq_0_3_prj |
                         wakebus_2_prd == iq_0_3_prj |
                         wakebus_3_prd == iq_0_3_prj |
                         wakebus_4_prd == iq_0_3_prj |
-                        wakebus_5_prd == iq_0_3_prj) | iq_0_3_rjRdy);
+                        wakebus_5_prd == iq_0_3_prj);
       end
     end
 
@@ -1020,12 +1019,12 @@ module IssueQueue(
         iq_0_3_rkRdy <= 1'b0;
       end
       else begin
-          iq_0_3_rkRdy <= iq_0_3_instexi & ((wakebus_0_prd == iq_0_3_prk |
+        iq_0_3_rkRdy <= iq_0_3_instexi & (wakebus_0_prd == iq_0_3_prk |
                         wakebus_1_prd == iq_0_3_prk |
                         wakebus_2_prd == iq_0_3_prk |
                         wakebus_3_prd == iq_0_3_prk |
                         wakebus_4_prd == iq_0_3_prk |
-                        wakebus_5_prd == iq_0_3_prk) | iq_0_3_rkRdy);
+                        wakebus_5_prd == iq_0_3_prk);
       end
     end
 
@@ -1192,12 +1191,12 @@ module IssueQueue(
         iq_0_4_rjRdy <= 1'b0;
       end
       else begin
-        iq_0_4_rjRdy <= iq_0_4_instexi & ((wakebus_0_prd == iq_0_4_prj |
+        iq_0_4_rjRdy <= iq_0_4_instexi & (wakebus_0_prd == iq_0_4_prj |
                         wakebus_1_prd == iq_0_4_prj |
                         wakebus_2_prd == iq_0_4_prj |
                         wakebus_3_prd == iq_0_4_prj |
                         wakebus_4_prd == iq_0_4_prj |
-                        wakebus_5_prd == iq_0_4_prj) | iq_0_4_rjRdy);
+                        wakebus_5_prd == iq_0_4_prj);
       end
     end
 
@@ -1216,12 +1215,12 @@ module IssueQueue(
         iq_0_4_rkRdy <= 1'b0;
       end
       else begin
-        iq_0_4_rkRdy <= iq_0_4_instexi & ((wakebus_0_prd == iq_0_4_prk |
+        iq_0_4_rkRdy <= iq_0_4_instexi & (wakebus_0_prd == iq_0_4_prk |
                         wakebus_1_prd == iq_0_4_prk |
                         wakebus_2_prd == iq_0_4_prk |
                         wakebus_3_prd == iq_0_4_prk |
                         wakebus_4_prd == iq_0_4_prk |
-                        wakebus_5_prd == iq_0_4_prk) | iq_0_4_rkRdy);
+                        wakebus_5_prd == iq_0_4_prk);
       end
     end
 
@@ -1387,12 +1386,12 @@ module IssueQueue(
         iq_1_0_rjRdy <= 1'b0;
       end
       else begin
-        iq_1_0_rjRdy <= iq_1_0_instexi & ((wakebus_0_prd == iq_1_0_prj |
+        iq_1_0_rjRdy <= iq_1_0_instexi & (wakebus_0_prd == iq_1_0_prj |
                         wakebus_1_prd == iq_1_0_prj |
                         wakebus_2_prd == iq_1_0_prj |
                         wakebus_3_prd == iq_1_0_prj |
                         wakebus_4_prd == iq_1_0_prj |
-                        wakebus_5_prd == iq_1_0_prj) | iq_1_0_rjRdy);
+                        wakebus_5_prd == iq_1_0_prj);
       end
     end
 
@@ -1410,12 +1409,12 @@ module IssueQueue(
         iq_1_0_rkRdy <= 1'b0;
       end
       else begin
-       iq_1_0_rkRdy <= iq_1_0_instexi & ((wakebus_0_prd == iq_1_0_prk |
+        iq_1_0_rkRdy <= iq_1_0_instexi & (wakebus_0_prd == iq_1_0_prk |
                         wakebus_1_prd == iq_1_0_prk |
                         wakebus_2_prd == iq_1_0_prk |
                         wakebus_3_prd == iq_1_0_prk |
                         wakebus_4_prd == iq_1_0_prk |
-                        wakebus_5_prd == iq_1_0_prk) | iq_1_0_rkRdy);
+                        wakebus_5_prd == iq_1_0_prk);
       end
     end
 
@@ -1581,12 +1580,12 @@ module IssueQueue(
       iq_1_1_rjRdy <= 1'b0;
     end
     else begin
-      iq_1_1_rjRdy <= iq_1_1_instexi & ((wakebus_0_prd == iq_1_1_prj |
+      iq_1_1_rjRdy <= iq_1_1_instexi & (wakebus_0_prd == iq_1_1_prj |
                       wakebus_1_prd == iq_1_1_prj |
                       wakebus_2_prd == iq_1_1_prj |
                       wakebus_3_prd == iq_1_1_prj |
                       wakebus_4_prd == iq_1_1_prj |
-                      wakebus_5_prd == iq_1_1_prj) | iq_1_1_rjRdy);
+                      wakebus_5_prd == iq_1_1_prj);
     end
   end
 
@@ -1604,12 +1603,12 @@ module IssueQueue(
       iq_1_1_rkRdy <= 1'b0;
     end
     else begin
-      iq_1_1_rkRdy <= iq_1_1_instexi & ((wakebus_0_prd == iq_1_1_prk |
+      iq_1_1_rkRdy <= iq_1_1_instexi & (wakebus_0_prd == iq_1_1_prk |
                       wakebus_1_prd == iq_1_1_prk |
                       wakebus_2_prd == iq_1_1_prk |
                       wakebus_3_prd == iq_1_1_prk |
                       wakebus_4_prd == iq_1_1_prk |
-                      wakebus_5_prd == iq_1_1_prk) | iq_1_1_rkRdy);
+                      wakebus_5_prd == iq_1_1_prk);
     end
   end
 
@@ -1778,12 +1777,12 @@ module IssueQueue(
         iq_1_2_rjRdy <= 1'b0;
       end
       else begin
-        iq_1_2_rjRdy <= iq_1_2_instexi & ((wakebus_0_prd == iq_1_2_prj |
+        iq_1_2_rjRdy <= iq_1_2_instexi & (wakebus_0_prd == iq_1_2_prj |
                         wakebus_1_prd == iq_1_2_prj |
                         wakebus_2_prd == iq_1_2_prj |
                         wakebus_3_prd == iq_1_2_prj |
                         wakebus_4_prd == iq_1_2_prj |
-                        wakebus_5_prd == iq_1_2_prj) | iq_1_2_rjRdy);
+                        wakebus_5_prd == iq_1_2_prj);
       end
     end
 
@@ -1801,12 +1800,12 @@ module IssueQueue(
         iq_1_2_rkRdy <= 1'b0;
       end
       else begin
-          iq_1_2_rkRdy <= iq_1_2_instexi & ((wakebus_0_prd == iq_1_2_prk |
+        iq_1_2_rkRdy <= iq_1_2_instexi & (wakebus_0_prd == iq_1_2_prk |
                         wakebus_1_prd == iq_1_2_prk |
                         wakebus_2_prd == iq_1_2_prk |
                         wakebus_3_prd == iq_1_2_prk |
                         wakebus_4_prd == iq_1_2_prk |
-                        wakebus_5_prd == iq_1_2_prk) | iq_1_2_rkRdy);
+                        wakebus_5_prd == iq_1_2_prk);
       end
     end
 
@@ -1973,12 +1972,12 @@ module IssueQueue(
         iq_1_3_rjRdy <= 1'b0;
       end
       else begin
-         iq_1_3_rjRdy <= iq_1_3_instexi & ((wakebus_0_prd == iq_1_3_prj |
+        iq_1_3_rjRdy <= iq_1_3_instexi & (wakebus_0_prd == iq_1_3_prj |
                         wakebus_1_prd == iq_1_3_prj |
                         wakebus_2_prd == iq_1_3_prj |
                         wakebus_3_prd == iq_1_3_prj |
                         wakebus_4_prd == iq_1_3_prj |
-                        wakebus_5_prd == iq_1_3_prj) | iq_1_3_rjRdy);
+                        wakebus_5_prd == iq_1_3_prj);
       end
     end
 
@@ -1996,12 +1995,12 @@ module IssueQueue(
         iq_1_3_rkRdy <= 1'b0;
       end
       else begin
-       iq_1_3_rkRdy <= iq_1_3_instexi & ((wakebus_0_prd == iq_1_3_prk |
+        iq_1_3_rkRdy <= iq_1_3_instexi & (wakebus_0_prd == iq_1_3_prk |
                         wakebus_1_prd == iq_1_3_prk |
                         wakebus_2_prd == iq_1_3_prk |
                         wakebus_3_prd == iq_1_3_prk |
                         wakebus_4_prd == iq_1_3_prk |
-                        wakebus_5_prd == iq_1_3_prk) | iq_1_3_rkRdy);
+                        wakebus_5_prd == iq_1_3_prk);
       end
     end
 
@@ -2072,12 +2071,12 @@ module IssueQueue(
         iq_1_4_rjRdy <= 1'b0;
       end
       else begin
-        iq_1_4_rjRdy <= iq_1_4_instexi & ((wakebus_0_prd == iq_1_4_prj |
+        iq_1_4_rjRdy <= iq_1_4_instexi & (wakebus_0_prd == iq_1_4_prj |
                         wakebus_1_prd == iq_1_4_prj |
                         wakebus_2_prd == iq_1_4_prj |
                         wakebus_3_prd == iq_1_4_prj |
                         wakebus_4_prd == iq_1_4_prj |
-                        wakebus_5_prd == iq_1_4_prj) | iq_1_4_rjRdy);
+                        wakebus_5_prd == iq_1_4_prj);
       end
     end
 
@@ -2095,12 +2094,12 @@ module IssueQueue(
         iq_1_4_rkRdy <= 1'b0;
       end
       else begin
-         iq_1_4_rkRdy <= iq_1_4_instexi & ((wakebus_0_prd == iq_1_4_prk |
+        iq_1_4_rkRdy <= iq_1_4_instexi & (wakebus_0_prd == iq_1_4_prk |
                         wakebus_1_prd == iq_1_4_prk |
                         wakebus_2_prd == iq_1_4_prk |
                         wakebus_3_prd == iq_1_4_prk |
                         wakebus_4_prd == iq_1_4_prk |
-                        wakebus_5_prd == iq_1_4_prk) | iq_1_4_rkRdy);
+                        wakebus_5_prd == iq_1_4_prk);
       end
     end
 
@@ -2298,12 +2297,12 @@ module IssueQueue(
         iq_2_0_rjRdy <= 1'b0;
       end
       else begin
-        iq_2_0_rjRdy <= iq_2_0_instexi & ((wakebus_0_prd == iq_2_0_prj |
+        iq_2_0_rjRdy <= iq_2_0_instexi & (wakebus_0_prd == iq_2_0_prj |
                         wakebus_1_prd == iq_2_0_prj |
                         wakebus_2_prd == iq_2_0_prj |
                         wakebus_3_prd == iq_2_0_prj |
                         wakebus_4_prd == iq_2_0_prj |
-                        wakebus_5_prd == iq_2_0_prj) | iq_2_0_rjRdy);
+                        wakebus_5_prd == iq_2_0_prj);
       end
     end
 
@@ -2321,12 +2320,12 @@ module IssueQueue(
         iq_2_0_rkRdy <= 1'b0;
       end
       else begin
-        iq_2_0_rkRdy <= iq_2_0_instexi & ((wakebus_0_prd == iq_2_0_prk |
+        iq_2_0_rkRdy <= iq_2_0_instexi & (wakebus_0_prd == iq_2_0_prk |
                         wakebus_1_prd == iq_2_0_prk |
                         wakebus_2_prd == iq_2_0_prk |
                         wakebus_3_prd == iq_2_0_prk |
                         wakebus_4_prd == iq_2_0_prk |
-                        wakebus_5_prd == iq_2_0_prk) | iq_2_0_rkRdy);
+                        wakebus_5_prd == iq_2_0_prk);
       end
     end
 
@@ -2463,12 +2462,12 @@ module IssueQueue(
         iq_2_1_rjRdy <= 1'b0;
       end
       else begin
-        iq_2_1_rjRdy <= iq_2_1_instexi & ((wakebus_0_prd == iq_2_1_prj |
+        iq_2_1_rjRdy <= iq_2_1_instexi & (wakebus_0_prd == iq_2_1_prj |
                         wakebus_1_prd == iq_2_1_prj |
                         wakebus_2_prd == iq_2_1_prj |
                         wakebus_3_prd == iq_2_1_prj |
                         wakebus_4_prd == iq_2_1_prj |
-                        wakebus_5_prd == iq_2_1_prj) | iq_2_1_rjRdy);
+                        wakebus_5_prd == iq_2_1_prj);
       end
     end
 
@@ -2486,12 +2485,12 @@ module IssueQueue(
         iq_2_1_rkRdy <= 1'b0;
       end
       else begin
-        iq_2_1_rkRdy <= iq_2_1_instexi & ((wakebus_0_prd == iq_2_1_prk |
+        iq_2_1_rkRdy <= iq_2_1_instexi & (wakebus_0_prd == iq_2_1_prk |
                         wakebus_1_prd == iq_2_1_prk |
                         wakebus_2_prd == iq_2_1_prk |
                         wakebus_3_prd == iq_2_1_prk |
                         wakebus_4_prd == iq_2_1_prk |
-                        wakebus_5_prd == iq_2_1_prk) | iq_2_1_rkRdy);
+                        wakebus_5_prd == iq_2_1_prk);
       end
     end
 
@@ -2658,12 +2657,12 @@ module IssueQueue(
         iq_2_2_rjRdy <= 1'b0;
       end
       else begin
-        iq_2_2_rjRdy <= iq_2_2_instexi & ((wakebus_0_prd == iq_2_2_prj |
+        iq_2_2_rjRdy <= iq_2_2_instexi & (wakebus_0_prd == iq_2_2_prj |
                         wakebus_1_prd == iq_2_2_prj |
                         wakebus_2_prd == iq_2_2_prj |
                         wakebus_3_prd == iq_2_2_prj |
                         wakebus_4_prd == iq_2_2_prj |
-                        wakebus_5_prd == iq_2_2_prj) | iq_2_2_rjRdy);
+                        wakebus_5_prd == iq_2_2_prj);
       end
     end
 
@@ -2681,12 +2680,12 @@ module IssueQueue(
         iq_2_2_rkRdy <= 1'b0;
       end
       else begin
-        iq_2_2_rkRdy <= iq_2_2_instexi & ((wakebus_0_prd == iq_2_2_prk |
+        iq_2_2_rkRdy <= iq_2_2_instexi & (wakebus_0_prd == iq_2_2_prk |
                         wakebus_1_prd == iq_2_2_prk |
                         wakebus_2_prd == iq_2_2_prk |
                         wakebus_3_prd == iq_2_2_prk |
                         wakebus_4_prd == iq_2_2_prk |
-                        wakebus_5_prd == iq_2_2_prk) | iq_2_2_rkRdy);
+                        wakebus_5_prd == iq_2_2_prk);
       end
     end
 
@@ -2854,12 +2853,12 @@ module IssueQueue(
         iq_2_3_rjRdy <= 1'b0;
       end
       else begin
-        iq_2_3_rjRdy <= iq_2_3_instexi & ((wakebus_0_prd == iq_2_3_prj |
+        iq_2_3_rjRdy <= iq_2_3_instexi & (wakebus_0_prd == iq_2_3_prj |
                         wakebus_1_prd == iq_2_3_prj |
                         wakebus_2_prd == iq_2_3_prj |
                         wakebus_3_prd == iq_2_3_prj |
                         wakebus_4_prd == iq_2_3_prj |
-                        wakebus_5_prd == iq_2_3_prj) | iq_2_3_rjRdy);
+                        wakebus_5_prd == iq_2_3_prj);
       end
     end
 
@@ -2877,12 +2876,12 @@ module IssueQueue(
         iq_2_3_rkRdy <= 1'b0;
       end
       else begin
-         iq_2_3_rkRdy <= iq_2_3_instexi & ((wakebus_0_prd == iq_2_3_prk |
+        iq_2_3_rkRdy <= iq_2_3_instexi & (wakebus_0_prd == iq_2_3_prk |
                         wakebus_1_prd == iq_2_3_prk |
                         wakebus_2_prd == iq_2_3_prk |
                         wakebus_3_prd == iq_2_3_prk |
                         wakebus_4_prd == iq_2_3_prk |
-                        wakebus_5_prd == iq_2_3_prk) | iq_2_3_rkRdy);
+                        wakebus_5_prd == iq_2_3_prk);
       end
     end
 
@@ -3004,6 +3003,7 @@ module IssueQueue(
         iq_2_3_rdVld <= alu_enq_2_rdVld;
         iq_2_3_rjVld <= alu_enq_2_rjVld; 
         iq_2_3_rkVld <= alu_enq_2_rkVld; 
+        iq_2_3_imm <= alu_enq_2_imm;
         // iq_2_3_bdbIdx_qidx <= alu_enq_2_bdbIdx_qidx; 
         // iq_2_3_bdbIdx_offset <= alu_enq_2_bdbIdx_offset; 
         // iq_2_3_bdbIdx_qidx <= alu_enq_2_bdbIdx_qidx;
@@ -3049,12 +3049,12 @@ module IssueQueue(
         iq_2_4_rjRdy <= 1'b0;
       end
       else begin
-        iq_2_4_rjRdy <= iq_2_4_instexi & ((wakebus_0_prd == iq_2_4_prj |
+        iq_2_4_rjRdy <= iq_2_4_instexi & (wakebus_0_prd == iq_2_4_prj |
                         wakebus_1_prd == iq_2_4_prj |
                         wakebus_2_prd == iq_2_4_prj |
                         wakebus_3_prd == iq_2_4_prj |
                         wakebus_4_prd == iq_2_4_prj |
-                        wakebus_5_prd == iq_2_4_prj) | iq_2_4_rjRdy);
+                        wakebus_5_prd == iq_2_4_prj);
       end
     end
 
@@ -3072,12 +3072,12 @@ module IssueQueue(
         iq_2_4_rkRdy <= 1'b0;
       end
       else begin
-        iq_2_4_rkRdy <= iq_2_4_instexi & ((wakebus_0_prd == iq_2_4_prk |
+        iq_2_4_rkRdy <= iq_2_4_instexi & (wakebus_0_prd == iq_2_4_prk |
                         wakebus_1_prd == iq_2_4_prk |
                         wakebus_2_prd == iq_2_4_prk |
                         wakebus_3_prd == iq_2_4_prk |
                         wakebus_4_prd == iq_2_4_prk |
-                        wakebus_5_prd == iq_2_4_prk) | iq_2_4_rkRdy);
+                        wakebus_5_prd == iq_2_4_prk);
       end
     end
 
@@ -3198,6 +3198,7 @@ module IssueQueue(
         iq_2_4_rdVld <= alu_enq_2_rdVld;
         iq_2_4_rjVld <= alu_enq_2_rjVld; 
         iq_2_4_rkVld <= alu_enq_2_rkVld; 
+        iq_2_4_imm <= alu_enq_2_imm;
         // iq_2_4_bdbIdx_qidx <= alu_enq_2_bdbIdx_qidx; 
         // iq_2_4_bdbIdx_offset <= alu_enq_2_bdbIdx_offset; 
         // iq_2_4_bdbIdx_qidx <= alu_enq_2_bdbIdx_qidx; 

@@ -221,7 +221,6 @@ module LSPipeline(
 
     always @ (posedge clock)    begin
         if(reset)   begin
-            cal_inst_valid <= 1'b0;
             cal_prj <= `Preg_FL_Width'b0;
             cal_prk <= `Preg_FL_Width'b0;
             cal_prd <= `Preg_FL_Width'b0;
@@ -240,7 +239,6 @@ module LSPipeline(
             cal_pc <= 32'b0;
         end
         else if(flush)  begin
-            cal_inst_valid <= 1'b0;
             cal_prj <= `Preg_FL_Width'b0;
             cal_prk <= `Preg_FL_Width'b0;
             cal_prd <= `Preg_FL_Width'b0;
@@ -259,7 +257,6 @@ module LSPipeline(
             cal_pc <= 32'b0;
         end
         else if(  ~miss & (rf_op[19] | stfulln) & rf_inst_valid & fulln) begin
-            cal_inst_valid <= rf_inst_valid;
             cal_prj <= rf_prj;
             cal_prk <= rf_prk;
             cal_prd <= rf_prd;
@@ -278,6 +275,18 @@ module LSPipeline(
             cal_pc <= rf_pc;
         end  
       
+    end
+
+    always @ (posedge clock)    begin
+        if(reset) begin
+            cal_inst_valid <= 1'b0;
+        end
+        else if(flush) begin
+            cal_inst_valid <= 1'b0;
+        end
+        else begin
+            cal_inst_valid <= rf_inst_valid;
+        end
     end
 
 

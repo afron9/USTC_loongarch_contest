@@ -15,9 +15,9 @@ module dcache_FSM_for_commit (
   output logic [1:0]  index_sel,
   output logic [1:0]  index_sel_for_read,
   output logic        bram_enable,
-  output logic        fake_miss,
   output logic        clear_dirty,
   output logic        handling_index_s2,
+  output logic        fake_miss1,
   output logic        former_handling_index_s2
 );
 
@@ -36,7 +36,7 @@ module dcache_FSM_for_commit (
   assign index_sel_for_read[0] = (cs == CLEAR_MISS);
   assign index_sel_for_read[1] = (cs == REFILL) | clear_miss;
   assign bram_enable = ~((cs == REFILL & ~refill_enable) | (cs == REPLACE & ~replace_enable));
-  assign fake_miss = (cs == CLEAR_MISS) || (cs == HANDLE_INDEX_S2);
+  assign fake_miss1 = (cs == CLEAR_MISS);
   assign clear_dirty = (cs == REPLACE & ~replace_enable);
   assign handling_index_s2 = (cs == HANDLE_INDEX_S2);
 
@@ -91,7 +91,7 @@ module dcache_FSM_for_commit (
       end 
       REPLACE: begin
         if (replace_enable) begin
-          if (uncache | cacop_en) ns = IDLE;
+          if (uncache | cacop_en) ns = CLEAR_MISS;
           else ns = REFILL;
         end
         else ns = REPLACE;

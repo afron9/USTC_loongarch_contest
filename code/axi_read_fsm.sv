@@ -61,10 +61,10 @@ module axi_read_fsm (
     if (!rstn) cs <= IDLE;
     else cs <= ns;
 
-    if (!rstn | cs == IDLE) counter_d <= 0; 
+    if (!rstn | cs == IDLE) counter_d <= 2'b00; 
     else if (rvalid && cs == D_R) counter_d <= counter_d + 1;
 
-    if (!rstn | cs == IDLE) counter_i <= 0; 
+    if (!rstn | cs == IDLE) counter_i <= 4'b0000; 
     else if (rvalid && cs == I_R) counter_i <= counter_i + 1;
   end
 
