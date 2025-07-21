@@ -5,3 +5,5 @@
 3. PRF是否采用Cluster结构
 4. 感觉Cluster的旁路网络可以显著降低复杂性，是否采用？
 5. DCache有几个写、读端口？
+6. ICache有几个读端口？怎么读出多个数据？
+7. Ibar和Dbar指令怎么处理？

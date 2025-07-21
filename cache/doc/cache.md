@@ -2,41 +2,41 @@
 
 IDLE：空闲状态
 
-CACOP：用于处理CACOP而独立划分的状态
+REPLACE：将一个cache行通过AXI写入主存
 
-LOOK_UP：查找cache，判断是否匹配
+REFILL：通过AXI从主存读一个cache行出来
 
-REPLACE：与axi写地址通道交互，传输脏数据地址
+CLEAR_MISS：将MISS信号清除，并把INDEX_S2传入cache流水
 
-REPLACE_DATA：与axi写数据通道交互，传输脏数据
-
-REFILL：与axi读地址通道交互，传输cache需要的数据的地址
-
-REFILL_DATA：与axi读数据通道交互，传输cache需要的数据
+HANDLE_INDEX_S2：处理INDEX_S2，cache流水将在下个周期给出INDEX_S2的MISS信号或者数据
 
 ## 模块组成
 
-tagV表，data表：bram实现
 
-dirty表，use表：寄存器堆实现
+|       | LOOK_UP        | Hit Write            | Replace          | Refill                 |
+| ----- | -------------- | -------------------- | ---------------- | ---------------------- |
+| tagV  | 读所有路       | ——                 | 读待替换路       | 更新待替换路           |
+| Data  | 读所有路的局部 | 更新命中路的局部     | 读待替换路       | 更新待替换路           |
+| Dirty | ——           | 更新命中路           | 读待替换路的全部 | 更新待替换路的全部     |
+| Use   | ——           | 命中路置1，另一个置0 | 读全部           | 待替换路置1，另一个置0 |
+|       |                |                      |                  |                        |
 
-request buffer：将请求信息保存下来
+! [[input_resourse.png]]
 
-miss buffer：记录缺失cache行准备要替换的路信息，以及已经从AXI总线返回了几个32位数据
+## 操作dcache的cacop
 
-write buffer：内部维护状态机，在写操作命中cache时启动，寄存要写入的way、index、offset和wdata，然后使用寄存后的值写入cache中
+当cacop到达dcache时，将其视为一条普通的store指令送给storebuffer，在storebuffer中打上cacop的标记，每当storebuffer接受commit信号时，检测当前指令是否被打上了cacop标记，如果被打上了标记，则拉高handling_cacop，此时不再接收commit和enq_valid，等待cacop前面的store指令以及自身完全写入内存时，由dcache发送cacop_finish给storebuffer，storebuffer将handling_cacop拉低，重新开始接收commit和enq_valid
 
-tag compare数据通路
+## 原子访存指令
 
-data select数据通路
+LL.W当作一条普通的load指令执行，SC.W在入队时即接收llbit_value，出队时仍然需要放入cache流水线，但是不执行任何操作，当这个条指令从流水线流出来时，发出信号sc_w_failure
 
-refresh use数据通路
+## 异常抛出时机
 
+地址非对齐异常均在给出地址当周期抛出，异常的store指令无需进入storebuffer
 
-|       | LOOK_UP      | Hit Write   | Replace  | Refill       |
-| ----- | ------------ | ----------- | -------- | ------------ |
-| tagV  | 读所有路         | ——          | 读待替换路    | 更新待替换路       |
-| Data  | 读所有路的局部      | 更新命中路的局部    | 读待替换路    | 更新待替换路       |
-| Dirty | ——           | 更新命中路       | 读待替换路的全部 | 更新待替换路的全部    |
-| Use   | ——           | 命中路置1，另一个置0 | 读全部      | 待替换路置1，另一个置0 |
-![[input_resourse.png]]
+## 潜在的优化
+
+将store推测通道和load推测通道分离
+
+将tag表和V表分离

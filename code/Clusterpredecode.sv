@@ -1,0 +1,305 @@
+`timescale 1ns / 1ps
+//////////////////////////////////////////////////////////////////////////////////
+// Company: 
+// Engineer: 
+// 
+// Create Date: 2025/06/03 00:01:19
+// Design Name: 
+// Module Name: Clusterpredecode
+// Project Name: 
+// Target Devices: 
+// Tool Versions: 
+// Description: 
+// 
+// Dependencies: 
+// 
+// Revision:
+// Revision 0.01 - File Created
+// Additional Comments:
+// 
+//////////////////////////////////////////////////////////////////////////////////
+`include "defs.vh"
+
+module Clusterpredecode(
+  input logic clock,
+  input logic reset,
+    //Icache interface
+    input logic r_cache_valid,
+    input logic miss,
+    input logic flush,
+    input  logic [31:0] pc,
+    input logic [31:0] inst_0,
+    input logic [31:0] inst_1,
+    input logic [31:0] inst_2,
+    input logic [31:0] inst_3,
+    output logic flush_pre,
+    output logic [31:0] pre_dest,
+
+    // Fetch_Queue interface
+    output logic [`Fetch_Queue_Width-1:0] fq_data_0,
+    output logic [`Fetch_Queue_Width-1:0] fq_data_1,
+    output logic [`Fetch_Queue_Width-1:0] fq_data_2,
+    output logic [`Fetch_Queue_Width-1:0] fq_data_3,
+    input logic enq_ready,  //未满
+     //申请入队
+    output logic enq_valid_0,  
+    output logic enq_valid_1,
+    output logic enq_valid_2,
+    output logic enq_valid_3,
+    output logic stall_fq
+    );
+
+    logic enq_valid;
+
+    assign enq_valid = enq_valid_0 | enq_valid_1 | enq_valid_2 | enq_valid_3;
+    logic r_cache_valid_0;
+    logic r_cache_valid_1;
+    logic r_cache_valid_2;
+    logic r_cache_valid_3;
+
+    logic is_b_0;
+    logic is_b_1;
+    logic is_b_2;
+    logic is_b_3;
+
+    logic [31:0] pre_dest_0;
+    logic [31:0] pre_dest_1;
+    logic [31:0] pre_dest_2;
+    logic [31:0] pre_dest_3;
+
+    logic inst_valid_0;
+    logic inst_valid_1;
+    logic inst_valid_2;
+    logic inst_valid_3;
+
+    logic [3:0] counter;
+    logic counter_bit_0;
+    logic counter_bit_1;
+    logic counter_bit_2;
+    logic counter_bit_3;
+
+    logic [3:0] enqPtr_0;
+    logic [3:0] enqPtr_1;
+    logic [3:0] enqPtr_2;
+    logic [3:0] enqPtr_3;
+
+    logic [3:0] casez_tmp;
+    logic [3:0] casez_tmp_0;
+    logic [3:0] casez_tmp_1;
+    logic [3:0] casez_tmp_2;
+
+    logic enq_valid_pre_0;
+    logic enq_valid_pre_1;
+    logic enq_valid_pre_2;
+    logic enq_valid_pre_3;
+
+    logic [`Fetch_Queue_Width-1:0] pre_data_0;
+    logic [`Fetch_Queue_Width-1:0] pre_data_1;
+    logic [`Fetch_Queue_Width-1:0] pre_data_2;
+    logic [`Fetch_Queue_Width-1:0] pre_data_3;
+
+    // true request to the fetch queue
+    assign counter_bit_0 = enq_valid_pre_0 | enq_valid_pre_1 | enq_valid_pre_2 | enq_valid_pre_3;
+    assign counter_bit_1 = (enq_valid_pre_3 & enq_valid_pre_2) | 
+                              (enq_valid_pre_1 & enq_valid_pre_0) |
+                              (enq_valid_pre_3 & enq_valid_pre_0) |
+                              (enq_valid_pre_3 & enq_valid_pre_1) | 
+                              (enq_valid_pre_2 & enq_valid_pre_0) |
+                              (enq_valid_pre_2 & enq_valid_pre_1);
+    assign counter_bit_2 = (enq_valid_pre_3 & enq_valid_pre_2 & enq_valid_pre_0) |
+                            (enq_valid_pre_3 & enq_valid_pre_2 & enq_valid_pre_1) |
+                            (enq_valid_pre_3 & enq_valid_pre_1 & enq_valid_pre_0) |
+                            (enq_valid_pre_2 & enq_valid_pre_1 & enq_valid_pre_0);
+    assign counter_bit_3 = enq_valid_pre_3 & enq_valid_pre_2 & enq_valid_pre_1 & enq_valid_pre_0;
+
+    assign enq_valid_0 = (enqPtr_0[0] & counter_bit_0) | 
+                         (enqPtr_1[0] & counter_bit_1) | 
+                         (enqPtr_2[0] & counter_bit_2) | 
+                         (enqPtr_3[0] & counter_bit_3);
+    assign enq_valid_1 = (enqPtr_0[1] & counter_bit_0) | 
+                         (enqPtr_1[1] & counter_bit_1) | 
+                         (enqPtr_2[1] & counter_bit_2) | 
+                         (enqPtr_3[1] & counter_bit_3);
+    assign enq_valid_2 = (enqPtr_0[2] & counter_bit_0) | 
+                         (enqPtr_1[2] & counter_bit_1) | 
+                         (enqPtr_2[2] & counter_bit_2) | 
+                         (enqPtr_3[2] & counter_bit_3);
+    assign enq_valid_3 = (enqPtr_0[3] & counter_bit_0) | 
+                         (enqPtr_1[3] & counter_bit_1) | 
+                         (enqPtr_2[3] & counter_bit_2) | 
+                         (enqPtr_3[3] & counter_bit_3);
+
+    always @ (*) begin
+      casez(counter)
+      4'b0000 : 
+      casez_tmp = enqPtr_0;
+      4'b0001 :
+      casez_tmp = {enqPtr_0[2:0], enqPtr_0[3]};
+      4'b0011 :
+      casez_tmp = {enqPtr_0[1:0], enqPtr_0[3:2]};
+      4'b0111 :
+      casez_tmp = {enqPtr_0[0], enqPtr_0[3:1]};
+      default :
+      casez_tmp = enqPtr_0;
+      endcase
+    end
+
+    always @ (*) begin
+      casez(counter)
+      4'b0000 : 
+      casez_tmp_0 = enqPtr_1;
+      4'b0001 :
+      casez_tmp_0 = {enqPtr_1[2:0], enqPtr_1[3]};
+      4'b0011 :
+      casez_tmp_0 = {enqPtr_1[1:0], enqPtr_1[3:2]};
+      4'b0111 :
+      casez_tmp_0 = {enqPtr_1[0], enqPtr_1[3:1]};
+      default :
+      casez_tmp_0 = enqPtr_1;
+      endcase
+    end
+
+    always @ (*) begin
+      casez(counter)
+      4'b0000 : 
+      casez_tmp_1 = enqPtr_2;
+      4'b0001 :
+      casez_tmp_1 = {enqPtr_2[2:0], enqPtr_2[3]};
+      4'b0011 :
+      casez_tmp_1 = {enqPtr_2[1:0], enqPtr_2[3:2]};
+      4'b0111 :
+      casez_tmp_1 = {enqPtr_2[0], enqPtr_2[3:1]};
+      default :
+      casez_tmp_1 = enqPtr_2;
+      endcase
+    end
+
+    always @ (*) begin
+      casez(counter)
+      4'b0000 : 
+      casez_tmp_2 = enqPtr_3;
+      4'b0001 :
+      casez_tmp_2 = {enqPtr_3[2:0], enqPtr_3[3]};
+      4'b0011 :
+      casez_tmp_2 = {enqPtr_3[1:0], enqPtr_3[3:2]};
+      4'b0111 :
+      casez_tmp_2 = {enqPtr_3[0], enqPtr_3[3:1]};
+      default :
+      casez_tmp_2 = enqPtr_3;
+      endcase
+    end
+
+    always @ (posedge clock) begin
+      if(reset) begin
+        enqPtr_0 <= 4'b0001;
+        enqPtr_1 <= 4'b0010;
+        enqPtr_2 <= 4'b0100;
+        enqPtr_3 <= 4'b1000;
+      end
+      else if(flush) begin
+        enqPtr_0 <= 4'b0001;
+        enqPtr_1 <= 4'b0010;
+        enqPtr_2 <= 4'b0100;
+        enqPtr_3 <= 4'b1000;
+      end
+      else begin
+        if(enq_ready & enq_valid) begin
+          enqPtr_0 <=casez_tmp;
+          enqPtr_1 <=casez_tmp_0;
+          enqPtr_2 <=casez_tmp_1;
+          enqPtr_3 <=casez_tmp_2;
+        end
+      end
+      end
+
+
+
+
+
+    assign counter = {counter_bit_3, counter_bit_2, counter_bit_1, counter_bit_0};
+
+
+
+    assign r_cache_valid_0 = r_cache_valid && !miss && !flush &&((pc[3:0] == 4'b0000));
+    assign r_cache_valid_1 = r_cache_valid && !miss && !flush &&((pc[3:0] == 4'b0000) || (pc[3:0] == 4'b0100) ); 
+    assign r_cache_valid_2 = r_cache_valid && !miss && !flush &&((pc[3:0] == 4'b0000) || (pc[3:0] == 4'b0100) || (pc[3:0] == 4'b1000));
+    assign r_cache_valid_3 = r_cache_valid && !miss && !flush;
+
+    assign enq_valid_pre_0 = inst_valid_0 ;
+    assign enq_valid_pre_1 = inst_valid_1  & (~inst_valid_0 | ~is_b_0);
+    assign enq_valid_pre_2 = inst_valid_2  & (~inst_valid_0 | ~is_b_0) & (~inst_valid_1 | ~is_b_1);
+    assign enq_valid_pre_3 = inst_valid_3  & (~inst_valid_0 | ~is_b_0) & (~inst_valid_1 | ~is_b_1) & (~inst_valid_2 | ~is_b_2);  
+
+    assign flush_pre = (enq_valid_pre_0 & is_b_0) | (enq_valid_pre_1 & is_b_1) | 
+                       (enq_valid_pre_2 & is_b_2);
+    
+    
+    assign pre_dest = enq_valid_pre_0 & is_b_0 ? pre_dest_0 :
+                      enq_valid_pre_1 & is_b_1 ? pre_dest_1 :
+                      enq_valid_pre_2 & is_b_2 ? pre_dest_2 :
+                      enq_valid_pre_3 & is_b_3 ? pre_dest_3 : 32'b0;
+
+    assign stall_fq = !enq_ready && (enq_valid_0 | enq_valid_1 | enq_valid_2 | enq_valid_3);
+
+    predecode  predecode_inst_0 (
+        .pc(pc),
+        .inst(inst_0),
+        .r_cache_valid(r_cache_valid_0),
+        .msg(pre_data_0),
+        .is_b(is_b_0),
+        .pre_dest(pre_dest_0),
+        .inst_valid(inst_valid_0)
+      );
+
+      predecode  predecode_inst_1 (
+        .pc({pc[31:4], 4'b0100}), // pc + 4
+        .inst(inst_1),
+        .r_cache_valid(r_cache_valid_1),
+        .msg(pre_data_1),
+        .is_b(is_b_1),
+        .pre_dest(pre_dest_1),
+        .inst_valid(inst_valid_1)
+      );
+
+      predecode  predecode_inst_2 (
+    .pc({pc[31:4],4'b1000}),      //pc + 8
+    .inst(inst_2),
+    .r_cache_valid(r_cache_valid_2),
+    .msg(pre_data_2),
+    .is_b(is_b_2),
+    .pre_dest(pre_dest_2),
+    .inst_valid(inst_valid_2)
+  );
+
+  predecode  predecode_inst_3 (
+    .pc({pc[31:4],4'b1100}),  //pc + 12
+    .inst(inst_3),
+    .r_cache_valid(r_cache_valid_3),
+    .msg(pre_data_3),
+    .is_b(is_b_3),
+    .pre_dest(pre_dest_3),
+    .inst_valid(inst_valid_3)
+  );
+
+  assign fq_data_0 =  {`Fetch_Queue_Width{enqPtr_0[0]}} & pre_data_0 |
+                      {`Fetch_Queue_Width{enqPtr_1[0]}} & pre_data_1 |
+                      {`Fetch_Queue_Width{enqPtr_2[0]}} & pre_data_2 |
+                      {`Fetch_Queue_Width{enqPtr_3[0]}} & pre_data_3;
+  
+  assign fq_data_1 = {`Fetch_Queue_Width{enqPtr_0[1]}} & pre_data_0 |
+                      {`Fetch_Queue_Width{enqPtr_1[1]}} & pre_data_1 |
+                      {`Fetch_Queue_Width{enqPtr_2[1]}} & pre_data_2 |
+                      {`Fetch_Queue_Width{enqPtr_3[1]}} & pre_data_3;
+
+  assign fq_data_2 = {`Fetch_Queue_Width{enqPtr_0[2]}} & pre_data_0 |
+                      {`Fetch_Queue_Width{enqPtr_1[2]}} & pre_data_1 |
+                      {`Fetch_Queue_Width{enqPtr_2[2]}} & pre_data_2 |
+                      {`Fetch_Queue_Width{enqPtr_3[2]}} & pre_data_3;
+
+  assign fq_data_3 = {`Fetch_Queue_Width{enqPtr_0[3]}} & pre_data_0 |
+                      {`Fetch_Queue_Width{enqPtr_1[3]}} & pre_data_1 |
+                      {`Fetch_Queue_Width{enqPtr_2[3]}} & pre_data_2 |
+                      {`Fetch_Queue_Width{enqPtr_3[3]}} & pre_data_3;
+                     
+    
+endmodule
