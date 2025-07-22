@@ -110,7 +110,10 @@ module ClusterFL(
   assign fl_deq_bits_0 = {`Preg_FL_Width{fl_deq_ready_0}} & io_map_deq_bits_0;
   assign fl_deq_bits_1 = {`Preg_FL_Width{fl_deq_ready_1 & ~fl_deq_ready_0}} & io_map_deq_bits_0 |
                           {`Preg_FL_Width{fl_deq_ready_0 & fl_deq_ready_1}} & io_map_deq_bits_1;    
-  assign fl_deq_bits_2 = {`Preg_FL_Width{fl_deq_ready_2 & fl_deq_ready_1 & fl_deq_ready_0}} & io_map_deq_bits_2; 
+  assign fl_deq_bits_2 = {`Preg_FL_Width{fl_deq_ready_2 & fl_deq_ready_1 & fl_deq_ready_0}} & io_map_deq_bits_2|
+                          {`Preg_FL_Width{fl_deq_ready_2 & ((~fl_deq_ready_1 & fl_deq_ready_0) | (fl_deq_ready_1 & ~fl_deq_ready_0))}} & io_map_deq_bits_1 |
+                          {`Preg_FL_Width{fl_deq_ready_2 & ~fl_deq_ready_1 & ~fl_deq_ready_0}} & io_map_deq_bits_0;  
+   
 
   always @ (*) begin
     casez (counter)
@@ -192,15 +195,15 @@ module ClusterFL(
   end
 
 
-  assign fifo_0_deq_ready = deq_Ptr0[0] & fl_deq_ready_0 | 
-                            deq_Ptr1[0] & fl_deq_ready_1 |
-                            deq_Ptr2[0] & fl_deq_ready_2;
-  assign fifo_1_deq_ready = deq_Ptr0[1] & fl_deq_ready_0 | 
-                            deq_Ptr1[1] & fl_deq_ready_1 |
-                            deq_Ptr2[1] & fl_deq_ready_2;
-  assign fifo_2_deq_ready = deq_Ptr0[2] & fl_deq_ready_0 |
-                            deq_Ptr1[2] & fl_deq_ready_1 |
-                            deq_Ptr2[2] & fl_deq_ready_2;                     
+  assign fifo_0_deq_ready = deq_Ptr0[0] & fl_deq_ready_phy_0 | 
+                            deq_Ptr1[0] & fl_deq_ready_phy_1 |
+                            deq_Ptr2[0] & fl_deq_ready_phy_2;
+  assign fifo_1_deq_ready = deq_Ptr0[1] & fl_deq_ready_phy_0 | 
+                            deq_Ptr1[1] & fl_deq_ready_phy_1 |
+                            deq_Ptr2[1] & fl_deq_ready_phy_2;
+  assign fifo_2_deq_ready = deq_Ptr0[2] & fl_deq_ready_phy_0 |
+                            deq_Ptr1[2] & fl_deq_ready_phy_1 |
+                            deq_Ptr2[2] & fl_deq_ready_phy_2;                     
  
 
     FIFO # (
