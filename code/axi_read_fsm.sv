@@ -45,13 +45,21 @@ module axi_read_fsm (
   logic [127:0] d_rdata_buffer;
   logic [511:0] i_rdata_buffer;
 
+  logic d_arlen_buf;
+  //dcache存住arlen的第1位，因为其值只能是11或00
+
+  always @(posedge clk) begin
+    if (! rstn) d_arlen_buf <= 8'b0;
+    else if (d_arready) d_arlen_buf <= d_rlen[1];
+  end
+
   assign araddr = d_read_willing ? d_raddr : i_raddr;
   assign arvalid = d_read_willing | i_read_willing;
   assign arlen = d_read_willing ? d_rlen : i_rlen;
   assign arsize = d_read_willing ? d_rsize : 3'b010;// icache默认32位数据传输
   assign rready = (cs == D_R) || (cs == I_R);
   assign i_rdata = {rdata, i_rdata_buffer[479:0]};
-  assign d_rdata = {rdata, d_rdata_buffer[95:0]};
+  assign d_rdata = d_rlen ? {rdata, d_rdata_buffer[95:0]} : {96'b0, rdata};
   assign i_refill_enable = rlast && (cs == I_R);
   assign d_refill_enable = rlast && (cs == D_R);
   assign i_arready = (cs == I_AR || cs == I_R) && arready;

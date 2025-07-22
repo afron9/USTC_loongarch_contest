@@ -194,7 +194,7 @@ module LSPipeline(
             rf_id <= 9'b0;
             rf_pc <= 32'b0;
         end
-        else if( ~miss & (rf_op[19] | stfulln) & fulln) begin
+        else if( ~miss & (io_op[19] | stfulln) & fulln) begin
             rf_inst_valid <= inst_valid;
             rf_prj <= io_prj;
             rf_prk <= io_prk;

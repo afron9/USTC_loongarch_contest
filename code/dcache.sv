@@ -672,7 +672,7 @@ module dcache #(
 
   assign axi_forbid = use_table_data_buf2_infer[0] ? dirty_table_read_data_infer[1] : dirty_table_read_data_infer[0];
 
-  assign rdata_temp1 = axi_rdata_buf >> {offset_buf2_infer, 3'b000};
+  assign rdata_temp1 = uncache_buf2_infer ? axi_rdata_buf[31:0] : axi_rdata_buf >> {offset_buf2_infer, 3'b000};
   assign rdata_temp2 = index_sel_infer[0] & ~axi_forbid ? rdata_temp1 : rdata_sel_value_buf2;
 
   always @(*) begin

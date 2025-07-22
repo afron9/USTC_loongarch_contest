@@ -54,7 +54,7 @@ module store_buffer (
   logic fulln;  // 非满标志
   logic eptyn;  // 非空标志
 
-  logic full_of_uncommit;
+  // logic full_of_uncommit;
   logic full_of_commit;
 
   logic [7:0] cptr, cptr_next; //指向已成功写入内存的数据项，受finish调控
@@ -123,23 +123,23 @@ module store_buffer (
 
   always @(posedge clk) begin
     if (! rstn) fulln <= 1'b1;
-    else if (flush) fulln <= (~(|(rptr & tptr))) | full_of_uncommit;
+    else if (flush) fulln <= ~full_of_commit;
     else if (real_enq_valid) fulln <= ~(|(cptr_next & tptr_next));
     else if (finish) fulln <= 1'b1;
   end
 
   always @(posedge clk) begin
     if (! rstn) eptyn <= 1'b0;
-    else if (flush) eptyn <= (~(|(hptr & rptr))) | full_of_commit;
+    else if (flush) eptyn <= (~(|(hptr_next & rptr_next))) | full_of_commit;
     else if (deq_ready) eptyn <= ~(|(hptr_next & rptr_next));
     else if (real_commit) eptyn <= 1'b1;
   end
 
-  always @(posedge clk) begin
-    if (! rstn | flush) full_of_uncommit <= 1'b0;
-    else if (real_enq_valid) full_of_uncommit <= (|(rptr_next & tptr_next));
-    else if (real_commit) full_of_uncommit <= 1'b0;
-  end
+  // always @(posedge clk) begin
+  //   if (! rstn | flush) full_of_uncommit <= 1'b0;
+  //   else if (real_enq_valid) full_of_uncommit <= (|(rptr_next & tptr_next));
+  //   else if (real_commit) full_of_uncommit <= 1'b0;
+  // end
 
   always @(posedge clk) begin
     if (! rstn | flush) full_of_commit <= 1'b0;

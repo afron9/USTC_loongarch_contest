@@ -60,7 +60,7 @@ module dcache_FSM_for_infer (
 
   always @(posedge clk) begin
     if (! rstn) read_willing <= 1'b0;
-    else if (ns == REFILL) read_willing <= 1'b1;
+    else if (ns == REFILL & ~have_raised_read_willing) read_willing <= 1'b1;
     else read_willing <= ~lower_read_willing & read_willing;
   end
 
@@ -72,7 +72,7 @@ module dcache_FSM_for_infer (
 
   always @(posedge clk) begin
     if (! rstn) write_willing <= 1'b0;
-    else if (ns == REPLACE) write_willing <= 1'b1;
+    else if (ns == REPLACE & ~have_raised_write_willing) write_willing <= 1'b1;
     else write_willing <= ~lower_write_willing & write_willing;
   end
 
