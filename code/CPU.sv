@@ -1248,7 +1248,7 @@ module CPU(
   logic [127:0] axi_rdata_d, axi_wdata_d;
   logic [511:0] axi_rdata_i, axi_wdata_i;
   logic [31:0] axi_read_addr_d, axi_write_addr_d, axi_read_addr_i, axi_write_addr_i;
-  logic [3:0] read_willing_d, write_willing_d, read_willing_i;
+  logic read_willing_d, write_willing_d, read_willing_i;
   logic i_arready, d_arready;
   logic [2:0] d_rsize, d_wsize;
   logic [7:0] d_rlen, d_wlen, i_rlen;
