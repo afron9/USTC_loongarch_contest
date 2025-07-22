@@ -242,7 +242,7 @@ module Clusterpredecode(
     assign stall_fq = !enq_ready && (enq_valid_0 | enq_valid_1 | enq_valid_2 | enq_valid_3);
 
     predecode  predecode_inst_0 (
-        .pc(pc),
+        .pc({pc[31:4], 4'b0000}), // pc
         .inst(inst_0),
         .r_cache_valid(r_cache_valid_0),
         .msg(pre_data_0),
@@ -281,25 +281,62 @@ module Clusterpredecode(
     .inst_valid(inst_valid_3)
   );
 
-  assign fq_data_0 =  {`Fetch_Queue_Width{enqPtr_0[0]}} & pre_data_0 |
-                      {`Fetch_Queue_Width{enqPtr_1[0]}} & pre_data_1 |
-                      {`Fetch_Queue_Width{enqPtr_2[0]}} & pre_data_2 |
-                      {`Fetch_Queue_Width{enqPtr_3[0]}} & pre_data_3;
+
+  wire [(`Fetch_Queue_Width-1):0] fq_data_0_T;
+  wire [(`Fetch_Queue_Width-1):0] fq_data_1_T;
+  wire [(`Fetch_Queue_Width-1):0] fq_data_2_T;
+  wire [(`Fetch_Queue_Width-1):0] fq_data_3_T;
+  // assign fq_data_0 =  {`Fetch_Queue_Width{enqPtr_0[0]}} & pre_data_0 |
+  //                     {`Fetch_Queue_Width{enqPtr_1[0]}} & pre_data_1 |
+  //                     {`Fetch_Queue_Width{enqPtr_2[0]}} & pre_data_2 |
+  //                     {`Fetch_Queue_Width{enqPtr_3[0]}} & pre_data_3;
   
-  assign fq_data_1 = {`Fetch_Queue_Width{enqPtr_0[1]}} & pre_data_0 |
-                      {`Fetch_Queue_Width{enqPtr_1[1]}} & pre_data_1 |
-                      {`Fetch_Queue_Width{enqPtr_2[1]}} & pre_data_2 |
-                      {`Fetch_Queue_Width{enqPtr_3[1]}} & pre_data_3;
+  // assign fq_data_1 = {`Fetch_Queue_Width{enqPtr_0[1]}} & pre_data_0 |
+  //                     {`Fetch_Queue_Width{enqPtr_1[1]}} & pre_data_1 |
+  //                     {`Fetch_Queue_Width{enqPtr_2[1]}} & pre_data_2 |
+  //                     {`Fetch_Queue_Width{enqPtr_3[1]}} & pre_data_3;
 
-  assign fq_data_2 = {`Fetch_Queue_Width{enqPtr_0[2]}} & pre_data_0 |
-                      {`Fetch_Queue_Width{enqPtr_1[2]}} & pre_data_1 |
-                      {`Fetch_Queue_Width{enqPtr_2[2]}} & pre_data_2 |
-                      {`Fetch_Queue_Width{enqPtr_3[2]}} & pre_data_3;
+  // assign fq_data_2 = {`Fetch_Queue_Width{enqPtr_0[2]}} & pre_data_0 |
+  //                     {`Fetch_Queue_Width{enqPtr_1[2]}} & pre_data_1 |
+  //                     {`Fetch_Queue_Width{enqPtr_2[2]}} & pre_data_2 |
+  //                     {`Fetch_Queue_Width{enqPtr_3[2]}} & pre_data_3;
 
-  assign fq_data_3 = {`Fetch_Queue_Width{enqPtr_0[3]}} & pre_data_0 |
-                      {`Fetch_Queue_Width{enqPtr_1[3]}} & pre_data_1 |
-                      {`Fetch_Queue_Width{enqPtr_2[3]}} & pre_data_2 |
-                      {`Fetch_Queue_Width{enqPtr_3[3]}} & pre_data_3;
-                     
-    
+  // assign fq_data_3 = {`Fetch_Queue_Width{enqPtr_0[3]}} & pre_data_0 |
+  //                     {`Fetch_Queue_Width{enqPtr_1[3]}} & pre_data_1 |
+  //                     {`Fetch_Queue_Width{enqPtr_2[3]}} & pre_data_2 |
+  //                     {`Fetch_Queue_Width{enqPtr_3[3]}} & pre_data_3;
+    assign fq_data_0 =  {`Fetch_Queue_Width{enqPtr_0[0]}} & fq_data_0_T |
+                      {`Fetch_Queue_Width{enqPtr_1[0]}} & fq_data_1_T |
+                      {`Fetch_Queue_Width{enqPtr_2[0]}} & fq_data_2_T |
+                      {`Fetch_Queue_Width{enqPtr_3[0]}} & fq_data_3_T;
+
+  assign fq_data_1 = {`Fetch_Queue_Width{enqPtr_0[1]}} & fq_data_0_T |
+                      {`Fetch_Queue_Width{enqPtr_1[1]}} & fq_data_1_T |
+                      {`Fetch_Queue_Width{enqPtr_2[1]}} & fq_data_2_T |
+                      {`Fetch_Queue_Width{enqPtr_3[1]}} & fq_data_3_T;
+
+  assign fq_data_2 = {`Fetch_Queue_Width{enqPtr_0[2]}} & fq_data_0_T |
+                      {`Fetch_Queue_Width{enqPtr_1[2]}} & fq_data_1_T |
+                      {`Fetch_Queue_Width{enqPtr_2[2]}} & fq_data_2_T |
+                      {`Fetch_Queue_Width{enqPtr_3[2]}} & fq_data_3_T;
+
+  assign fq_data_3 = {`Fetch_Queue_Width{enqPtr_0[3]}} & fq_data_0_T |
+                      {`Fetch_Queue_Width{enqPtr_1[3]}} & fq_data_1_T |
+                      {`Fetch_Queue_Width{enqPtr_2[3]}} & fq_data_2_T |
+                      {`Fetch_Queue_Width{enqPtr_3[3]}} & fq_data_3_T;
+
+  assign fq_data_0_T = {`Fetch_Queue_Width{inst_valid_0}}& pre_data_0|
+                      {`Fetch_Queue_Width{inst_valid_1&(~inst_valid_0)}}& pre_data_1|
+                      {`Fetch_Queue_Width{inst_valid_2&(~inst_valid_0&~inst_valid_1)}}& pre_data_2|
+                      {`Fetch_Queue_Width{inst_valid_3&(~inst_valid_0&~inst_valid_1&~inst_valid_2)}}& pre_data_3;
+  
+  assign fq_data_1_T = {`Fetch_Queue_Width{inst_valid_0&inst_valid_1}}& pre_data_1|
+                      {`Fetch_Queue_Width{inst_valid_2&((inst_valid_0&~inst_valid_1)|(inst_valid_1&~inst_valid_0))}}& pre_data_2|
+                      {`Fetch_Queue_Width{inst_valid_3&((inst_valid_0&~inst_valid_1&~inst_valid_2)|(inst_valid_1&~inst_valid_0&~inst_valid_2)|(inst_valid_2&~inst_valid_0&~inst_valid_1))}}& pre_data_3;
+
+  assign fq_data_2_T = {`Fetch_Queue_Width{inst_valid_0&inst_valid_1&inst_valid_2}}& pre_data_2|
+                      {`Fetch_Queue_Width{inst_valid_3&((inst_valid_0&inst_valid_1&~inst_valid_2)|(~inst_valid_1&inst_valid_0&inst_valid_2)|(inst_valid_2&~inst_valid_0&inst_valid_1))}}& pre_data_3;
+
+  assign fq_data_3_T = {`Fetch_Queue_Width{inst_valid_0&inst_valid_1&inst_valid_2&inst_valid_3}}& pre_data_3;
+
 endmodule
