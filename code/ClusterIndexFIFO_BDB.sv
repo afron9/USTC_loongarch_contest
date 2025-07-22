@@ -92,7 +92,7 @@ module ClusterIndexFIFO_BDB(
     wire IndexFIFO_0_enq_ready;
     wire [31:0] IndexFIFO_0_enq_bits_offset;
     wire [1:0] IndexFIFO_0_enq_bits_predType;
-    wire IndexFIFO_0_enqIdx;
+    wire [5:0]IndexFIFO_0_enqIdx;
     wire IndexFIFO_0_deq_ready;
     wire [31:0] IndexFIFO_0_deq_bits_offset;
     wire [1:0] IndexFIFO_0_deq_bits_predType;
@@ -111,7 +111,7 @@ module ClusterIndexFIFO_BDB(
     wire IndexFIFO_1_enq_ready;
     wire [31:0] IndexFIFO_1_enq_bits_offset;
     wire [1:0] IndexFIFO_1_enq_bits_predType;
-    wire IndexFIFO_1_enqIdx;
+    wire [5:0]IndexFIFO_1_enqIdx;
     wire IndexFIFO_1_deq_ready;
     wire [31:0] IndexFIFO_1_deq_bits_offset;
     wire [1:0] IndexFIFO_1_deq_bits_predType;
@@ -129,7 +129,7 @@ module ClusterIndexFIFO_BDB(
     wire IndexFIFO_2_enq_ready;
     wire [31:0] IndexFIFO_2_enq_bits_offset;
     wire [1:0] IndexFIFO_2_enq_bits_predType;
-    wire IndexFIFO_2_enqIdx;
+    wire [5:0]IndexFIFO_2_enqIdx;
     wire IndexFIFO_2_deq_ready;
     wire [31:0] IndexFIFO_2_deq_bits_offset;
     wire [1:0] IndexFIFO_2_deq_bits_predType;

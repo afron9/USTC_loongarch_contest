@@ -32,7 +32,7 @@ module br_top(
     output  [31:0]wdata,
 
     ////分支预测使用
-    input [31:0]predPc,
+    input [31:0] predPc,
     output  JumpEn,
     output  predFail
     );
