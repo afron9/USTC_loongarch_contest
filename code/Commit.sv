@@ -407,7 +407,7 @@ assign syscall_1_jumpEn = is_syscall_1;
 assign break_1_jumpEn = is_break_1;
 assign branch_1_jumpEn = deq_1_bits_op[18] & deq_1_valid & cmt_deq_bits_predFail;
 
-assign cmt_deq_ready = ~int_jumpEn & branch_0_jumpEn | branch_1_jumpEn;
+assign cmt_deq_ready = (~int_jumpEn & deq_0_bits_op[18] & deq_0_valid) | (deq_1_bits_op[18] & deq_1_valid);
 
 logic ecode;
 logic esubcode;

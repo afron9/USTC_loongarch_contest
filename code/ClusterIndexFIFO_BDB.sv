@@ -389,6 +389,7 @@ module ClusterIndexFIFO_BDB(
     assign enqIdx_2_offset = ({6{enqPtr_2[0]}} & IndexFIFO_0_enqIdx) | 
                             ({6{enqPtr_2[1]}} & IndexFIFO_1_enqIdx) | 
                             ({6{enqPtr_2[2]}} & IndexFIFO_2_enqIdx);
+                            
     assign enqIdx_0_qidx = enqPtr_0;
     assign enqIdx_1_qidx = enqPtr_1;
     assign enqIdx_2_qidx = enqPtr_2;
