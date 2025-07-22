@@ -1234,7 +1234,7 @@ module RAT(
         ratCmt_9 <= cmt_prd_1;
     else if(cmt_rdVld_0 & cmt_rd_0 == 5'h9)
         ratCmt_9 <= cmt_prd_0;
-    if(cmt_rdVld_1 & rd_1 == 5'hA) 
+    if(cmt_rdVld_1 & cmt_rd_1 == 5'hA) 
         ratCmt_10 <= cmt_prd_1;
     else if(cmt_rdVld_0 & cmt_rd_0 == 5'hA)
         ratCmt_10 <= cmt_prd_0;
