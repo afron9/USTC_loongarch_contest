@@ -280,8 +280,8 @@ logic deq_0_bits_nxtCmtEn;
 logic rob_deq_0_valid;
 logic rob_deq_1_valid;
 
-assign deq_0_valid = deq_0_bits_complete & rob_deq_0_valid & ~idle_reg;     //完成+能够出队
-assign deq_1_valid = ~has_int_or_excp_0 & rob_deq_1_valid & deq_1_bits_complete & deq_0_bits_complete & deq_0_bits_nxtCmtEn & ~idle_reg;   //完成+能够出队+上一条允许
+assign deq_0_valid = deq_0_bits_complete & rob_deq_0_valid & ~idle_reg & ~flush;     //完成+能够出队
+assign deq_1_valid = ~has_int_or_excp_0 & rob_deq_1_valid & deq_1_bits_complete & deq_0_bits_complete & deq_0_bits_nxtCmtEn & ~idle_reg & ~flush;   //完成+能够出队+上一条允许
 
 
 
