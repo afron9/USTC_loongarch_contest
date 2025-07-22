@@ -60,8 +60,8 @@ module alu(
 
 
     assign add_1 = src1;
-    assign add_2 = (op[0]) ? src2 : (~src2 + 1); // if op[0] is set, perform addition, otherwise perform subtraction
-    assign {cout, add_out} = add_1 + add_2;
+    assign add_2 = (op[0]) ? {src2[31], src2} : ~src2; // if op[0] is set, perform addition, otherwise perform subtraction
+    assign {cout, add_out} = add_1 + add_2 + (op[0] ? 32'b0 : 32'b1); // add 1 for subtraction to handle two's complement
     assign slt_signed_out[0] = (src1[31] & ~src2[31]) | (~src1[31] & ~src2[31] & add_out[31]) | (src1[31] & src2[31] & add_out[31]);
     assign slt_unsigned_out[31:1] = 31'b0; // zero-extend the result
     assign slt_signed_out[31:1] = 31'b0; // zero-extend the result  
