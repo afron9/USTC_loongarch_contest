@@ -62,6 +62,13 @@ module mycpu_top(
   input logic [1:0] bresp,
   input logic bvalid,
   output logic bready,
+
+      //debug
+    input           break_point,//无需实现功能，仅提供接口即可，输入1’b0
+    input           infor_flag,//无需实现功能，仅提供接口即可，输入1’b0
+    input  [ 4:0]   reg_num,//无需实现功能，仅提供接口即可，输入5’b0
+    output          ws_valid,//无需实现功能，仅提供接口即可
+    output [31:0]   rf_rdata,//无需实现功能，仅提供接口即可
   output logic [31:0] debug_wb_pc,
   output logic [4:0] debug_wb_rf_wnum,
   output logic [31:0] debug_wb_rf_wdata,
