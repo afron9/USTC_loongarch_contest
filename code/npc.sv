@@ -46,7 +46,7 @@ module npc#(parameter initial_addr_next = 32'h1c000000)(
             npc <= npc;
         end
         else begin
-            npc <= npc + 32'h00000010;
+            npc <= {npc[31:4], 4'b0} + 32'h00000010;
         end
     end
 
