@@ -140,25 +140,25 @@ module icache #(
   end
 
   register #(
-    .WIDTH(26+1+1+26-$clog2(I_CACHE_LINE_NUM)+1+1+2+3)
+    .WIDTH(26+1+1+1+2+1+2)
   ) 
   register_1 (
     .clk(clk),
     .rstn(rstn & ~flush),
     .we(~miss & ~stall),
-    .din({vtag, index, exception_ADEF, uncache, victim_tag, cacop_victim_way, cacop_en, cacop_code, offset, valid}),
-    .dout({vtag_buf1, index_buf1, exception_ADEF_buf1, uncache_buf2, victim_tag_buf2, cacop_victim_way_buf1, cacop_en_buf1, cacop_code_buf1, offset_buf1, valid_buf1})
+    .din({vtag, index, exception_ADEF, cacop_victim_way, cacop_en, cacop_code, offset, valid}),
+    .dout({vtag_buf1, index_buf1, exception_ADEF_buf1, cacop_victim_way_buf1, cacop_en_buf1, cacop_code_buf1, offset_buf1, valid_buf1})
   );
 
   register #(
-    .WIDTH(26+1+128+2+2+512+1)
+    .WIDTH(26+1+128+2+2+512+1+26-$clog2(I_CACHE_LINE_NUM)+1)
   )
   register_2 (
     .clk(clk),
     .rstn(rstn & (~flush | miss)),
     .we(~miss & ~stall),
-    .din({ptag_buf1, index_buf1, exception_ADEF_buf1, index_sel[0] ? chosen_read_data_buf2_backup : chosen_read_data, use_info, offset_buf1, victim_line_data, valid_buf1}),
-    .dout({ptag_buf2, index_buf2, exception_ADEF_buf2, chosen_read_data_buf2, use_info_buf2, offset_buf2, victim_line_data_buf2, valid_buf2})
+    .din({ptag_buf1, index_buf1, exception_ADEF_buf1, index_sel[0] ? chosen_read_data_buf2_backup : chosen_read_data, use_info, offset_buf1, victim_line_data, valid_buf1, victim_tag, uncache}),
+    .dout({ptag_buf2, index_buf2, exception_ADEF_buf2, chosen_read_data_buf2, use_info_buf2, offset_buf2, victim_line_data_buf2, valid_buf2, victim_tag_buf2, uncache_buf2})
   );
 
   register #(

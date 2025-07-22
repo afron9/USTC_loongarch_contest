@@ -15,7 +15,7 @@
 `define ALU_SI12 5'b00111
 `define ALU_UI12 5'b01000
 `define CSR 5'b01001
-`define CACOP 5'b01010
+//`define CACOP 5'b01010
 `define IDLE 5'b01011
 `define INVTLB 5'b01100
 `define REG_SI20 5'b01101
