@@ -2451,12 +2451,12 @@ module IssueQueue_mul(
         iq_0_8_rkRdy <= 1'b0; 
        end
        else begin
-        iq_0_8_rkRdy <= iq_0_8_instexi & (wakebus_0_prd == iq_0_8_prj | 
-                                          wakebus_1_prd == iq_0_8_prj |
-                                          wakebus_2_prd == iq_0_8_prj |
-                                          wakebus_3_prd == iq_0_8_prj |
-                                          wakebus_4_prd == iq_0_8_prj |
-                                          wakebus_5_prd == iq_0_8_prj | iq_0_8_rkRdy);
+        iq_0_8_rkRdy <= iq_0_8_instexi & (wakebus_0_prd == iq_0_8_prk | 
+                                          wakebus_1_prd == iq_0_8_prk |
+                                          wakebus_2_prd == iq_0_8_prk |
+                                          wakebus_3_prd == iq_0_8_prk |
+                                          wakebus_4_prd == iq_0_8_prk |
+                                          wakebus_5_prd == iq_0_8_prk | iq_0_8_rkRdy);
        end
     end
 

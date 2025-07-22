@@ -82,7 +82,7 @@ module Flist_br(
     always @ (*) begin
       casez(io_enq_valid)
         1'b0: casez_tmp = enqPtr_0;
-        1'b1: casez_tmp = {enqPtr_0[1:0], 1'b1};
+        1'b1: casez_tmp = {enqPtr_0[1:0], enqPtr_0[2]};
         default: casez_tmp = enqPtr_0; // Default case to avoid latches
       endcase
     end

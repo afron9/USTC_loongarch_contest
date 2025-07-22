@@ -152,90 +152,90 @@ module IssueQueue_mem(
 
     assign iq_0_rjRdy_enable = io_enq_0_rjRdy |
                                 (wakebus_0_prd == io_enq_0_prj) |
-                                (wakebus_1_prd == io_enq_1_prj) |
-                                (wakebus_2_prd == io_enq_2_prj) |
+                                (wakebus_1_prd == io_enq_0_prj) |
+                                (wakebus_2_prd == io_enq_0_prj) |
                                 (wakebus_3_prd == io_enq_0_prj) |   
                                 (wakebus_4_prd == io_enq_0_prj) |
                                 (wakebus_5_prd == io_enq_0_prj);
 
     assign iq_0_rkRdy_enable = io_enq_0_rkRdy |
                                 (wakebus_0_prd == io_enq_0_prk) |
-                                (wakebus_1_prd == io_enq_1_prk) |
-                                (wakebus_2_prd == io_enq_2_prk) |
+                                (wakebus_1_prd == io_enq_0_prk) |
+                                (wakebus_2_prd == io_enq_0_prk) |
                                 (wakebus_3_prd == io_enq_0_prk) |   
                                 (wakebus_4_prd == io_enq_0_prk) |
                                 (wakebus_5_prd == io_enq_0_prk);
 
     assign iq_1_rjRdy_enable = io_enq_1_rjRdy |
                                 (wakebus_0_prd == io_enq_1_prj) |
-                                (wakebus_1_prd == io_enq_2_prj) |
-                                (wakebus_2_prd == io_enq_0_prj) |
+                                (wakebus_1_prd == io_enq_1_prj) |
+                                (wakebus_2_prd == io_enq_1_prj) |
                                 (wakebus_3_prd == io_enq_1_prj) |   
                                 (wakebus_4_prd == io_enq_1_prj) |
                                 (wakebus_5_prd == io_enq_1_prj);
 
     assign iq_1_rkRdy_enable = io_enq_1_rkRdy |
                                 (wakebus_0_prd == io_enq_1_prk) |
-                                (wakebus_1_prd == io_enq_2_prk) |
-                                (wakebus_2_prd == io_enq_0_prk) |
+                                (wakebus_1_prd == io_enq_1_prk) |
+                                (wakebus_2_prd == io_enq_1_prk) |
                                 (wakebus_3_prd == io_enq_1_prk) |   
                                 (wakebus_4_prd == io_enq_1_prk) |
                                 (wakebus_5_prd == io_enq_1_prk);
 
     assign iq_2_rjRdy_enable = io_enq_2_rjRdy |
                                 (wakebus_0_prd == io_enq_2_prj) |
-                                (wakebus_1_prd == io_enq_0_prj) |
-                                (wakebus_2_prd == io_enq_1_prj) |
+                                (wakebus_1_prd == io_enq_2_prj) |
+                                (wakebus_2_prd == io_enq_2_prj) |
                                 (wakebus_3_prd == io_enq_2_prj) |   
                                 (wakebus_4_prd == io_enq_2_prj) |
                                 (wakebus_5_prd == io_enq_2_prj);
     assign iq_2_rkRdy_enable = io_enq_2_rkRdy |
                                 (wakebus_0_prd == io_enq_2_prk) |
-                                (wakebus_1_prd == io_enq_0_prk) |
-                                (wakebus_2_prd == io_enq_1_prk) |
+                                (wakebus_1_prd == io_enq_2_prk) |
+                                (wakebus_2_prd == io_enq_2_prk) |
                                 (wakebus_3_prd == io_enq_2_prk) |   
                                 (wakebus_4_prd == io_enq_2_prk) |
                                 (wakebus_5_prd == io_enq_2_prk);
 
     assign iq_0_rjlpv_enable = {io_enq_0_prjlpv[1:0],1'h0} |
                                 {2'h0, wakebus_0_prd == io_enq_0_prj} |
-                                {2'h0, wakebus_1_prd == io_enq_1_prj} |
-                                {2'h0, wakebus_2_prd == io_enq_2_prj} |
+                                {2'h0, wakebus_1_prd == io_enq_0_prj} |
+                                {2'h0, wakebus_2_prd == io_enq_0_prj} |
                                 {2'h0, wakebus_3_prd == io_enq_0_prj} |   
                                 {2'h0, wakebus_4_prd == io_enq_0_prj} |
                                 {2'h0, wakebus_5_prd == io_enq_0_prj};
     assign iq_0_rklpv_enable = {io_enq_0_prklpv[1:0],1'h0} |
                                 {2'h0, wakebus_0_prd == io_enq_0_prk} |
-                                {2'h0, wakebus_1_prd == io_enq_1_prk} |
-                                {2'h0, wakebus_2_prd == io_enq_2_prk} |
+                                {2'h0, wakebus_1_prd == io_enq_0_prk} |
+                                {2'h0, wakebus_2_prd == io_enq_0_prk} |
                                 {2'h0, wakebus_3_prd == io_enq_0_prk} |   
                                 {2'h0, wakebus_4_prd == io_enq_0_prk} |
                                 {2'h0, wakebus_5_prd == io_enq_0_prk};
     assign iq_1_rjlpv_enable = {io_enq_1_prjlpv[1:0],1'h0} |
                                 {2'h0, wakebus_0_prd == io_enq_1_prj} |
-                                {2'h0, wakebus_1_prd == io_enq_2_prj} |
-                                {2'h0, wakebus_2_prd == io_enq_0_prj} |
+                                {2'h0, wakebus_1_prd == io_enq_1_prj} |
+                                {2'h0, wakebus_2_prd == io_enq_1_prj} |
                                 {2'h0, wakebus_3_prd == io_enq_1_prj} |   
                                 {2'h0, wakebus_4_prd == io_enq_1_prj} |
                                 {2'h0, wakebus_5_prd == io_enq_1_prj};
     assign iq_1_rklpv_enable = {io_enq_1_prklpv[1:0],1'h0} |
                                 {2'h0, wakebus_0_prd == io_enq_1_prk} |
-                                {2'h0, wakebus_1_prd == io_enq_2_prk} |
-                                {2'h0, wakebus_2_prd == io_enq_0_prk} |
+                                {2'h0, wakebus_1_prd == io_enq_1_prk} |
+                                {2'h0, wakebus_2_prd == io_enq_1_prk} |
                                 {2'h0, wakebus_3_prd == io_enq_1_prk} |   
                                 {2'h0, wakebus_4_prd == io_enq_1_prk} |
                                 {2'h0, wakebus_5_prd == io_enq_1_prk};
     assign iq_2_rjlpv_enable = {io_enq_2_prjlpv[1:0],1'h0} |
                                 {2'h0, wakebus_0_prd == io_enq_2_prj} |
-                                {2'h0, wakebus_1_prd == io_enq_0_prj} |
-                                {2'h0, wakebus_2_prd == io_enq_1_prj} |
+                                {2'h0, wakebus_1_prd == io_enq_2_prj} |
+                                {2'h0, wakebus_2_prd == io_enq_2_prj} |
                                 {2'h0, wakebus_3_prd == io_enq_2_prj} |   
                                 {2'h0, wakebus_4_prd == io_enq_2_prj} |
                                 {2'h0, wakebus_5_prd == io_enq_2_prj};
     assign iq_2_rklpv_enable = {io_enq_2_prklpv[1:0],1'h0} |
                                 {2'h0, wakebus_0_prd == io_enq_2_prk} |
-                                {2'h0, wakebus_1_prd == io_enq_0_prk} |
-                                {2'h0, wakebus_2_prd == io_enq_1_prk} |
+                                {2'h0, wakebus_1_prd == io_enq_2_prk} |
+                                {2'h0, wakebus_2_prd == io_enq_2_prk} |
                                 {2'h0, wakebus_3_prd == io_enq_2_prk} |   
                                 {2'h0, wakebus_4_prd == io_enq_2_prk} |
                                 {2'h0, wakebus_5_prd == io_enq_2_prk};
@@ -2987,12 +2987,12 @@ module IssueQueue_mem(
         iq_0_8_rkRdy <= 1'b0; 
        end
        else begin
-        iq_0_8_rkRdy <= iq_0_8_instExi & ((wakebus_0_prd == iq_0_8_prj | 
-                                          wakebus_1_prd == iq_0_8_prj |
-                                          wakebus_2_prd == iq_0_8_prj |
-                                          wakebus_3_prd == iq_0_8_prj |
-                                          wakebus_4_prd == iq_0_8_prj |
-                                          wakebus_5_prd == iq_0_8_prj) | iq_0_8_rkRdy);
+        iq_0_8_rkRdy <= iq_0_8_instExi & ((wakebus_0_prd == iq_0_8_prk | 
+                                          wakebus_1_prd == iq_0_8_prk |
+                                          wakebus_2_prd == iq_0_8_prk |
+                                          wakebus_3_prd == iq_0_8_prk |
+                                          wakebus_4_prd == iq_0_8_prk |
+                                          wakebus_5_prd == iq_0_8_prk) | iq_0_8_rkRdy);
        end
     end
 
