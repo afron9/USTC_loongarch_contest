@@ -107,10 +107,10 @@ module BDB(
                       dsp_enq_1_valid ? dsp_enq_1_bits_offset :
                       dsp_enq_2_valid ? dsp_enq_2_bits_offset : 32'b0;
 
-    assign offset_1 = (dsp_enq_0_valid & dsp_enq_1_valid) ? dsp_enq_0_bits_offset :
+    assign offset_1 = (dsp_enq_0_valid & dsp_enq_1_valid) ? dsp_enq_1_bits_offset :
                       (dsp_enq_2_valid & (dsp_enq_1_valid | dsp_enq_0_valid)) ? dsp_enq_2_bits_offset : 32'b0;
 
-    assign offset_2 = (dsp_enq_0_valid & dsp_enq_1_valid & dsp_enq_2_valid) ? dsp_enq_0_bits_offset : 32'b0;
+    assign offset_2 = (dsp_enq_0_valid & dsp_enq_1_valid & dsp_enq_2_valid) ? dsp_enq_2_bits_offset : 32'b0;
 
     assign predType_0 = dsp_enq_0_valid ? dsp_enq_0_bits_predType :
                         dsp_enq_1_valid ? dsp_enq_1_bits_predType :
