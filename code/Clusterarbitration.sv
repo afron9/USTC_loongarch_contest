@@ -178,15 +178,15 @@ module Clusterarbitration(
         ? select_0_1_2_3
         : select_4_5_6_7_8;
 
-    assign wakeup_3_prd = {select_item_idxOH[0] & rdVld_0} & prd_0
-                             | {select_item_idxOH[1] & rdVld_1} & prd_1
-                             | {select_item_idxOH[2] & rdVld_2} & prd_2
-                             | {select_item_idxOH[3] & rdVld_3} & prd_3
-                             | {select_item_idxOH[4] & rdVld_4} & prd_4
-                             | {select_item_idxOH[5] & rdVld_5} & prd_5
-                             | {select_item_idxOH[6] & rdVld_6} & prd_6
-                             | {select_item_idxOH[7] & rdVld_7} & prd_7
-                             | {select_item_idxOH[8] & rdVld_8} & prd_8;
+    assign wakeup_3_prd = {`Preg_FL_Width{select_item_idxOH[0] & rdVld_0}} & prd_0
+                             | {`Preg_FL_Width{select_item_idxOH[1] & rdVld_1}} & prd_1
+                             | {`Preg_FL_Width{select_item_idxOH[2] & rdVld_2}} & prd_2
+                             | {`Preg_FL_Width{select_item_idxOH[3] & rdVld_3}} & prd_3
+                             | {`Preg_FL_Width{select_item_idxOH[4] & rdVld_4}} & prd_4
+                             | {`Preg_FL_Width{select_item_idxOH[5] & rdVld_5}} & prd_5
+                             | {`Preg_FL_Width{select_item_idxOH[6] & rdVld_6}} & prd_6
+                             | {`Preg_FL_Width{select_item_idxOH[7] & rdVld_7}} & prd_7
+                             | {`Preg_FL_Width{select_item_idxOH[8] & rdVld_8}} & prd_8;
     assign wakeup_3_lpv = {2'h0, |select_item_idxOH};
 
     always @(posedge clock) begin
