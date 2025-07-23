@@ -471,8 +471,8 @@ module IssueQueue_mem(
             else if(iq_enq_valid_2 & free_entry_2[0]) begin
               iq_0_0_rjRdy <= iq_2_rjRdy_enable;
             end
-           else if(~rply & rply_valid & rply_id[0]) begin
-            iq_0_0_rjRdy <= 1'b0;
+           else if(rply_valid & rply_id[0]) begin
+            iq_0_0_rjRdy <= rply;
            end
            else begin
             iq_0_0_rjRdy <= iq_0_0_instExi &   ((wakebus_0_prd == iq_0_0_prj | 
@@ -499,8 +499,8 @@ module IssueQueue_mem(
             else if(iq_enq_valid_2 & free_entry_2[0]) begin
               iq_0_0_rkRdy <= iq_2_rkRdy_enable;
             end
-           else if(~rply & rply_valid & rply_id[0]) begin
-            iq_0_0_rkRdy <= 1'b0;
+           else if(rply_valid & rply_id[0]) begin
+            iq_0_0_rkRdy <= rply;
            end
            else begin
             iq_0_0_rkRdy <= iq_0_0_instExi & ((wakebus_0_prd == iq_0_0_prk | 
@@ -786,8 +786,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[1]) begin
           iq_0_1_rjRdy <= iq_2_rjRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[1]) begin
-        iq_0_1_rjRdy <= 1'b0;
+       else if(rply_valid & rply_id[1]) begin
+        iq_0_1_rjRdy <= rply;
        end
        else begin
         iq_0_1_rjRdy <= iq_0_1_instExi & ((wakebus_0_prd == iq_0_1_prj | 
@@ -815,8 +815,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[1]) begin
           iq_0_1_rkRdy <= iq_2_rkRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[1]) begin
-        iq_0_1_rkRdy <= 1'b0;
+       else if(rply_valid & rply_id[1]) begin
+        iq_0_1_rkRdy <= rply;
        end
        else begin
         iq_0_1_rkRdy <= iq_0_1_instExi & ((wakebus_0_prd == iq_0_1_prk | 
@@ -1100,8 +1100,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[2]) begin
           iq_0_2_rjRdy <= iq_2_rjRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[2]) begin
-        iq_0_2_rjRdy <= 1'b0;
+       else if(rply_valid & rply_id[2]) begin
+        iq_0_2_rjRdy <= rply;
        end
        else begin
         iq_0_2_rjRdy <= iq_0_2_instExi & ((wakebus_0_prd == iq_0_2_prj | 
@@ -1129,8 +1129,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[2]) begin
           iq_0_2_rkRdy <= iq_2_rkRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[2]) begin
-        iq_0_2_rkRdy <= 1'b0;
+       else if(rply_valid & rply_id[2]) begin
+        iq_0_2_rkRdy <= rply;
        end
        else begin
         iq_0_2_rkRdy <= iq_0_2_instExi & ((wakebus_0_prd == iq_0_2_prk | 
@@ -1409,8 +1409,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[3]) begin
           iq_0_3_rjRdy <= iq_2_rjRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[3]) begin
-        iq_0_3_rjRdy <= 1'b0;
+       else if(rply_valid & rply_id[3]) begin
+        iq_0_3_rjRdy <= rply;
        end
        else begin
         iq_0_3_rjRdy <= iq_0_3_instExi & ((wakebus_0_prd == iq_0_3_prj | 
@@ -1438,8 +1438,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[3]) begin
           iq_0_3_rkRdy <= iq_2_rkRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[3]) begin
-        iq_0_3_rkRdy <= 1'b0;
+       else if(rply_valid & rply_id[3]) begin
+        iq_0_3_rkRdy <= rply;
        end
        else begin
         iq_0_3_rkRdy <= iq_0_3_instExi & ((wakebus_0_prd == iq_0_3_prk | 
@@ -1718,8 +1718,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[4]) begin
           iq_0_4_rjRdy <= iq_2_rjRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[4]) begin
-        iq_0_4_rjRdy <= 1'b0;
+       else if(rply_valid & rply_id[4]) begin
+        iq_0_4_rjRdy <= rply;
        end
        else begin
         iq_0_4_rjRdy <= iq_0_4_instExi & ((wakebus_0_prd == iq_0_4_prj | 
@@ -1747,8 +1747,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[4]) begin
           iq_0_4_rkRdy <= iq_2_rkRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[4]) begin
-        iq_0_4_rkRdy <= 1'b0;
+       else if(rply_valid & rply_id[4]) begin
+        iq_0_4_rkRdy <= rply;
        end
        else begin
         iq_0_4_rkRdy <= iq_0_4_instExi & ((wakebus_0_prd == iq_0_4_prk | 
@@ -2026,8 +2026,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[5]) begin
           iq_0_5_rjRdy <= iq_2_rjRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[5]) begin
-        iq_0_5_rjRdy <= 1'b0;
+       else if(rply_valid & rply_id[5]) begin
+        iq_0_5_rjRdy <= rply;
        end
        else begin
         iq_0_5_rjRdy <= iq_0_5_instExi & ((wakebus_0_prd == iq_0_5_prj | 
@@ -2055,8 +2055,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[5]) begin
           iq_0_5_rkRdy <= iq_2_rkRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[5]) begin
-        iq_0_5_rkRdy <= 1'b0;
+       else if(rply_valid & rply_id[5]) begin
+        iq_0_5_rkRdy <= rply;
        end
        else begin
         iq_0_5_rkRdy <= iq_0_5_instExi & ((wakebus_0_prd == iq_0_5_prk | 
@@ -2336,8 +2336,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[6]) begin
           iq_0_6_rjRdy <= iq_2_rjRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[6]) begin
-        iq_0_6_rjRdy <= 1'b0;
+       else if(rply_valid & rply_id[6]) begin
+        iq_0_6_rjRdy <= rply;
        end
        else begin
         iq_0_6_rjRdy <= iq_0_6_instExi & ((wakebus_0_prd == iq_0_6_prj | 
@@ -2365,8 +2365,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[6]) begin
           iq_0_6_rkRdy <= iq_2_rkRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[6]) begin
-        iq_0_6_rkRdy <= 1'b0;
+       else if(rply_valid & rply_id[6]) begin
+        iq_0_6_rkRdy <= rply;
        end
        else begin
         iq_0_6_rkRdy <= iq_0_6_instExi & ((wakebus_0_prd == iq_0_6_prk | 
@@ -2645,8 +2645,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[7]) begin
           iq_0_7_rjRdy <= iq_2_rjRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[7]) begin
-        iq_0_7_rjRdy <= 1'b0;
+       else if(rply_valid & rply_id[7]) begin
+        iq_0_7_rjRdy <= rply;
        end
        else begin
         iq_0_7_rjRdy <= iq_0_7_instExi & ((wakebus_0_prd == iq_0_7_prj | 
@@ -2674,8 +2674,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[7]) begin
           iq_0_7_rkRdy <= iq_2_rkRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[7]) begin
-        iq_0_7_rkRdy <= 1'b0;
+       else if(rply_valid & rply_id[7]) begin
+        iq_0_7_rkRdy <= rply;
        end
        else begin
         iq_0_7_rkRdy <= iq_0_7_instExi & ((wakebus_0_prd == iq_0_7_prk | 
@@ -2954,8 +2954,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[8]) begin
           iq_0_8_rjRdy <= iq_2_rjRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[8]) begin
-        iq_0_8_rjRdy <= 1'b0;
+       else if(rply_valid & rply_id[8]) begin
+        iq_0_8_rjRdy <= rply;
        end
        else begin
         iq_0_8_rjRdy <= iq_0_8_instExi & ((wakebus_0_prd == iq_0_8_prj | 
@@ -2983,8 +2983,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[8]) begin
           iq_0_8_rkRdy <= iq_2_rkRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[8]) begin
-        iq_0_8_rkRdy <= 1'b0; 
+       else if(rply_valid & rply_id[8]) begin
+        iq_0_8_rkRdy <= rply; 
        end
        else begin
         iq_0_8_rkRdy <= iq_0_8_instExi & ((wakebus_0_prd == iq_0_8_prk | 

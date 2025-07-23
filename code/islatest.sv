@@ -126,6 +126,8 @@ assign select_2_3 = temp_2_3 ? {6'h0, req_2, 2'h0} : {5'h0, req_3, 3'h0};
 assign age_2_3 = temp_2_3
 ? {robIdx_high_2, robIdx_offset_2, robIdx_qidx_2}
 : {robIdx_high_3, robIdx_offset_3, robIdx_qidx_3};
+
+
 assign temp_4_5 = req_4 & (~req_5 | robIdx_high_5 ^ robIdx_high_4
     ^ {robIdx_offset_4, robIdx_qidx_4} < {robIdx_offset_5, robIdx_qidx_5});
 assign vld_4_5 = temp_4_5 ? req_4 : req_5;
@@ -133,10 +135,12 @@ assign select_4_5 = temp_4_5 ? {4'h0, req_4, 4'h0} : {3'h0, req_5, 5'h0};
 assign age_4_5 = temp_4_5 
 ? {robIdx_high_4, robIdx_offset_4, robIdx_qidx_4}
 : {robIdx_high_5, robIdx_offset_5, robIdx_qidx_5};
+
+
 assign temp_6_7_8 = req_6 & (~vld_7_8 | robIdx_high_6 ^ age_7_8[17]
     ^ {robIdx_offset_6, robIdx_qidx_6} < age_7_8[16:0]);
 assign vld_6_7_8 = temp_6_7_8 ? req_6 : vld_7_8;
-assign select_6_7_8 = temp_6_7_8 ? {2'h0, req_6, 2'h0} : select_7_8;
+assign select_6_7_8 = temp_6_7_8 ? {2'h0, req_6, 6'h0} : select_7_8;
 assign age_6_7_8 = temp_6_7_8
 ? {robIdx_high_6, robIdx_offset_6, robIdx_qidx_6}
 : age_7_8;
@@ -165,7 +169,7 @@ assign selectlatest_idxOH = vld_0_1_2_3
 
 always @ (posedge clock) begin
     if(reset | flush) begin
-        islatest <= 1'b0;
+        islatest <= 1'b1;
     end else begin
         islatest <= |(select_item_idxOH & selectlatest_idxOH);
     end
