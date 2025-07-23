@@ -779,6 +779,7 @@ module Clusterrob(
         default: casez_tmp_3 = deqPtr_1;
       endcase
     end
+
     always @ (posedge clock) begin
       if(reset) begin
         enqPtr_0 <= 3'h1;
@@ -788,11 +789,9 @@ module Clusterrob(
         deqPtr_1 <= 3'h2;
       end
       else if(io_flush) begin
-        enqPtr_0 <= 3'h1;
-        enqPtr_1 <= 3'h2;
-        enqPtr_2 <= 3'h4;
-        deqPtr_0 <= 3'h1;
-        deqPtr_1 <= 3'h2;
+        enqPtr_0 <= deqPtr_0;
+        enqPtr_1 <= deqPtr_1;
+        enqPtr_2 <= {deqPtr_1[1:0],deqPtr_1[2]};
       end
       else begin
         if(allEnqReady) begin

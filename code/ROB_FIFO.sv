@@ -1738,6 +1738,8 @@ assign io_deq_bits_nxtCmtEn = hptr[0] ? q_0_nxtCmtEn :
                                hptr[11]? q_11_nxtCmtEn:
                                hptr[12]? q_12_nxtCmtEn: 
                                          q_13_nxtCmtEn;
+
+                                         
 assign io_deq_bits_prj = deq_bits_prj_0 |
                           deq_bits_prj_1 |
                           deq_bits_prj_2 |
