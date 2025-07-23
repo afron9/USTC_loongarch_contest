@@ -181,9 +181,9 @@ module fronted_back(
     logic fl_deq_ready_0;
     logic fl_deq_ready_1;
     logic fl_deq_ready_2;
-    logic fl_enq_ready_0;
-    logic fl_enq_ready_1;
-    logic fl_enq_ready_2;
+    // logic fl_enq_ready_0;
+    // logic fl_enq_ready_1;
+    // logic fl_enq_ready_2;
     logic freelist_enq_valid_0;
     logic freelist_enq_valid_1;
     logic freelist_enq_valid_2;
@@ -193,6 +193,15 @@ module fronted_back(
     logic [1:0] counter;
     logic [2:0] enq_Ptr_0;
     logic [2:0] enq_Ptr_1;
+    logic [2:0] commit_Ptr_0;
+    logic [2:0] commit_Ptr_1;
+    logic [2:0] commit_Ptr_2;
+    logic [2:0] casez_tmp;
+    logic [2:0] casez_tmp_0;
+   
+    logic [2:0] casez_tmp_1;
+    logic [2:0] casez_tmp_2;
+    logic [2:0] casez_tmp_3;
 
 
  
@@ -543,9 +552,9 @@ module fronted_back(
     .fl_enq_bits_0(freelist_enq_bits_0),    //input: Old Preg 0     yes
     .fl_enq_bits_1(freelist_enq_bits_1),    //input: Old Preg 1     yes
     .fl_enq_bits_2(freelist_enq_bits_2),    //input: Old Preg 2     yes
-    .fl_enq_ready_0(fl_enq_ready_0),  //output not full       yes
-    .fl_enq_ready_1(fl_enq_ready_1),  //output not full       yes
-    .fl_enq_ready_2(fl_enq_ready_2),  //output not full       yes
+    // .fl_enq_ready_0(fl_enq_ready_0),  //output not full       yes
+    // .fl_enq_ready_1(fl_enq_ready_1),  //output not full       yes
+    // .fl_enq_ready_2(fl_enq_ready_2),  //output not full       yes
     
     // deq signals
     .fl_deq_bits_0(fl_deq_bits_0),    //output New Preg 0
@@ -557,7 +566,10 @@ module fronted_back(
     .fl_deq_valid(fl_deq_valid),
     .fl_deq_ready_0(fl_deq_ready_0),   // input apply for new preg 0 yes
     .fl_deq_ready_1(fl_deq_ready_1),   // input apply for new preg 1 yes
-    .fl_deq_ready_2(fl_deq_ready_2)    // input apply for new preg 2 yes
+    .fl_deq_ready_2(fl_deq_ready_2),    // input apply for new preg 2 yes
+    .commit_Ptr_0(commit_Ptr_0),  //input commit pointer 0
+    .commit_Ptr_1(commit_Ptr_1),  //input commit pointer 1
+    .commit_Ptr_2(commit_Ptr_2)   //input commit pointer 2
   );
 
 
@@ -654,8 +666,7 @@ module fronted_back(
   assign counter = {fl_enq_valid_0  & fl_enq_valid_1 ,
                     fl_enq_valid_0 | fl_enq_valid_1 }; 
 
- logic [2:0] casez_tmp;
- logic [2:0] casez_tmp_0;
+
 
 
  always @ (*) begin
@@ -692,23 +703,72 @@ module fronted_back(
   endcase
  end
 
-  
+ always @ (*) begin
+  casez(counter)
+  2'b00: begin
+    casez_tmp_1 = commit_Ptr_0;
+  end
+  2'b01:begin
+    casez_tmp_1 = {commit_Ptr_0[1],commit_Ptr_0[0],commit_Ptr_0[2]};
+  end
+  2'b11: begin
+    casez_tmp_1 = {commit_Ptr_0[0],commit_Ptr_0[2:1]};
+  end
+  default: begin
+    casez_tmp_1 = commit_Ptr_0;
+  end
+  endcase
+ end
+
+ always @ (*) begin
+  casez(counter)
+  2'b00: begin
+    casez_tmp_2 = commit_Ptr_1;
+  end
+  2'b01: begin
+    casez_tmp_2 = {commit_Ptr_1[1],commit_Ptr_1[0],commit_Ptr_1[2]};
+  end
+  2'b11: begin
+    casez_tmp_2 = {commit_Ptr_1[0],commit_Ptr_1[2:1]};
+  end
+  default: begin
+    casez_tmp_2 = commit_Ptr_1;
+  end
+  endcase
+ end
+
+  always @ (*) begin
+  casez(counter)
+  2'b00: begin
+    casez_tmp_3 = commit_Ptr_2;
+  end
+  2'b01: begin
+    casez_tmp_3 = {commit_Ptr_2[1],commit_Ptr_2[0],commit_Ptr_2[2]};
+  end
+  2'b11: begin
+    casez_tmp_3 = {commit_Ptr_2[0],commit_Ptr_2[2:1]};
+  end
+  default: begin
+    casez_tmp_3 = commit_Ptr_2;
+  end
+  endcase
+  end
+
 
   always @ (posedge clock) begin
     if(reset) begin
       enq_Ptr_0 <= 3'b001;
       enq_Ptr_1 <= 3'b010;
-
-    end
-    else if(cmt_fl_flush) begin
-      enq_Ptr_0 <= 3'b001;
-      enq_Ptr_1 <= 3'b010;
-
+      commit_Ptr_0 <= 3'b001;
+      commit_Ptr_1 <= 3'b010;
+      commit_Ptr_2 <= 3'b100;
     end
     else begin
       enq_Ptr_0 <= casez_tmp;
       enq_Ptr_1 <= casez_tmp_0;
-
+      commit_Ptr_0 <= casez_tmp_1;
+      commit_Ptr_1 <= casez_tmp_2;
+      commit_Ptr_2 <= casez_tmp_3;
     end  
   end
 

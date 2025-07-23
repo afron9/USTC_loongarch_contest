@@ -72,7 +72,7 @@ reg eptyn;  // 非空标志
     
     // 状态更新和数据写入
     integer i;
-    always @(posedge clock or posedge reset) begin
+    always @(posedge clock) begin
         if (reset) begin
             // 初始化指针和状态标志
             hptr <= {{(DEPTH-1){1'b0}}, 1'b1};  // 初始化为1

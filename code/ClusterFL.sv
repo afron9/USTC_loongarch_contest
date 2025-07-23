@@ -31,9 +31,9 @@ module ClusterFL(
   input logic [`Preg_FL_Width-1:0] fl_enq_bits_0,
   input logic [`Preg_FL_Width-1:0] fl_enq_bits_1,
   input logic [`Preg_FL_Width-1:0] fl_enq_bits_2,
-  output logic fl_enq_ready_0,
-  output logic fl_enq_ready_1,
-  output logic fl_enq_ready_2,
+  // output logic fl_enq_ready_0,
+  // output logic fl_enq_ready_1,
+  // output logic fl_enq_ready_2,
 
   output logic [`Preg_FL_Width-1:0] fl_deq_bits_0,
   output logic [`Preg_FL_Width-1:0] fl_deq_bits_1,
@@ -44,7 +44,11 @@ module ClusterFL(
   output logic fl_deq_valid,
   input logic fl_deq_ready_0,
   input logic fl_deq_ready_1,
-  input logic fl_deq_ready_2
+  input logic fl_deq_ready_2,
+
+  input logic [2:0] commit_Ptr_0,
+  input logic [2:0] commit_Ptr_1,
+  input logic [2:0] commit_Ptr_2
 
     );
 
@@ -183,9 +187,9 @@ module ClusterFL(
       deq_Ptr2 <= 3'b100;
     end
     else if(flush) begin
-      deq_Ptr0 <= 3'b001;
-      deq_Ptr1 <= 3'b010;
-      deq_Ptr2 <= 3'b100;
+      deq_Ptr0 <= commit_Ptr_0;
+      deq_Ptr1 <= commit_Ptr_1;
+      deq_Ptr2 <= commit_Ptr_2;
     end
     else if(fl_deq_success_0) begin
       deq_Ptr0 <= casez_tmp;
@@ -206,60 +210,36 @@ module ClusterFL(
                             deq_Ptr2[2] & fl_deq_ready_phy_2;                     
  
 
-    FIFO # (
-        .DATA_WIDTH(`Preg_FL_Width),
-        .DEPTH(`Preg_FL_Depth),
-        .PREG(1),
-        .IQ(0),
-        .START_NUM(7'h20)
-      )
-      FIFO_inst_4 (
-        .clock(clock),
-        .reset(reset),
-        .enq_valid(fl_enq_valid_0),
-        .enq_bits(fl_enq_bits_0),
-        .enq_ready(fl_enq_ready_0),
-        .deq_bits(fifo_0_deq_bits),
-        .deq_valid(fl_deq_valid_0),
-        .deq_ready(fifo_0_deq_ready),
-        .flush(flush)
-      );
+  FIFO_FreeList  FIFO_FreeList_inst (
+  .clk(clock),
+  .rst(reset),
+  .enq_valid(fl_enq_valid_0),
+  .enq_bits(fl_enq_bits_0),
+  .deq_ready(fifo_0_deq_ready),
+  .deq_valid(fl_deq_valid_0),
+  .deq_bits(fifo_0_deq_bits),
+  .flush(flush)
+  );
 
-      FIFO # (
-        .DATA_WIDTH(`Preg_FL_Width),
-        .DEPTH(`Preg_FL_Depth),
-        .PREG(1),
-        .IQ(0),
-        .START_NUM(7'h2C)
-      )
-      FIFO_inst_5 (
-        .clock(clock),
-        .reset(reset),
-        .enq_valid(fl_enq_valid_1),
-        .enq_bits(fl_enq_bits_1),
-        .enq_ready(fl_enq_ready_1),
-        .deq_bits(fifo_1_deq_bits),
-        .deq_valid(fl_deq_valid_1),
-        .deq_ready(fifo_1_deq_ready),
-        .flush(flush)
-      );
+  FIFO_FreeList_1  FIFO_FreeList_1_inst (
+    .clk(clock),
+    .rst(reset),
+    .enq_valid(fl_enq_valid_1),
+    .enq_bits(fl_enq_bits_1),
+    .deq_ready(fifo_1_deq_ready),
+    .deq_valid(fl_deq_valid_1),
+    .deq_bits(fifo_1_deq_bits),
+    .flush(flush)
+  );
 
-      FIFO # (
-        .DATA_WIDTH(`Preg_FL_Width),
-        .DEPTH(`Preg_FL_Depth),
-        .PREG(1),
-        .IQ(0),
-        .START_NUM(7'h38)
-      )
-      FIFO_inst_6 (
-        .clock(clock),
-        .reset(reset),
-        .enq_valid(fl_enq_valid_2),
-        .enq_bits(fl_enq_bits_2),
-        .enq_ready(fl_enq_ready_2),
-        .deq_bits(fifo_2_deq_bits),
-        .deq_valid(fl_deq_valid_2),
-        .deq_ready(fifo_2_deq_ready),
-        .flush(flush)
-      );
+  FIFO_FreeList_2  FIFO_FreeList_2_inst (
+    .clk(clock),
+    .rst(reset),
+    .enq_valid(fl_enq_valid_2),
+    .enq_bits(fl_enq_bits_2),
+    .deq_ready(fifo_2_deq_ready),
+    .deq_valid(fl_deq_valid_2),
+    .deq_bits(fifo_2_deq_bits),
+    .flush(flush)
+  );
 endmodule
