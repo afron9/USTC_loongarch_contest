@@ -353,19 +353,31 @@ module Dispatch(
     assign io_inst_pkg_2 = {`PKG_WIDTH{~dis_stall & ~dis_stall_reg}} & inst_pkg_2  | {`PKG_WIDTH{~dis_stall & dis_stall_reg}} & inst_pkg_reg_2;
     
      // requests to issue queue
-    assign alu_0_req =  valid_true_0 & (op_true_0[14] | op_true_0[15]) & ~(ROB_stall | BDB_stall);
-    assign alu_1_req = valid_true_1 & (op_true_1[14] | op_true_1[15]) & ~(ROB_stall | BDB_stall);
-    assign alu_2_req = valid_true_2 & (op_true_2[14] | op_true_2[15]) & ~(ROB_stall | BDB_stall);
-    assign mul_0_req = valid_true_0 & (op_true_0[16] | (op_true_0[17] & ~op_true_0[20])) & ~(ROB_stall | BDB_stall);
-    assign mul_1_req = valid_true_1 & (op_true_1[16] | (op_true_1[17] & ~op_true_1[20])) & ~(ROB_stall | BDB_stall);
-    assign mul_2_req = valid_true_2 & (op_true_2[16] | (op_true_2[17] & ~op_true_2[20])) & ~(ROB_stall | BDB_stall);
-    assign branch_0_req = valid_true_0 & op_true_0[18] & ~(ROB_stall | BDB_stall);
-    assign branch_1_req = valid_true_1 & op_true_1[18] & ~(ROB_stall | BDB_stall);
-    assign branch_2_req = valid_true_2 & op_true_2[18] & ~(ROB_stall | BDB_stall);
-    assign ld_st_0_req = valid_true_0 & (op_true_0[19] | op_true_0[20]) & ~(ROB_stall | BDB_stall);
-    assign ld_st_1_req = valid_true_1 & (op_true_1[19] | op_true_1[20]) & ~(ROB_stall | BDB_stall);
-    assign ld_st_2_req = valid_true_2 & (op_true_2[19] | op_true_2[20]) & ~(ROB_stall | BDB_stall);
- 
+    // assign alu_0_req =  valid_true_0 & (op_true_0[14] | op_true_0[15]) & ~(ROB_stall | BDB_stall) /*& branch_ready & mul_ready & ld_st_ready*/;
+    // assign alu_1_req = valid_true_1 & (op_true_1[14] | op_true_1[15]) & ~(ROB_stall | BDB_stall) /*& branch_ready & mul_ready & ld_st_ready*/;
+    // assign alu_2_req = valid_true_2 & (op_true_2[14] | op_true_2[15]) & ~(ROB_stall | BDB_stall) /*& branch_ready & mul_ready & ld_st_ready*/;
+    // assign mul_0_req = valid_true_0 & (op_true_0[16] | (op_true_0[17] & ~op_true_0[20])) & ~(ROB_stall | BDB_stall) /*& alu_ready & branch_ready & ld_st_ready*/;
+    // assign mul_1_req = valid_true_1 & (op_true_1[16] | (op_true_1[17] & ~op_true_1[20])) & ~(ROB_stall | BDB_stall) /*& alu_ready & branch_ready & ld_st_ready*/;
+    // assign mul_2_req = valid_true_2 & (op_true_2[16] | (op_true_2[17] & ~op_true_2[20])) & ~(ROB_stall | BDB_stall) /*& alu_ready & branch_ready & ld_st_ready*/;
+    // assign branch_0_req = valid_true_0 & op_true_0[18] & ~(ROB_stall | BDB_stall) /*& alu_ready & mul_ready & ld_st_ready*/;
+    // assign branch_1_req = valid_true_1 & op_true_1[18] & ~(ROB_stall | BDB_stall) /*& alu_ready & mul_ready & ld_st_ready*/;
+    // assign branch_2_req = valid_true_2 & op_true_2[18] & ~(ROB_stall | BDB_stall) /*& alu_ready & mul_ready & ld_st_ready*/;
+    // assign ld_st_0_req = valid_true_0 & (op_true_0[19] | op_true_0[20]) & ~(ROB_stall | BDB_stall) /*& alu_ready & mul_ready & branch_ready*/;
+    // assign ld_st_1_req = valid_true_1 & (op_true_1[19] | op_true_1[20]) & ~(ROB_stall | BDB_stall) /*& alu_ready & mul_ready & branch_ready*/;
+    // assign ld_st_2_req = valid_true_2 & (op_true_2[19] | op_true_2[20]) & ~(ROB_stall | BDB_stall) /*& alu_ready & mul_ready & branch_ready*/;
+
+    assign alu_0_req =  valid_true_0 & (op_true_0[14] | op_true_0[15]) & ~(ROB_stall | BDB_stall) & branch_not_stall & mul_not_stall & ld_st_not_stall;
+    assign alu_1_req = valid_true_1 & (op_true_1[14] | op_true_1[15]) & ~(ROB_stall | BDB_stall) & branch_not_stall & mul_not_stall & ld_st_not_stall;
+    assign alu_2_req = valid_true_2 & (op_true_2[14] | op_true_2[15]) & ~(ROB_stall | BDB_stall) & branch_not_stall & mul_not_stall & ld_st_not_stall;
+    assign mul_0_req = valid_true_0 & (op_true_0[16] | (op_true_0[17] & ~op_true_0[20])) & ~(ROB_stall | BDB_stall) & alu_not_stall & branch_not_stall & ld_st_not_stall;
+    assign mul_1_req = valid_true_1 & (op_true_1[16] | (op_true_1[17] & ~op_true_1[20])) & ~(ROB_stall | BDB_stall) & alu_not_stall & branch_not_stall & ld_st_not_stall;
+    assign mul_2_req = valid_true_2 & (op_true_2[16] | (op_true_2[17] & ~op_true_2[20])) & ~(ROB_stall | BDB_stall) & alu_not_stall & branch_not_stall & ld_st_not_stall;
+    assign branch_0_req = valid_true_0 & op_true_0[18] & ~(ROB_stall | BDB_stall) & alu_not_stall & mul_not_stall & ld_st_not_stall;
+    assign branch_1_req = valid_true_1 & op_true_1[18] & ~(ROB_stall | BDB_stall) & alu_not_stall & mul_not_stall & ld_st_not_stall;
+    assign branch_2_req = valid_true_2 & op_true_2[18] & ~(ROB_stall | BDB_stall) & alu_not_stall & mul_not_stall & ld_st_not_stall;
+    assign ld_st_0_req = valid_true_0 & (op_true_0[19] | op_true_0[20]) & ~(ROB_stall | BDB_stall) & alu_not_stall & mul_not_stall & branch_not_stall;
+    assign ld_st_1_req = valid_true_1 & (op_true_1[19] | op_true_1[20]) & ~(ROB_stall | BDB_stall) & alu_not_stall & mul_not_stall & branch_not_stall;
+    assign ld_st_2_req = valid_true_2 & (op_true_2[19] | op_true_2[20]) & ~(ROB_stall | BDB_stall) & alu_not_stall & mul_not_stall & branch_not_stall;
 
     assign alu_not_stall = ~(alu_0_req | alu_1_req | alu_2_req) | alu_ready ;
     assign mul_not_stall = ~(mul_0_req | mul_1_req | mul_2_req) | mul_ready ;
