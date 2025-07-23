@@ -231,7 +231,7 @@ module Clusterpredecode(
     assign enq_valid_pre_3 = inst_valid_3  & (~inst_valid_0 | ~is_b_0) & (~inst_valid_1 | ~is_b_1) & (~inst_valid_2 | ~is_b_2);  
 
     assign flush_pre = (enq_valid_pre_0 & is_b_0) | (enq_valid_pre_1 & is_b_1) | 
-                       (enq_valid_pre_2 & is_b_2);
+                       (enq_valid_pre_2 & is_b_2) | (enq_valid_pre_3 & is_b_3);
     
     
     assign pre_dest = enq_valid_pre_0 & is_b_0 ? pre_dest_0 :
