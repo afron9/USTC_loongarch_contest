@@ -172,7 +172,7 @@ module Decoder(
     assign sll_reg = ~inst_data[19] & inst_data[18] & inst_data[17] & inst_data[16] & ~inst_data[15] & pre_op[3];
     assign srl_reg = ~inst_data[19] & inst_data[18] & inst_data[17] & inst_data[16] & inst_data[15] & pre_op[3];
     assign sra_reg = inst_data[19] & ~inst_data[18] & ~inst_data[17] & ~inst_data[16] & ~inst_data[15] & pre_op[3];
-    assign invalid_alu_reg = ~(add_reg | sub_reg | slt_reg | sltu_reg | and_reg | or_reg | xor_reg | sll_reg | srl_reg | sra_reg) & isALUReg;
+    assign invalid_alu_reg = ~(add_reg | sub_reg | slt_reg | sltu_reg | and_reg | or_reg | xor_reg | sll_reg | srl_reg | sra_reg | nor_reg) & isALUReg;
 
     assign sll_imm = ~inst_data[19] & ~inst_data[18] & inst_data[15] & pre_op[6];
     assign srl_imm = ~inst_data[19] & inst_data[18] & inst_data[15] & pre_op[6];
@@ -280,7 +280,7 @@ module Decoder(
                  pre_op[13] ? invtlb_imm :
                  isimm_16 ? branch_imm_16 :
                  isimm_26 ? branch_imm_26 :
-                 isSC_W | isST_W ? mem_sign_14 :
+                 isSC_W | isLL_W ? mem_sign_14 :
                  isLoad | isStore ? mem_sign_12 : 32'b0;
 
      BLevelPAdder  BLevelPAdder_inst_0 (
