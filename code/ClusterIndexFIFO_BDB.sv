@@ -207,10 +207,10 @@ module ClusterIndexFIFO_BDB(
             deqPtr_0 <= 3'h1;
         end
         else if (flush) begin
-            enqPtr_0 <= 3'h1;
-            enqPtr_1 <= 3'h2;
-            enqPtr_2 <= 3'h4;
-            deqPtr_0 <= 3'h1;
+            enqPtr_0 <= deqPtr_0;
+            enqPtr_1 <= {deqPtr_0[1:0], deqPtr_0[2]};
+            enqPtr_2 <= {deqPtr_0[0], deqPtr_0[2:1]};
+            deqPtr_0 <= deqPtr_0;
         end
         else begin
         if (allEnqReady) begin
