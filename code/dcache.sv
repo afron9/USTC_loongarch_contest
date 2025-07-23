@@ -661,7 +661,9 @@ module dcache #(
     .dout({read_tag_way0_buf2_commit, read_tag_way1_buf2_commit})
   );
 
-  logic [127:0] axi_rdata_buf;
+  logic [127:0] axi_rdata_buf, axi_rdata_temp;
+
+  assign axi_rdata_temp = axi_rdata >> {offset_buf2_infer, 3'b000};
 
   always @(posedge clk) begin
     if (!rstn) axi_rdata_buf <= 128'b0;
@@ -672,7 +674,7 @@ module dcache #(
 
   assign axi_forbid = use_table_data_buf2_infer[0] ? dirty_table_read_data_infer[1] : dirty_table_read_data_infer[0];
 
-  assign rdata_temp1 = uncache_buf2_infer ? axi_rdata_buf[31:0] : axi_rdata_buf >> {offset_buf2_infer, 3'b000};
+  assign rdata_temp1 = uncache_buf2_infer ? axi_rdata_buf[31:0] : axi_rdata_temp[31:0];
   assign rdata_temp2 = index_sel_infer[0] & ~axi_forbid ? rdata_temp1 : rdata_sel_value_buf2;
 
   always @(*) begin
