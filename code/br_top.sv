@@ -39,9 +39,9 @@ module br_top(
 
 
     wire [31:0] addr2;
-    wire [31:0] addr_out;
-    assign addr2 = ~src2 + 1;
-    assign addr_out = src1 + addr2; // 计算 src1 - src2
+    wire [32:0] addr_out;
+    assign addr2 = ~src2;
+    assign addr_out = src1 + addr2 + 1; // 计算 src1 - src2
     assign jirl = op[0];
     assign b = op[1];
     assign bl = op[2];
@@ -59,8 +59,8 @@ module br_top(
                     (bne & (src1 != src2)) |
                     (blt & blt_JumpEn) |
                     (bge & (~blt_JumpEn)) |
-                    (bltu & (~addr_out)) |
-                    (bgeu & (addr_out));
+                    (bltu & (~addr_out[32])) |
+                    (bgeu & (addr_out[32]));
 
     wire [31:0] pc_addr;
 

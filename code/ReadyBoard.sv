@@ -4157,6 +4157,7 @@ module ReadyBoard(
             board_37_ready <= flush | board_37_ready_next;
             board_38_ready <= flush | board_38_ready_next;
             board_39_ready <= flush | board_39_ready_next;
+            board_40_ready <= flush | board_40_ready_next;
             board_41_ready <= flush | board_41_ready_next;
             board_42_ready <= flush | board_42_ready_next;
             board_43_ready <= flush | board_43_ready_next;
