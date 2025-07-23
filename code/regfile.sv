@@ -1753,7 +1753,7 @@ module regfile(
             else if(wr_prd_vld_4 & wr_prd_4 == 7'd34)
                 regfile34 <= wr_prdData_4;
             else if(wr_prd_vld_3 & wr_prd_3 == 7'd34)
-                regfile3 <= wr_prdData_3;
+                regfile34 <= wr_prdData_3;
             else if(wr_prd_vld_2 & wr_prd_2 == 7'd34)
                 regfile34 <= wr_prdData_2;
             else if(wr_prd_vld_1 & wr_prd_1 == 7'd34)
