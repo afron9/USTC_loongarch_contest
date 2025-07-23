@@ -33,6 +33,7 @@ module fifo_st_ld (
     input  logic [13:0]               enq_cmt_robIdx_offset_wb,
     input  logic [2:0]                enq_cmt_robIdx_qidx_wb,
     input  logic [21:0]               enq_cmt_op_wb,
+    input  logic [9:0]                enq_cmt_iqidx,  
 
     // 出队接口
     output logic                      deq_valid,
@@ -43,6 +44,7 @@ module fifo_st_ld (
     output logic [13:0]               deq_cmt_robIdx_offset_wb,
     output logic [2:0]                deq_cmt_robIdx_qidx_wb,
     output logic [21:0]               deq_cmt_op_wb,
+    output logic [8:0]                deq_cmt_iqidx,  
 
     // 控制信号
     input  logic                      flush
@@ -55,6 +57,7 @@ module fifo_st_ld (
     logic [13:0]               cmt_robIdx_offset_wb [0:7];
     logic [2:0]                cmt_robIdx_qidx_wb   [0:7];
     logic [21:0]               cmt_op_wb            [0:7];
+    logic [8:0]                cmt_iqidx            [0:7];
 
     // 状态标志
     reg fulln;  // 非满标志
@@ -93,6 +96,7 @@ module fifo_st_ld (
         deq_cmt_robIdx_offset_wb = cmt_robIdx_offset_wb[0];
         deq_cmt_robIdx_qidx_wb = cmt_robIdx_qidx_wb[0];
         deq_cmt_op_wb = cmt_op_wb[0];
+        deq_cmt_iqidx = cmt_iqidx[0];
       end
       8'b00000010: begin
         deq_wb_prd = wb_prd[1];
@@ -101,6 +105,7 @@ module fifo_st_ld (
         deq_cmt_robIdx_offset_wb = cmt_robIdx_offset_wb[1];
         deq_cmt_robIdx_qidx_wb = cmt_robIdx_qidx_wb[1];
         deq_cmt_op_wb = cmt_op_wb[1];
+        deq_cmt_iqidx = cmt_iqidx[1];
       end
       8'b00000100: begin
         deq_wb_prd = wb_prd[2];
@@ -109,6 +114,7 @@ module fifo_st_ld (
         deq_cmt_robIdx_offset_wb = cmt_robIdx_offset_wb[2];
         deq_cmt_robIdx_qidx_wb = cmt_robIdx_qidx_wb[2];
         deq_cmt_op_wb = cmt_op_wb[2];
+        deq_cmt_iqidx = cmt_iqidx[2];
       end
       8'b00001000: begin
         deq_wb_prd = wb_prd[3];
@@ -117,6 +123,7 @@ module fifo_st_ld (
         deq_cmt_robIdx_offset_wb = cmt_robIdx_offset_wb[3];
         deq_cmt_robIdx_qidx_wb = cmt_robIdx_qidx_wb[3];
         deq_cmt_op_wb = cmt_op_wb[3];
+        deq_cmt_iqidx = cmt_iqidx[3];
       end
       8'b00010000: begin
         deq_wb_prd = wb_prd[4];
@@ -125,6 +132,7 @@ module fifo_st_ld (
         deq_cmt_robIdx_offset_wb = cmt_robIdx_offset_wb[4];
         deq_cmt_robIdx_qidx_wb = cmt_robIdx_qidx_wb[4];
         deq_cmt_op_wb = cmt_op_wb[4];
+        deq_cmt_iqidx = cmt_iqidx[4];
       end
       8'b00100000: begin
         deq_wb_prd = wb_prd[5];
@@ -133,6 +141,7 @@ module fifo_st_ld (
         deq_cmt_robIdx_offset_wb = cmt_robIdx_offset_wb[5];
         deq_cmt_robIdx_qidx_wb = cmt_robIdx_qidx_wb[5];
         deq_cmt_op_wb = cmt_op_wb[5];
+        deq_cmt_iqidx = cmt_iqidx[5];
       end
       8'b01000000: begin
         deq_wb_prd = wb_prd[6];
@@ -141,6 +150,7 @@ module fifo_st_ld (
         deq_cmt_robIdx_offset_wb = cmt_robIdx_offset_wb[6];
         deq_cmt_robIdx_qidx_wb = cmt_robIdx_qidx_wb[6];
         deq_cmt_op_wb = cmt_op_wb[6];
+        deq_cmt_iqidx = cmt_iqidx[6];
       end
       default: begin
         deq_wb_prd = wb_prd[7];
@@ -149,6 +159,7 @@ module fifo_st_ld (
         deq_cmt_robIdx_offset_wb = cmt_robIdx_offset_wb[7];
         deq_cmt_robIdx_qidx_wb = cmt_robIdx_qidx_wb[7];
         deq_cmt_op_wb = cmt_op_wb[7];
+        deq_cmt_iqidx = cmt_iqidx[7];
       end
     endcase
   end
@@ -167,6 +178,7 @@ module fifo_st_ld (
               cmt_robIdx_offset_wb[idx] <= 14'b0;
               cmt_robIdx_qidx_wb[idx] <= 3'b0;
               cmt_op_wb[idx] <= 22'b0;
+              cmt_iqidx[idx] <= 9'b0;
             end
         end
         else begin
@@ -182,6 +194,7 @@ module fifo_st_ld (
                         cmt_robIdx_offset_wb[idx] <= enq_cmt_robIdx_offset_wb;
                         cmt_robIdx_qidx_wb[idx] <= enq_cmt_robIdx_qidx_wb;
                         cmt_op_wb[idx] <= enq_cmt_op_wb;
+                        cmt_iqidx[idx] <= enq_cmt_iqidx;
                     end
                 end
             end

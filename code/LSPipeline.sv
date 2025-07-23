@@ -158,6 +158,7 @@ module LSPipeline(
     logic [13:0] deq_cmt_robIdx_offset_wb;
     logic [2:0] deq_cmt_robIdx_qidx_wb;
     logic [21:0] deq_cmt_op_wb;
+    logic [8:0] deq_cmt_iqidx;  // added for iqidx
 
     always @ (posedge clock)    begin
         if(reset) begin
@@ -348,7 +349,7 @@ module LSPipeline(
             cmt_op_wb <= deq_cmt_op_wb; 
             cmt_except_wb <= mem_except; 
             rply_wb <= rply; 
-            rply_id_wb <= deq_wb_prd; 
+            rply_id_wb <= deq_cmt_iqidx; 
             pc_wb <= deq_pc_wb;
         end
         else begin
@@ -401,6 +402,7 @@ module LSPipeline(
     .enq_cmt_robIdx_offset_wb(cal_robIdx_offset),
     .enq_cmt_robIdx_qidx_wb(cal_robIdx_qidx),
     .enq_cmt_op_wb(cal_op),
+    .enq_cmt_iqidx(cal_id),
     .deq_valid(deq_valid),
     .deq_ready(deq_ready),
     .deq_wb_prd(deq_wb_prd),
@@ -409,6 +411,7 @@ module LSPipeline(
     .deq_cmt_robIdx_offset_wb(deq_cmt_robIdx_offset_wb),
     .deq_cmt_robIdx_qidx_wb(deq_cmt_robIdx_qidx_wb),
     .deq_cmt_op_wb(deq_cmt_op_wb),
+    .deq_cmt_iqidx(deq_cmt_iqidx),
     .flush(flush)
   );
 
