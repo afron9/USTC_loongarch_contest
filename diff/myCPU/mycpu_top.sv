@@ -304,6 +304,10 @@ reg [31:0] cmt_wdata;
 reg cmt_csr_rstat_en;
 reg [31:0] cmt_csr_data;
 
+reg cmt_tlbfill_en;
+reg [31:0] cmt_rand_index;
+reg [31:0] pregs[67:0];
+
 DifftestInstrCommit DifftestInstrCommit(
     .clock              (aclk           ),
     .coreid             (0              ),
