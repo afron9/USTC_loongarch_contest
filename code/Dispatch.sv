@@ -335,13 +335,13 @@ module Dispatch(
     assign valid_true_1 = (~dis_stall_reg & inst_valid_1 | dis_stall_reg & inst_valid_reg_1);
     assign valid_true_2 = (~dis_stall_reg & inst_valid_2 | dis_stall_reg & inst_valid_reg_2);
 
-    assign op_reg_0 = inst_pkg_reg_0[`PKG_WIDTH-2: `PKG_WIDTH-23];
-    assign op_reg_1 = inst_pkg_reg_1[`PKG_WIDTH-2: `PKG_WIDTH-23];
-    assign op_reg_2 = inst_pkg_reg_2[`PKG_WIDTH-2: `PKG_WIDTH-23];
+    assign op_reg_0 = inst_pkg_reg_0[94: 73];
+    assign op_reg_1 = inst_pkg_reg_1[94: 73];
+    assign op_reg_2 = inst_pkg_reg_2[94: 73];
 
-    assign op_true_0 = (~dis_stall_reg & io_op_0 | dis_stall_reg & op_reg_0);
-    assign op_true_1 = (~dis_stall_reg & io_op_1 | dis_stall_reg & op_reg_1);
-    assign op_true_2 = (~dis_stall_reg & io_op_2 | dis_stall_reg & op_reg_2);
+    assign op_true_0 = ({22{~dis_stall_reg}} & io_op_0 | {22{dis_stall_reg}} & op_reg_0);
+    assign op_true_1 = ({22{~dis_stall_reg}} & io_op_1 | {22{dis_stall_reg}} & op_reg_1);
+    assign op_true_2 = ({22{~dis_stall_reg}} & io_op_2 | {22{dis_stall_reg}} & op_reg_2);
     assign dis_stall = ROB_stall | IQ_stall | BDB_stall;
 
     assign inst_pkg_0 = { io_bdb_offset_0, io_except_0, io_pc_0, io_op_0, io_func_0, io_rjVld_0, io_rkVld_0, io_rdVld_0, io_prj_0, io_prk_0, io_rd_0, io_preg_0, io_Opreg_0, io_imm_0};
@@ -397,7 +397,7 @@ module Dispatch(
             inst_valid_reg_1 <= 1'b0;
             inst_valid_reg_2 <= 1'b0;
         end
-        else if(dis_stall) begin
+        else if(dis_stall & ~dis_stall_reg) begin
             inst_pkg_reg_0 <= inst_pkg_0;
             inst_pkg_reg_1 <= inst_pkg_1;
             inst_pkg_reg_2 <= inst_pkg_2;

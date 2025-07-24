@@ -953,15 +953,6 @@ always @(posedge clock) begin
             q_0_complete <= io_wdata_4_complete;
             q_0_nxtCmtEn <= io_wdata_4_nxtCmtEn;
         end
-        if(io_wen_5 & io_widx_5[0]) begin
-            q_0_complete <= io_wdata_5_complete;
-            q_0_nxtCmtEn <= io_wdata_5_nxtCmtEn;
-            q_0_excep <= io_wdata_5_excep;
-        end
-        else if(io_wen_4 & io_widx_4[0]) begin
-            q_0_complete <= io_wdata_4_complete;
-            q_0_nxtCmtEn <= io_wdata_4_nxtCmtEn;
-        end
         else if(io_wen_3 & io_widx_3[0]) begin
             q_0_complete <= io_wdata_3_complete;
             q_0_nxtCmtEn <= io_wdata_3_nxtCmtEn;
