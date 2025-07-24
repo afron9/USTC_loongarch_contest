@@ -45,7 +45,7 @@ module axi_read_fsm (
   logic [127:0] d_rdata_buffer;
   logic [511:0] i_rdata_buffer;
 
-  logic d_arlen_buf;
+  logic d_arlen_buf, arlen_reg;
   //dcache存住arlen的第1位，因为其值只能是11或00
 
   always @(posedge clk) begin
@@ -53,9 +53,25 @@ module axi_read_fsm (
     else if (d_arready) d_arlen_buf <= d_rlen[1];
   end
 
-  assign araddr = d_read_willing ? d_raddr : i_raddr;
-  assign arvalid = d_read_willing | i_read_willing;
-  assign arlen = d_read_willing ? d_rlen : i_rlen;
+  always @(posedge clk) begin
+    if (! rstn) arlen_reg <= 1'b0;
+    else if (arvalid) arlen_reg <= 1'b1;
+    else if (rlast) arlen_reg <= 1'b0;
+  end
+
+  always @(*) begin
+    if (cs == D_AR || cs == D_R || (cs == IDLE && ns == D_AR)) begin
+      araddr = d_raddr;
+      arlen = d_rlen;
+    end
+    else begin
+      araddr = i_raddr;
+      arlen = i_rlen;
+    end
+  end
+
+  assign arvalid = (d_read_willing | i_read_willing) & ~rready;
+  //assign arlen = (cs == D_AR || cs == D_R) ? d_rlen : i_rlen;
   assign arsize = d_read_willing ? d_rsize : 3'b010;// icache默认32位数据传输
   assign rready = (cs == D_R) || (cs == I_R);
   assign i_rdata = {rdata, i_rdata_buffer[479:0]};
@@ -132,12 +148,14 @@ module axi_read_fsm (
       D_R: begin
         if (rvalid && rlast) begin
           if (d_read_willing) begin
-            if (arready) ns = D_R;
-            else ns = D_AR;
+            // if (arready) ns = D_R;
+            // else ns = D_AR;
+            ns = D_AR;
           end
           else if (i_read_willing) begin
-            if (arready) ns = I_R;
-            else ns = I_AR;
+            // if (arready) ns = I_R;
+            // else ns = I_AR;
+            ns = I_AR;
           end
           else ns = IDLE;
         end
@@ -150,12 +168,14 @@ module axi_read_fsm (
       I_R: begin
         if (rvalid && rlast) begin
           if (d_read_willing) begin
-            if (arready) ns = D_R;
-            else ns = D_AR;
+            // if (arready) ns = D_R;
+            // else ns = D_AR;
+            ns = D_AR;
           end
           else if (i_read_willing) begin
-            if (arready) ns = I_R;
-            else ns = I_AR;
+            // if (arready) ns = I_R;
+            // else ns = I_AR;
+            ns = I_AR;
           end
           else ns = IDLE;
         end
