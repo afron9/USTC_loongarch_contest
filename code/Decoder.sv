@@ -264,12 +264,12 @@ module Decoder(
 
     assign op[13:0] = isALUReg ? alu_op_reg :
                         isALUImm ? alu_op_imm :
-                        isMULDIV ? muldiv_op :
+                        (isMULDIV|isPriv) ? muldiv_op :
                         isBranch ? branch_op :
                         isLoad | isStore ? mem_op[13:0] : 14'b0;
     
     assign func =   isALUImm ? alu_func :
-                    isMULDIV ? muldiv_func :
+                    (isMULDIV|isPriv) ? muldiv_func :
                     pre_op[10] ? mem_func : 5'b0;
 
     assign imm = (isALUImm & pre_op[6]) ? alu_imm_ui5 :
