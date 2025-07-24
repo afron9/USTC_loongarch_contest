@@ -1,0 +1,481 @@
+`timescale 1ns / 1ps
+//////////////////////////////////////////////////////////////////////////////////
+// Company: 
+// Engineer: 
+// 
+// Create Date: 2025/07/17 20:49:59
+// Design Name: 
+// Module Name: CPU_test_top
+// Project Name: 
+// Target Devices: 
+// Tool Versions: 
+// Description: 
+// 
+// Dependencies: 
+// 
+// Revision:
+// Revision 0.01 - File Created
+// Additional Comments:
+// 
+//////////////////////////////////////////////////////////////////////////////////
+`include "defs.vh"
+
+module mycpu_top(
+  input logic aclk,
+  input logic aresetn,
+  input logic [7:0] ext_int,
+
+  output logic [3:0] arid,
+  output logic [31:0] araddr,
+  output logic [7:0] arlen,
+  output logic [2:0] arsize,
+  output logic [1:0] arburst,
+  output logic [1:0] arlock,
+  output logic [3:0] arcache,
+  output logic [2:0] arprot,
+  output logic arvalid,
+  input logic arready,
+
+  input logic [3:0] rid,
+  input logic [31:0] rdata,
+  input logic [1:0] rresp,
+  input logic rlast,
+  input logic rvalid,
+  output logic rready,
+  output logic [3:0] awid,
+  output logic [31:0] awaddr,
+  output logic [7:0] awlen,
+  output logic [2:0] awsize,
+  output logic [1:0] awburst,
+  output logic [1:0] awlock,
+  output logic [3:0] awcache,
+  output logic [2:0] awprot,
+  output logic awvalid,
+  input logic awready,
+  output logic [3:0] wid,
+  output logic [31:0] wdata,
+  output logic [3:0] wstrb,
+  output logic wlast,
+  output logic wvalid,
+  input logic wready,
+  input logic [3:0] bid,
+  input logic [1:0] bresp,
+  input logic bvalid,
+  output logic bready,
+
+      //debug
+    input           break_point,//无需实现功能，仅提供接口即可，输入1’b0
+    input           infor_flag,//无需实现功能，仅提供接口即可，输入1’b0
+    input  [ 4:0]   reg_num,//无需实现功能，仅提供接口即可，输入5’b0
+    output          ws_valid,//无需实现功能，仅提供接口即可
+    output [31:0]   rf_rdata,//无需实现功能，仅提供接口即可
+  output logic [31:0] debug_wb_pc,
+  output logic [4:0] debug_wb_rf_wnum,
+  output logic [31:0] debug_wb_rf_wdata,
+  output logic [3:0] debug_wb_rf_we
+
+
+    );
+    logic clock;
+    logic reset;
+    logic full;
+    logic deq_valid;
+    logic [21:0] deq_op;
+    logic [`FUNC_WIDTH-1:0] deq_func;
+    logic debug0_valid;
+    logic debug1_valid;
+    logic [21:0] debug0_wb_op;
+    logic [21:0] debug1_wb_op;
+    logic [`FUNC_WIDTH-1:0] debug0_wb_func;
+    logic [`FUNC_WIDTH-1:0] debug1_wb_func;
+    logic [31:0] debug0_wb_pc;
+    logic [31:0] debug1_wb_pc;
+    logic [4:0] debug0_wb_rf_wnum;
+    logic [4:0] debug1_wb_rf_wnum;
+    logic [31:0] debug0_wb_rf_wdata;
+    logic [31:0] debug1_wb_rf_wdata;
+    logic debug0_wb_rf_wen;
+    logic debug1_wb_rf_wen;
+
+    assign clock = aclk;
+    assign reset = ~aresetn;
+    assign debug_wb_rf_we = {4{deq_valid}}; 
+
+    CPU  CPU_inst (
+      .clock(clock),
+      .reset(reset),
+      .intrpt(ext_int),
+
+      .arid(arid),
+      .araddr(araddr),
+      .arlen(arlen),
+      .arsize(arsize),
+      .arburst(arburst),
+      .arlock(arlock),
+      .arcache(arcache),
+      .arprot(arprot),
+      .arvalid(arvalid),
+      .arready(arready),
+      .rid(rid),
+      .rdata(rdata),
+      .rresp(rresp),
+      .rlast(rlast),
+      .rvalid(rvalid),
+      .rready(rready),
+      .awid(awid),
+      .awaddr(awaddr),
+      .awlen(awlen),
+      .awsize(awsize),
+      .awburst(awburst),
+      .awlock(awlock),
+      .awcache(awcache),
+      .awprot(awprot),
+      .awvalid(awvalid),
+      .awready(awready),
+      .wid(wid),
+      .wdata(wdata),
+      .wstrb(wstrb),
+      .wlast(wlast),
+      .wvalid(wvalid),
+      .wready(wready),
+      .bid(bid),
+      .bresp(bresp),
+      .bvalid(bvalid),
+      .bready(bready),
+
+      .debug0_wb_pc(debug0_wb_pc),
+      .debug1_wb_pc(debug1_wb_pc),
+      .debug0_wb_rf_wnum(debug0_wb_rf_wnum),
+      .debug1_wb_rf_wnum(debug1_wb_rf_wnum),
+      .debug0_wb_rf_wdata(debug0_wb_rf_wdata),
+      .debug1_wb_rf_wdata(debug1_wb_rf_wdata),
+      .debug0_wb_rf_wen(debug0_wb_rf_wen),
+      .debug1_wb_rf_wen(debug1_wb_rf_wen),
+      .debug0_valid(debug0_valid),
+      .debug1_valid(debug1_valid),
+      .debug0_wb_op(debug0_wb_op),
+      .debug1_wb_op(debug1_wb_op),
+      .debug0_wb_func(debug0_wb_func),
+      .debug1_wb_func(debug1_wb_func)
+
+    `ifdef DIFFTEST_EN
+      ,
+    .inst_valid_diff(inst_valid_diff),
+    .cnt_inst_diff(cnt_inst_diff),
+    .timer_64_diff(timer_64_diff),
+    .inst_ld_en_diff(inst_ld_en_diff),
+    .ld_paddr_diff(ld_paddr_diff),
+    .ld_vaddr_diff(ld_vaddr_diff),
+    .inst_st_en_diff(inst_st_en_diff),
+    .st_paddr_diff(st_paddr_diff),
+    .st_vaddr_diff(st_vaddr_diff),
+    .st_data_diff(st_data_diff),
+    .csr_rstat_en_diff(csr_rstat_en_diff),
+    .csr_data_diff(csr_data_diff),
+    .excp_flush_diff(excp_flush_diff),
+    .ertn_flush_diff(ertn_flush_diff),
+    .tlbfill_en_diff(tlbfill_en_diff),
+    .ws_csr_ecode_diff(ws_csr_ecode_diff),
+    .rand_index_diff(rand_index_diff),
+    .csr_crmd_diff_0(csr_crmd_diff_0),
+    .csr_prmd_diff_0(csr_prmd_diff_0),
+    .csr_ecfg_diff_0(csr_ecfg_diff_0),
+    .csr_estat_diff_0(csr_estat_diff_0),
+    .csr_era_diff_0(csr_era_diff_0),
+    .csr_badv_diff_0(csr_badv_diff_0),
+    .csr_eentry_diff_0(csr_eentry_diff_0),
+    .csr_tlbidx_diff_0(csr_tlbidx_diff_0),
+    .csr_tlbehi_diff_0(csr_tlbehi_diff_0),
+    .csr_tlbelo0_diff_0(csr_tlbelo0_diff_0),
+    .csr_tlbelo1_diff_0(csr_tlbelo1_diff_0),
+    .csr_asid_diff_0(csr_asid_diff_0),
+    .csr_pgdl_diff_0(csr_pgdl_diff_0),
+    .csr_pgdh_diff_0(csr_pgdh_diff_0),
+    .csr_save0_diff_0(csr_save0_diff_0),
+    .csr_save1_diff_0(csr_save1_diff_0),
+    .csr_save2_diff_0(csr_save2_diff_0),
+    .csr_save3_diff_0(csr_save3_diff_0),
+    .csr_tid_diff_0(csr_tid_diff_0),
+    .csr_tcfg_diff_0(csr_tcfg_diff_0),
+    .csr_tval_diff_0(csr_tval_diff_0),
+    .csr_ticlr_diff_0(csr_ticlr_diff_0),
+    .csr_llbctl_diff_0(csr_llbctl_diff_0),
+    .csr_tlbrentry_diff_0(csr_tlbrentry_diff_0),
+    .csr_dmw0_diff_0(csr_dmw0_diff_0),
+    .csr_dmw1_diff_0(csr_dmw1_diff_0),
+    .pregs(pregs)
+    `endif
+    );
+
+
+  commit2_to_1  commit2_to_1_inst (
+    .clk(clock),
+    .rst(reset),
+    .enq_0_valid(debug0_wb_rf_wen),
+    .enq_1_valid(debug1_wb_rf_wen),
+    .enq_0_rd(debug0_wb_rf_wnum),
+    .enq_1_rd(debug1_wb_rf_wnum),
+    .enq_0_wdata(debug0_wb_rf_wdata),
+    .enq_1_wdata(debug1_wb_rf_wdata),
+    .enq_0_pc(debug0_wb_pc),
+    .enq_1_pc(debug1_wb_pc),
+
+    .enq_0_op(debug0_wb_op),
+    .enq_1_op(debug1_wb_op),
+    .enq_0_func(debug0_wb_func),
+    .enq_1_func(debug1_wb_func),
+    .full(full),
+    .deq_ready(1'b1),
+    .deq_valid(deq_valid),
+    .deq_rd(debug_wb_rf_wnum),
+    .deq_wdata(debug_wb_rf_wdata),
+    .deq_pc(debug_wb_pc),
+    .deq_op(deq_op),
+    .deq_func(deq_func)
+  );
+
+
+
+  `ifdef DIFFTEST_EN
+
+  wire [31:0] debug_wb_inst;
+  wire inst_valid_diff;
+  wire cnt_inst_diff;
+  wire [63:0]timer_64_diff;
+  wire inst_ld_en_diff;
+  wire [31:0]ld_paddr_diff;
+  wire [31:0]ld_vaddr_diff;
+  wire inst_st_en_diff;
+  wire [31:0]st_paddr_diff;
+  wire [31:0]st_vaddr_diff;
+  wire [31:0]st_data_diff;
+  wire csr_rstat_en_diff;
+  wire [31:0]csr_data_diff; 
+  wire excp_flush_diff;
+  wire ertn_flush_diff;
+  wire tlbfill_en_diff;
+  wire [31:0]ws_csr_ecode_diff;
+  wire [31:0]rand_index_diff;
+always @(posedge aclk) begin
+    if (reset) begin
+        {cmt_valid, cmt_cnt_inst, cmt_timer_64, cmt_inst_ld_en, cmt_ld_paddr, cmt_ld_vaddr, cmt_inst_st_en, cmt_st_paddr, cmt_st_vaddr, cmt_st_data, cmt_csr_rstat_en, cmt_csr_data} <= 0;
+        {cmt_wen, cmt_wdest, cmt_wdata, cmt_pc, cmt_inst} <= 0;
+        {trap, trap_code, cycleCnt, instrCnt} <= 0;
+    end else if (~trap) begin
+        cmt_valid       <= inst_valid_diff          ;
+        cmt_cnt_inst    <= cnt_inst_diff            ;
+        cmt_timer_64    <= timer_64_diff            ;
+        cmt_inst_ld_en  <= inst_ld_en_diff          ;
+        cmt_ld_paddr    <= ld_paddr_diff            ;
+        cmt_ld_vaddr    <= ld_vaddr_diff            ;
+        cmt_inst_st_en  <= inst_st_en_diff          ;
+        cmt_st_paddr    <= st_paddr_diff            ;
+        cmt_st_vaddr    <= st_vaddr_diff            ;
+        cmt_st_data     <= st_data_diff             ;
+        cmt_csr_rstat_en<= csr_rstat_en_diff        ;
+        cmt_csr_data    <= csr_data_diff            ;
+
+        cmt_wen     <=  debug_wb_rf_we            ;
+        cmt_wdest   <=  {3'd0, debug_wb_rf_wnum}   ;
+        cmt_wdata   <=  debug_wb_rf_wdata          ;
+        cmt_pc      <=  debug_wb_pc                ;
+        cmt_inst    <=  debug_wb_inst              ;
+
+        cmt_excp_flush  <= excp_flush_diff               ;
+        cmt_ertn        <= ertn_flush_diff               ;
+        cmt_csr_ecode   <= ws_csr_ecode_diff             ;
+        cmt_tlbfill_en  <= tlbfill_en_diff               ;
+        cmt_rand_index  <= rand_index_diff               ;
+
+        trap            <= 0                        ;
+        trap_code       <= regs[10][7:0]            ;
+        cycleCnt        <= cycleCnt + 1             ;
+        instrCnt        <= instrCnt + inst_valid_diff;
+    end
+end
+reg cmt_valid;
+reg [31:0] cmt_pc;
+reg [31:0] cmt_inst;
+reg cmt_cnt_inst;
+reg [63:0] cmt_timer_64;
+reg cmt_wen;
+reg [7:0] cmt_wdest;
+reg [31:0] cmt_wdata;
+reg cmt_csr_rstat_en;
+reg [31:0] cmt_csr_data;
+
+DifftestInstrCommit DifftestInstrCommit(
+    .clock              (aclk           ),
+    .coreid             (0              ),
+    .index              (0              ),
+    .valid              (cmt_valid      ),
+    .pc                 (cmt_pc         ),
+    .instr              (cmt_inst       ),
+    .skip               (0              ),
+    .is_TLBFILL         (cmt_tlbfill_en ),
+    .TLBFILL_index      (cmt_rand_index ),
+    .is_CNTinst         (cmt_cnt_inst   ),
+    .timer_64_value     (cmt_timer_64   ),
+    .wen                (cmt_wen        ),
+    .wdest              (cmt_wdest      ),
+    .wdata              (cmt_wdata      ),
+    .csr_rstat          (cmt_csr_rstat_en),
+    .csr_data           (cmt_csr_data   )
+);
+
+reg cmt_excp_flush;
+reg cmt_ertn;
+reg [5:0] cmt_csr_ecode;
+// reg [31:0] csr_estat_diff_0;
+
+
+DifftestExcpEvent DifftestExcpEvent(
+    .clock              (aclk           ),
+    .coreid             (0              ),
+    .excp_valid         (cmt_excp_flush ),
+    .eret               (cmt_ertn       ),
+    .intrNo             (csr_estat_diff_0[12:2]),
+    .cause              (cmt_csr_ecode  ),
+    .exceptionPC        (cmt_pc         ),
+    .exceptionInst      (cmt_inst       )
+);
+
+reg trap;
+reg [7:0] trap_code;
+reg [63:0] cycleCnt;
+reg [63:0] instrCnt;
+DifftestTrapEvent DifftestTrapEvent(
+    .clock              (aclk           ),
+    .coreid             (0              ),
+    .valid              (trap           ),
+    .code               (trap_code      ),
+    .pc                 (cmt_pc         ),
+    .cycleCnt           (cycleCnt       ),
+    .instrCnt           (instrCnt       )
+);
+
+reg cmt_inst_st_en;
+reg cmt_inst_ld_en;
+reg [31:0] cmt_st_paddr;
+reg [31:0] cmt_st_vaddr;
+reg [31:0] cmt_st_data;
+reg [31:0] cmt_ld_paddr;
+reg [31:0] cmt_ld_vaddr;
+
+DifftestStoreEvent DifftestStoreEvent(
+    .clock              (aclk           ),
+    .coreid             (0              ),
+    .index              (0              ),
+    .valid              (cmt_inst_st_en ),
+    .storePAddr         (cmt_st_paddr   ),
+    .storeVAddr         (cmt_st_vaddr   ),
+    .storeData          (cmt_st_data    )
+);
+
+DifftestLoadEvent DifftestLoadEvent(
+    .clock              (aclk           ),
+    .coreid             (0              ),
+    .index              (0              ),
+    .valid              (cmt_inst_ld_en ),
+    .paddr              (cmt_ld_paddr   ),
+    .vaddr              (cmt_ld_vaddr   )
+);
+
+wire [31:0] csr_crmd_diff_0;
+wire [31:0] csr_prmd_diff_0;
+wire [31:0] csr_ecfg_diff_0;
+wire [31:0] csr_estat_diff_0;
+wire [31:0] csr_era_diff_0;
+wire [31:0] csr_badv_diff_0;
+wire [31:0] csr_eentry_diff_0;
+wire [31:0] csr_tlbidx_diff_0;
+wire [31:0] csr_tlbehi_diff_0;
+wire [31:0] csr_tlbelo0_diff_0;
+wire [31:0] csr_tlbelo1_diff_0;
+wire [31:0] csr_asid_diff_0;
+wire [31:0] csr_pgdl_diff_0;
+wire [31:0] csr_pgdh_diff_0;
+wire [31:0] csr_save0_diff_0;
+wire [31:0] csr_save1_diff_0;
+wire [31:0] csr_save2_diff_0;
+wire [31:0] csr_save3_diff_0;
+wire [31:0] csr_tid_diff_0;
+wire [31:0] csr_tcfg_diff_0;
+wire [31:0] csr_tval_diff_0;
+wire [31:0] csr_ticlr_diff_0;
+wire [31:0] csr_llbctl_diff_0;
+wire [31:0] csr_tlbrentry_diff_0;
+wire [31:0] csr_dmw0_diff_0;
+wire [31:0] csr_dmw1_diff_0;
+
+DifftestCSRRegState DifftestCSRRegState(
+    .clock              (aclk               ),
+    .coreid             (0                  ),
+    .crmd               (csr_crmd_diff_0    ),
+    .prmd               (csr_prmd_diff_0    ),
+    .euen               (0                  ),
+    .ecfg               (csr_ecfg_diff_0    ),
+    .estat              (csr_estat_diff_0   ),
+    .era                (csr_era_diff_0     ),
+    .badv               (csr_badv_diff_0    ),
+    .eentry             (csr_eentry_diff_0  ),
+    .tlbidx             (csr_tlbidx_diff_0  ),
+    .tlbehi             (csr_tlbehi_diff_0  ),
+    .tlbelo0            (csr_tlbelo0_diff_0 ),
+    .tlbelo1            (csr_tlbelo1_diff_0 ),
+    .asid               (csr_asid_diff_0    ),
+    .pgdl               (csr_pgdl_diff_0    ),
+    .pgdh               (csr_pgdh_diff_0    ),
+    .save0              (csr_save0_diff_0   ),
+    .save1              (csr_save1_diff_0   ),
+    .save2              (csr_save2_diff_0   ),
+    .save3              (csr_save3_diff_0   ),
+    .tid                (csr_tid_diff_0     ),
+    .tcfg               (csr_tcfg_diff_0    ),
+    .tval               (csr_tval_diff_0    ),
+    .ticlr              (csr_ticlr_diff_0   ),
+    .llbctl             (csr_llbctl_diff_0  ),
+    .tlbrentry          (csr_tlbrentry_diff_0),
+    .dmw0               (csr_dmw0_diff_0    ),
+    .dmw1               (csr_dmw1_diff_0    )
+);
+
+wire [31:0] regs[31:0];
+DifftestGRegState DifftestGRegState(
+    .clock              (aclk       ),
+    .coreid             (0          ),
+    .gpr_0              (0          ),
+    .gpr_1              (regs[1]    ),
+    .gpr_2              (regs[2]    ),
+    .gpr_3              (regs[3]    ),
+    .gpr_4              (regs[4]    ),
+    .gpr_5              (regs[5]    ),
+    .gpr_6              (regs[6]    ),
+    .gpr_7              (regs[7]    ),
+    .gpr_8              (regs[8]    ),
+    .gpr_9              (regs[9]    ),
+    .gpr_10             (regs[10]   ),
+    .gpr_11             (regs[11]   ),
+    .gpr_12             (regs[12]   ),
+    .gpr_13             (regs[13]   ),
+    .gpr_14             (regs[14]   ),
+    .gpr_15             (regs[15]   ),
+    .gpr_16             (regs[16]   ),
+    .gpr_17             (regs[17]   ),
+    .gpr_18             (regs[18]   ),
+    .gpr_19             (regs[19]   ),
+    .gpr_20             (regs[20]   ),
+    .gpr_21             (regs[21]   ),
+    .gpr_22             (regs[22]   ),
+    .gpr_23             (regs[23]   ),
+    .gpr_24             (regs[24]   ),
+    .gpr_25             (regs[25]   ),
+    .gpr_26             (regs[26]   ),
+    .gpr_27             (regs[27]   ),
+    .gpr_28             (regs[28]   ),
+    .gpr_29             (regs[29]   ),
+    .gpr_30             (regs[30]   ),
+    .gpr_31             (regs[31]   )
+);
+`endif
+endmodule
