@@ -80,7 +80,7 @@ module dcache #(
   logic miss_infer, miss_commit;
   logic fake_miss1_infer, fake_miss1_commit;
   logic surface_miss_infer;
-  logic handling_index_s2_infer, handling_index_s2_commit, former_handling_index_s2_infer, former_handling_index_s2_commit;
+  logic handling_index_s2_infer, handling_index_s2_commit;
 
   assign surface_miss_infer0 = surface_miss_infer;
   assign surface_miss_infer1 = surface_miss_infer;
@@ -95,8 +95,8 @@ module dcache #(
   logic valid_buf2_infer, valid_buf2_commit, cacop_en_buf2_commit;
   logic have_flushed;
 
-  assign rdata_valid = valid_buf2_infer & ~miss_infer & ~have_flushed & ~exception_ALE_buf2 & ~handling_index_s2_infer & ~former_handling_index_s2_infer;
-  assign finish_sb = valid_buf2_commit & ~miss_commit & ~handling_index_s2_commit & ~former_handling_index_s2_commit;
+  assign rdata_valid = valid_buf2_infer & ~miss_infer & ~have_flushed & ~exception_ALE_buf2 & ~handling_index_s2_infer;
+  assign finish_sb = valid_buf2_commit & ~miss_commit & ~handling_index_s2_commit;
   assign cacop_finish = finish_sb & cacop_en_buf2_commit;
 
   logic dirty_infer, dirty_commit;
@@ -247,8 +247,7 @@ module dcache #(
     .bram_enable(bram_enable_infer),
     .fake_miss1(fake_miss1_infer),
     .clear_dirty(clear_dirty_infer),
-    .handling_index_s2(handling_index_s2_infer),
-    .former_handling_index_s2(former_handling_index_s2_infer)
+    .handling_index_s2(handling_index_s2_infer)
   );
 
   dcache_FSM_for_commit  dcache_FSM_for_commit (
@@ -271,8 +270,7 @@ module dcache #(
     .bram_enable(bram_enable_commit),
     .fake_miss1(fake_miss1_commit),
     .clear_dirty(clear_dirty_commit),
-    .handling_index_s2(handling_index_s2_commit),
-    .former_handling_index_s2(former_handling_index_s2_commit)
+    .handling_index_s2(handling_index_s2_commit)
   );
 
   assign real_index_sel_commit = index_sel_commit;
@@ -327,7 +325,7 @@ module dcache #(
   )
   request_buffer_1_commit (
     .clk(clk),
-    .rstn(rstn & ~flush),
+    .rstn(rstn),
     .we(~(miss_commit | fake_miss1_commit)),
     .din({invalid_sc_w_commit, valid_commit, index_commit, offset_commit, tag_commit, wdata, strb_commit, cacop_en_commit, byte_offset_commit, cacop_code, uncache_commit}),
     .dout({invalid_sc_w_buf1_commit, valid_buf1_commit, index_buf1_commit, offset_buf1_commit, tag_buf1_commit, wdata_buf1_commit, strb_buf1_commit, cacop_en_buf1_commit, byte_offset_buf1_commit, cacop_code_buf1, uncache_buf1_commit})
@@ -356,7 +354,7 @@ module dcache #(
   )
   request_buffer_2_commit (
     .clk(clk),
-    .rstn(rstn & (~flush | (miss_commit))),
+    .rstn(rstn),
     .we(~(miss_commit | fake_miss1_commit)),
     .din({tag_buf1_commit, index_buf1_commit, wdata_buf1_commit, strb_buf1_commit, uncache_buf1_commit ,byte_offset_buf1_commit,
           use_table_data_commit, valid_buf1_commit, cacop_en_buf1_commit, offset_buf1_commit, dirty_table_read_data_commit}),
