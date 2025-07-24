@@ -72,6 +72,8 @@ div  div_inst (
   .ready(ready1)
 );
 
+wire use_mul;
+
 mul  mul_inst (
   .clk(clk),
   .rstn(~rst),
@@ -94,7 +96,7 @@ mul  mul_inst (
   end
   wire use_div;
   assign use_div = op[3] | op[4] | op[5] | op[6];
-  wire use_mul;
+  
   assign use_mul = op[0] | op[1] | op[2];
   wire use_csr;
   assign use_csr = op[7] | op[8] | op[9];
