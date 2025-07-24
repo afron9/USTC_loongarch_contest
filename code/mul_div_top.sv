@@ -48,6 +48,19 @@ module mul_div_top(
   // output busy
   );
 
+  wire [2:0] op_div;
+  wire sign;
+  wire h_l;
+  wire [31:0] res_div;
+  wire [31:0] res_mul;
+  //wire csr_wr_en;
+
+  wire ready1;
+  wire ready2;
+  reg ready0;
+  wire ready0_T;
+  reg ready0_T_1;
+
 div  div_inst (
   .clock(clk),
   .reset(rst),
@@ -70,19 +83,6 @@ mul  mul_inst (
   .use_mul(use_mul),
   .res(res_mul)
 );
-
-  wire [2:0] op_div;
-  wire sign;
-  wire h_l;
-  wire [31:0] res_div;
-  wire [31:0] res_mul;
-  //wire csr_wr_en;
-
-  wire ready1;
-  wire ready2;
-  reg ready0;
-  wire ready0_T;
-  reg ready0_T_1;
 
   //assign ertn = use_ertn & is_privileged; //
 
