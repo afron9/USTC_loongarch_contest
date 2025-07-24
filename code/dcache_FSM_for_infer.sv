@@ -16,8 +16,7 @@ module dcache_FSM_for_infer (
   output logic        bram_enable,
   output logic        clear_dirty,
   output logic        handling_index_s2,
-  output logic        fake_miss1,
-  output logic        former_handling_index_s2
+  output logic        fake_miss1
 );
 
   localparam IDLE = 3'd0,
@@ -39,11 +38,6 @@ module dcache_FSM_for_infer (
   assign fake_miss1 = (cs == CLEAR_MISS);
 
   assign handling_index_s2 = (cs == HANDLE_INDEX_S2);
-
-  always @(posedge clk) begin
-    if (! rstn) former_handling_index_s2 <= 1'b0;
-    else former_handling_index_s2 <= handling_index_s2;
-  end
 
   always @(posedge clk) begin
     if (! rstn) begin
