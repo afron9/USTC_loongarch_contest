@@ -8,6 +8,7 @@ module dcache_FSM_for_infer (
   input  logic        able_complement_uncache_load,
   input  logic        lower_read_willing,
   input  logic        lower_write_willing,
+  input  logic        enq_ready,
   output logic        read_willing,
   output logic        write_willing,
   output logic        clear_miss,
@@ -16,28 +17,33 @@ module dcache_FSM_for_infer (
   output logic        bram_enable,
   output logic        clear_dirty,
   output logic        handling_index_s2,
-  output logic        fake_miss1
+  output logic        fake_miss1,
+  output logic        handling_full_s2
 );
 
   localparam IDLE = 3'd0,
              REPLACE = 3'd1,
              REFILL = 3'd2,
              CLEAR_MISS = 3'd3,
-             HANDLE_INDEX_S2 = 3'd4;
+             HANDLE_INDEX_S2 = 3'd4,
+             HANDLE_FULL1 = 3'd5,
+             HANDLE_FULL2 = 3'd6;
 
   logic [2:0] cs, ns;
   logic have_raised_read_willing, have_raised_write_willing;
 
   assign clear_miss = (cs == REFILL) & refill_enable;
-  assign index_sel[0] = (cs == CLEAR_MISS);
+  assign index_sel[0] = (cs == CLEAR_MISS) || (cs == HANDLE_FULL1);
   assign index_sel[1] = clear_miss;
   assign index_sel_for_read = (cs == REFILL) | clear_miss;
   assign bram_enable = ~((cs == REFILL & ~refill_enable) | (cs == REPLACE & ~replace_enable));
   assign clear_dirty = (cs == REPLACE);
 
-  assign fake_miss1 = (cs == CLEAR_MISS);
+  assign fake_miss1 = (cs == CLEAR_MISS) || (cs == HANDLE_FULL1);
 
   assign handling_index_s2 = (cs == HANDLE_INDEX_S2);
+
+  assign handling_full_s2 = (cs == HANDLE_FULL2);
 
   always @(posedge clk) begin
     if (! rstn) begin
@@ -79,6 +85,7 @@ module dcache_FSM_for_infer (
         else if (miss) 
           if (dirty) ns = REPLACE;
           else ns = REFILL;
+        else if (~enq_ready) ns = HANDLE_FULL1;
         else ns = IDLE;
       end 
       REPLACE: begin
@@ -91,6 +98,11 @@ module dcache_FSM_for_infer (
       end
       CLEAR_MISS: ns = HANDLE_INDEX_S2;
       HANDLE_INDEX_S2: ns = IDLE;
+      HANDLE_FULL1: begin
+        if (enq_ready) ns = HANDLE_FULL2;
+        else ns = HANDLE_FULL1;
+      end
+      HANDLE_FULL2: ns = IDLE;
       default: ns = IDLE;
     endcase
   end
