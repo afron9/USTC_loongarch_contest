@@ -2113,7 +2113,7 @@ module IssueQueue_mem(
         iq_0_5_rkVld <= io_enq_0_rkVld;
         iq_0_5_robIdx_offset <= io_enq_0_robIdx_offset;
         iq_0_5_robIdx_qidx <= io_enq_0_robIdx_qidx;
-        iq_0_5_high <= io_enq_1_high;
+        iq_0_5_high <= io_enq_0_high;
 
     end
     else if(io_enq_1_valid & free_entry_1[5]) begin
@@ -2422,7 +2422,7 @@ module IssueQueue_mem(
             iq_0_6_rkVld <= io_enq_0_rkVld;
             iq_0_6_robIdx_offset <= io_enq_0_robIdx_offset;
             iq_0_6_robIdx_qidx <= io_enq_0_robIdx_qidx;
-            iq_0_6_high <= io_enq_1_high;
+            iq_0_6_high <= io_enq_0_high;
 
         end
         else if(io_enq_1_valid & free_entry_1[6]) begin
