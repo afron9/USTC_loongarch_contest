@@ -227,9 +227,9 @@ module backend(
     logic [21:0] alu_enq_1_op;
     logic [21:0] alu_enq_2_op;
 
-    logic [31:0] alu_enq_0_func;
-    logic [31:0] alu_enq_1_func;
-    logic [31:0] alu_enq_2_func;
+    logic [`FUNC_WIDTH-1:0] alu_enq_0_func;
+    logic [`FUNC_WIDTH-1:0] alu_enq_1_func;
+    logic [`FUNC_WIDTH-1:0] alu_enq_2_func;
 
     logic [31:0] alu_enq_0_imm;
     logic [31:0] alu_enq_1_imm;

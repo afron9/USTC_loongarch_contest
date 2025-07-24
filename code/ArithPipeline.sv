@@ -237,7 +237,7 @@ module ArithPipeline(
     alu  alu_inst (
     .src1(src_1),
     .src2(src_2),
-    .op(op_ex),
+    .op(op_ex[13:0]),
     .res(res)
   );
 

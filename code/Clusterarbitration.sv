@@ -134,13 +134,14 @@ module Clusterarbitration(
         ? {robIdx_high_0, robIdx_offset_0, robIdx_qidx_0}
         : {robIdx_high_1, robIdx_offset_1, robIdx_qidx_1};
  
-    assign temp_2_3 = req_2 & (~vld_0_1 | robIdx_high_2 ^ robIdx_high_3
+    assign temp_2_3 = req_2 & (~req_3 | robIdx_high_2 ^ robIdx_high_3
                               ^ {robIdx_offset_2, robIdx_qidx_2} < {robIdx_offset_3, robIdx_qidx_3});
     assign vld_2_3 = temp_2_3 ? req_2 : req_3;
     assign select_2_3 = temp_2_3 ? {6'h0, req_2, 2'h0} : {5'h0, req_3, 3'h0};
     assign age_2_3 = temp_2_3
         ? {robIdx_high_2, robIdx_offset_2, robIdx_qidx_2}
         : {robIdx_high_3, robIdx_offset_3, robIdx_qidx_3};
+        
     assign temp_4_5 = req_4 & (~req_5 | robIdx_high_5 ^ robIdx_high_4
                               ^ {robIdx_offset_4, robIdx_qidx_4} < {robIdx_offset_5, robIdx_qidx_5});
     assign vld_4_5 = temp_4_5 ? req_4 : req_5;

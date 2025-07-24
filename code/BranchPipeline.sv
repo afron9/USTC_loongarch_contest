@@ -293,7 +293,7 @@ module BranchPipeline(
     .src2(src2),
     .imm(imm_ex),
     .pc(pc_ex),
-    .op(op_ex),
+    .op(op_ex[13:0]),
     .nextpc(cmt_bdb_wdata_offset),
     .wdata(wdata),
     .predPc(rf_bdb_rdata_offset_ex),

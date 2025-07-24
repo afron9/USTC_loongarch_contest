@@ -83,7 +83,7 @@ module LSPipeline(
     output logic mem_valid,     //connected
     output logic [31:0] mem_wdata,  //connected
     output logic [21:0] mem_op,     //connected
-    output logic [2:0] mem_func,    //connected
+    output logic [`FUNC_WIDTH-1:0] mem_func,    //connected
     output logic [13:0] mem_robIdx_offset, //connected
     output logic [2:0] mem_robIdx_qidx,  //connected
     output logic mem_islatest,  //connected
