@@ -37,8 +37,8 @@ module mmu #(
                      | (vaddr_d[WIDTH-1:WIDTH-3]==DMW1_VSEG & ((~(|CRMD_PLA) & DMW1_PLV0) | (&CRMD_PLA & DMW1_PLV3))));
   //                    | ~(|TLB_MAT_d);
 
-  // assign uncache_i = 1'b1;
-  // assign uncache_d = 1'b1;
+  // assign uncache_i = 1'b0;
+  // assign uncache_d = 1'b0;
 
   //logic [19:0] tlb_addr_out_i, tlb_addr_out_d;
 
