@@ -84,7 +84,7 @@ module icache #(
   logic [1:0] data_table_write_en, use_table_write_en, tag_table_write_en, v_table_write_en;
   logic [25-$clog2(I_CACHE_LINE_NUM):0] tag_table_write_data, victim_tag, victim_tag_buf2;
 
-  assign real_hit = index_sel[0] ? (hit_buf2_backup || (ptag_buf1 == ptag_buf2)) : hit;
+  assign real_hit = index_sel[0] ? (hit_buf2_backup || (ptag_buf1 == ptag_buf2 && index_buf1 == index_buf2)) : hit;
 
   always @(posedge clk) begin
     if (! rstn | (~miss)) have_flushed <= 1'b0;
