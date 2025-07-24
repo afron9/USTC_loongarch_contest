@@ -697,7 +697,7 @@ assign deq_bits_prk_12 = hptr[12] ? q_12_prk : `Preg_FL_Width'h0;
 assign deq_bits_prk_13 = hptr[13] ? q_13_prk : `Preg_FL_Width'h0;
  
 logic hptrHighNxt;
-assign hptrHighNxt = hptrNxt[0] & hptr[13] ^ hptrHigh;
+assign hptrHighNxt = (hptrNxt[0] & hptr[13]) ^ hptrHigh;
 
 logic r_valid;
 logic r_valid_0 ;
@@ -1567,7 +1567,7 @@ always @(posedge clock) begin
         else begin
             if(tptrNxt_y) 
                 tptr <= tptrNxt_y_shift;
-                tptrHigh <= tptrNxt[0] & tptr[13] ^ tptrHigh;
+                tptrHigh <= (tptrNxt[0] & tptr[13]) ^ tptrHigh;
         end
         hptrHigh <= hptrHighNxt;
     end

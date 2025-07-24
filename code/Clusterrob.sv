@@ -1084,7 +1084,7 @@ module Clusterrob(
   
   assign io_enqIdx_1_offset = enqIdx_1_offset_0 | enqIdx_1_offset_1 | enqIdx_1_offset_2;
   assign io_enqIdx_1_qidx = enqPtr_1;
-  assign io_enqIdx_1_high = (enqPtr_0[1] & fifo_0_enqHigh) | (enqPtr_0[1] & fifo_1_enqHigh) | (enqPtr_0[1] & fifo_2_enqHigh);
+  assign io_enqIdx_1_high = (enqPtr_1[0] & fifo_0_enqHigh) | (enqPtr_1[1] & fifo_1_enqHigh) | (enqPtr_1[2] & fifo_2_enqHigh);
 
   assign io_enqIdx_2_offset = enqIdx_2_offset_0 | enqIdx_2_offset_1 | enqIdx_2_offset_2;
   assign io_enqIdx_2_qidx = enqPtr_2;
