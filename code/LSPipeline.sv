@@ -285,7 +285,7 @@ module LSPipeline(
         else if(flush) begin
             cal_inst_valid <= 1'b0;
         end
-        else begin
+        else if(fulln & ~miss & (cal_op[19] | stfulln)) begin
             cal_inst_valid <= rf_inst_valid;
         end
     end

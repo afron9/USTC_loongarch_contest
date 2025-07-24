@@ -34,6 +34,18 @@ module Clusterarbitration_mem(
     input logic req_6,
     input logic req_7,
     input logic req_8,
+    input logic is_store_0,
+    input logic is_store_1,
+    input logic is_store_2,
+    input logic is_store_3,
+    input logic is_store_4,
+    input logic is_store_5,
+    input logic is_store_6,
+    input logic is_store_7,
+    input logic is_store_8,
+    input logic fulln,
+    input logic stfulln,
+    input logic miss,
 
     input logic [13:0] robIdx_offset_0,
     input logic [2:0] robIdx_qidx_0,
@@ -98,6 +110,29 @@ module Clusterarbitration_mem(
     logic [17:0] age_0_1_2_3;
     logic [17:0] age_4_5_6_7_8;
 
+
+    // stall signals
+logic store_valid_0;
+logic store_valid_1;
+logic store_valid_2;
+logic store_valid_3;
+logic store_valid_4;
+logic store_valid_5;
+logic store_valid_6;
+logic store_valid_7;
+logic store_valid_8;
+
+logic store_valid_0_reg;
+logic store_valid_1_reg;
+logic store_valid_2_reg;
+logic store_valid_3_reg;
+logic store_valid_4_reg;
+logic store_valid_5_reg;
+logic store_valid_6_reg;
+logic store_valid_7_reg;
+logic store_valid_8_reg;
+logic store_stop;
+
 assign temp_7_8 = req_7 & (~req_8 | robIdx_high_8 ^ robIdx_high_7
     ^ {robIdx_offset_7, robIdx_qidx_7} < {robIdx_offset_8, robIdx_qidx_8});
 
@@ -161,10 +196,55 @@ assign select_item_idxOH = vld_0_1_2_3
 ? select_0_1_2_3
 : select_4_5_6_7_8;
 
+
+assign store_valid_0 = req_0 & is_store_0;
+assign store_valid_1 = req_1 & is_store_1;
+assign store_valid_2 = req_2 & is_store_2;
+assign store_valid_3 = req_3 & is_store_3;
+assign store_valid_4 = req_4 & is_store_4;
+assign store_valid_5 = req_5 & is_store_5;
+assign store_valid_6 = req_6 & is_store_6;
+assign store_valid_7 = req_7 & is_store_7;
+assign store_valid_8 = req_8 & is_store_8;
+
+always @ (posedge clock) begin
+    if (reset || flush) begin
+        store_valid_0_reg <= 1'b0;
+        store_valid_1_reg <= 1'b0;
+        store_valid_2_reg <= 1'b0;
+        store_valid_3_reg <= 1'b0;
+        store_valid_4_reg <= 1'b0;
+        store_valid_5_reg <= 1'b0;
+        store_valid_6_reg <= 1'b0;
+        store_valid_7_reg <= 1'b0;
+        store_valid_8_reg <= 1'b0;
+    end else if(~miss & (~store_stop | stfulln) & fulln) begin
+        store_valid_0_reg <= store_valid_0;
+        store_valid_1_reg <= store_valid_1;
+        store_valid_2_reg <= store_valid_2;
+        store_valid_3_reg <= store_valid_3;
+        store_valid_4_reg <= store_valid_4;
+        store_valid_5_reg <= store_valid_5;
+        store_valid_6_reg <= store_valid_6;
+        store_valid_7_reg <= store_valid_7;
+        store_valid_8_reg <= store_valid_8;
+    end
+end
+
+assign store_stop = grant[0] & store_valid_0_reg
+    | grant[1] & store_valid_1_reg
+    | grant[2] & store_valid_2_reg
+    | grant[3] & store_valid_3_reg
+    | grant[4] & store_valid_4_reg
+    | grant[5] & store_valid_5_reg
+    | grant[6] & store_valid_6_reg
+    | grant[7] & store_valid_7_reg
+    | grant[8] & store_valid_8_reg;
+
 always @ (posedge clock)    begin
     if (reset || flush) begin
         grant <= 9'h0;
-    end else begin
+    end else if(~miss & (~store_stop | stfulln) & fulln)begin
         grant <= select_item_idxOH;
     end
 end

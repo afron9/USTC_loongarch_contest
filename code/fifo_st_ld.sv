@@ -33,7 +33,7 @@ module fifo_st_ld (
     input  logic [13:0]               enq_cmt_robIdx_offset_wb,
     input  logic [2:0]                enq_cmt_robIdx_qidx_wb,
     input  logic [21:0]               enq_cmt_op_wb,
-    input  logic [9:0]                enq_cmt_iqidx,  
+    input  logic [8:0]                enq_cmt_iqidx,  
 
     // 出队接口
     output logic                      deq_valid,
