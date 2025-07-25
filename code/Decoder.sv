@@ -221,7 +221,7 @@ module Decoder(
     // 011: tlbfill
     // 100: ertn
     assign muldiv_func = {pre_op[13] | isTFILL, isTWR | isTRD, isTSRCH | isTWR | pre_op[13], pre_op[1] | pre_op[2], pre_op[0] | pre_op[2] };
-    assign muldiv_op = {isTLB,pre_op[0] | pre_op[1] | pre_op[2], pre_op[12],isERTN,isCSRXCHG, isCSRWR,isCSRRD,isMOD_WU, isDIV_WU,isMOD_W, isDIV_W,isMULHWU,isMULHW,isMul};
+    assign muldiv_op = {isTLB,pre_op[0] | pre_op[1] | pre_op[2], pre_op[12],isERTN,isCSRXCHG, isCSRWR,isCSRRD,isMOD_WU, isDIV_WU,isMOD_W, isDIV_W,isMULHWU,isMULHW,isMULW};
     assign csr_imm_num = {{18'b0}, inst_data[23:10]}; 
     assign invtlb_imm = {{27'b0} ,inst_data[4:0]};
 
