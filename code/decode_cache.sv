@@ -10,7 +10,7 @@ module decode_cache (
   output logic       llbit_check
 );
 
-  assign load_type_infer[0] = code[6] & ~code[7];
+  assign load_type_infer[0] = (code[6] & ~code[7]) | code[11];
   assign load_type_infer[1] = code[7]; 
   assign store_type_sb[0] = code[1] & ~code[2];
   assign store_type_sb[1] = code[2];
