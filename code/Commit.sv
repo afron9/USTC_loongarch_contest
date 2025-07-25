@@ -334,7 +334,7 @@ assign cmt_result = {32{wait_time_tvl}} & timerl |
                     {32{wait_csrwr}} & csr_rdata |
                     {32{wait_csrxchg}} & csr_rdata;
 
-assign cmt_wen_prd = wait_time_tvl | wait_time_tvh | wait_time_tid | wait_csrrd | wait_csrwr | wait_csrxchg ;
+assign cmt_wen_prd = (wait_time_tvl | wait_time_tvh | wait_time_tid | wait_csrrd | wait_csrwr | wait_csrxchg) & deq_0_bits_rdVld ;
 
 assign cmt_src_prj = deq_0_bits_prj;
 assign cmt_src_prk = deq_0_bits_prk;

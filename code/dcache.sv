@@ -119,7 +119,7 @@ module dcache #(
   logic [29-$clog2(D_CACHE_LINE_NUM)-$clog2(D_CACHE_LINE_SIZE):0] tag_buf1_commit, tag_buf2_commit;
   logic [3:0] strb_buf1_commit, strb_buf2_commit;
   logic [31:0] wdata_buf1_sb, wdata_buf2_sb;
-  logic [31:0] wdata_buf1_commit, wdata_buf2_commit;
+  logic [31:0] wdata_buf1_commit, wdata_buf2_commit_temp;
   logic cacop_en_buf1_commit;
   logic [1:0] byte_offset_buf1_infer, byte_offset_buf2_infer, load_type_buf1_infer, load_type_buf2_infer;
   logic [3:0] strb_buf1_sb, strb_buf2_sb;
@@ -164,6 +164,8 @@ module dcache #(
 
   logic lower_read_willing_infer, lower_read_willing_commit;
   logic lower_write_willing_infer, lower_write_willing_commit;
+
+  logic [31:0] wdata_buf2_masked, wdata_buf1_masked;
 
   logic former_index_sel0_commit;
 
@@ -359,10 +361,10 @@ module dcache #(
     .clk(clk),
     .rstn(rstn),
     .we(~(miss_commit | fake_miss1_commit)),
-    .din({tag_buf1_commit, index_buf1_commit, wdata_buf1_commit, strb_buf1_commit, uncache_buf1_commit ,byte_offset_buf1_commit,
-          use_table_data_commit, valid_buf1_commit, cacop_en_buf1_commit, offset_buf1_commit, dirty_table_read_data_commit}),
-    .dout({tag_buf2_commit, index_buf2_commit, wdata_buf2_commit, strb_buf2_commit, uncache_buf2_commit ,byte_offset_buf2_commit,
-          use_table_data_buf2_commit, valid_buf2_commit, cacop_en_buf2_commit, offset_buf2_commit, dirty_table_read_data_buf2_commit})
+    .din({tag_buf1_commit, index_buf1_commit, strb_buf1_commit, uncache_buf1_commit ,byte_offset_buf1_commit,
+          use_table_data_commit, valid_buf1_commit, cacop_en_buf1_commit, offset_buf1_commit, dirty_table_read_data_commit, wdata_buf1_masked}),
+    .dout({tag_buf2_commit, index_buf2_commit, strb_buf2_commit, uncache_buf2_commit ,byte_offset_buf2_commit,
+          use_table_data_buf2_commit, valid_buf2_commit, cacop_en_buf2_commit, offset_buf2_commit, dirty_table_read_data_buf2_commit, wdata_buf2_masked})
   );
 
   // register # (
@@ -460,7 +462,7 @@ module dcache #(
   end
 
   always @(posedge clk) begin
-    if (~former_miss_commit) victim_data_commit <= uncache_buf2_commit ? wdata_buf2_commit : (use_table_data_buf2_commit[0] ? read_data_way1_buf2_commit : read_data_way0_buf2_commit);
+    if (~former_miss_commit) victim_data_commit <= uncache_buf2_commit ? wdata_buf2_masked : (use_table_data_buf2_commit[0] ? read_data_way1_buf2_commit : read_data_way0_buf2_commit);
 
     if (~miss_commit) victim_tag_commit <= uncache_buf2_commit ? tag_buf2_commit : (use_table_data_buf2_commit[1] ? read_tag_way0_buf2_commit : read_tag_way1_buf2_commit);
 
@@ -477,7 +479,7 @@ module dcache #(
   assign strb_sel_value_commit = real_index_sel_commit[1] ? strb_buf2_commit : strb_buf1_commit;
   assign offset_sel_value_commit = offset_buf1_commit;
   assign data_table_write_en_infer = {2{index_sel_infer[1] & ~uncache_buf2_infer}} & ~use_table_data_buf2_infer & ~dirty_table_read_data_infer;
-  assign data_table_write_data_commit = index_sel_commit[1] ? axi_rdata_processed : wdata_buf1_commit;
+  assign data_table_write_data_commit = index_sel_commit[1] ? axi_rdata_processed : wdata_buf1_masked;
   assign tag_table_write_en_infer = data_table_write_en_infer;
   assign v_table_write_en_infer = data_table_write_en_infer;
   assign v_table_write_data_infer = 1'b1;
@@ -493,9 +495,17 @@ module dcache #(
 
   logic [127:0] axi_rdata_processed;
 
-  logic [31:0] wdata_buf2_masked;
-
-  assign wdata_buf2_masked = {{8{strb_buf2_commit[3]}} & wdata_buf2_commit[31:24], {8{strb_buf2_commit[2]}} & wdata_buf2_commit[23:16], {8{strb_buf2_commit[1]}} & wdata_buf2_commit[15:8], {8{strb_buf2_commit[0]}} & wdata_buf2_commit[7:0]};
+  always @(*) begin
+    case (strb_buf1_commit)
+      4'b0001: wdata_buf1_masked = {24'b0, wdata_buf1_commit[7:0]};
+      4'b0010: wdata_buf1_masked = {16'b0, wdata_buf1_commit[7:0], 8'b0};
+      4'b0100: wdata_buf1_masked = {8'b0, wdata_buf1_commit[7:0], 16'b0};
+      4'b1000: wdata_buf1_masked = {wdata_buf1_commit[7:0], 24'b0};
+      4'b0011: wdata_buf1_masked = {16'b0, wdata_buf1_commit[15:0]};
+      4'b1100: wdata_buf1_masked = {wdata_buf1_commit[15:0], 16'b0};
+      default: wdata_buf1_masked = wdata_buf1_commit;
+    endcase
+  end
 
   always @(*) begin
     case (offset_buf2_commit)

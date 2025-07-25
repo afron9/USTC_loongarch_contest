@@ -55,7 +55,7 @@ module RAT(
                        pprd_1,
                        pprd_2,
     // commit signals
-    input [4:0] cmt_rdVld_0,
+    input       cmt_rdVld_0,
                 cmt_rdVld_1,
     input [4:0] cmt_rd_0,
                 cmt_rd_1,
