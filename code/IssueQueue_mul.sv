@@ -568,9 +568,7 @@ module IssueQueue_mul(
           iq_0_1_robIdx_offset <= io_enq_2_robIdx_offset;
           iq_0_1_robIdx_qidx <= io_enq_2_robIdx_qidx;
           iq_0_1_robIdx_high <= io_enq_2_robIdx_high;
-          iq_0_1_robIdx_offset <= io_enq_2_robIdx_offset;
-          iq_0_1_robIdx_qidx <= io_enq_2_robIdx_qidx;
-          iq_0_1_robIdx_high <= io_enq_2_robIdx_high;
+
         end
       end
 
