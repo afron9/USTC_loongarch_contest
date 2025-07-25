@@ -248,7 +248,7 @@ module MuldivPipeline(
     assign fwd_prdVld = deq_rdVld_ex & deq_valid & ready;
     assign fwd_prddata = res;
 
-    assign wakebus_4_prd = {`Preg_FL_Width{ deq_valid & deq_rdVld_ex & ready}} & prd_ex;
+    assign wakebus_4_prd = {`Preg_FL_Width{ deq_valid & deq_rdVld_ex & ready}} & deq_prd_ex;
 
     mul_div_top  mul_div_top_inst (
         .clk(clock),
