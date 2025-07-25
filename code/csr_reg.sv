@@ -164,12 +164,12 @@ reg [31:0] csr_dmw1;
 
 // reg [31:0] csr_brk;
 // reg [31:0] csr_disable_cache;
-// reg [31:0] csr_cpucfg1;
-// reg [31:0] csr_cpucfg2;
-// reg [31:0] csr_cpucfg10;
-// reg [31:0] csr_cpucfg11;
-// reg [31:0] csr_cpucfg12;
-// reg [31:0] csr_cpucfg13;
+reg [31:0] csr_cpucfg1;
+reg [31:0] csr_cpucfg2;
+reg [31:0] csr_cpucfg10;
+reg [31:0] csr_cpucfg11;
+reg [31:0] csr_cpucfg12;
+reg [31:0] csr_cpucfg13;
 reg [31:0] csr_cntc;//
 
 wire crmd_wen   = csr_wr_en & (wr_addr == CRMD);
@@ -293,13 +293,13 @@ assign rd_data = {32{rd_addr == CRMD  }}  & csr_crmd    |
                  {32{rd_addr == TVAL  }}  & csr_tval    |
                  {32{rd_addr == TLBRENTRY}} & csr_tlbrentry   |
                  {32{rd_addr == DMW0}}    & csr_dmw0    |
-                 {32{rd_addr == DMW1}}    & csr_dmw1    ;
-                //  {32{rd_addr == CPUCFG_1 }}   & csr_cpucfg1    |
-                //  {32{rd_addr == CPUCFG_2 }}   & csr_cpucfg2    |
-                //  {32{rd_addr == CPUCFG_10 }}  & csr_cpucfg10   |
-                //  {32{rd_addr == CPUCFG_11 }}  & csr_cpucfg11   |
-                //  {32{rd_addr == CPUCFG_12 }}  & csr_cpucfg12   |
-                //  {32{rd_addr == CPUCFG_13 }}  & csr_cpucfg13   ;
+                 {32{rd_addr == DMW1}}    & csr_dmw1    |
+                 {32{rd_addr == CPUCFG_1 }}   & csr_cpucfg1    |
+                 {32{rd_addr == CPUCFG_2 }}   & csr_cpucfg2    |
+                 {32{rd_addr == CPUCFG_10 }}  & csr_cpucfg10   |
+                 {32{rd_addr == CPUCFG_11 }}  & csr_cpucfg11   |
+                 {32{rd_addr == CPUCFG_12 }}  & csr_cpucfg12   |
+                 {32{rd_addr == CPUCFG_13 }}  & csr_cpucfg13   ;
 
 //CRMD
 always @(posedge clk or posedge rst) begin
@@ -753,4 +753,45 @@ always @(posedge clk) begin
     end
 end
 
+//cpucfg1
+always @(posedge clk) begin
+    if (rst) begin
+        csr_cpucfg1 <= 32'h1f1f4;
+    end
+end
+
+//cpucfg2
+always @(posedge clk) begin
+    if (rst) begin
+        csr_cpucfg2 <= 32'h0;
+    end
+end
+
+//cpucfg10
+always @(posedge clk) begin
+    if (rst) begin
+        csr_cpucfg10 <= 32'h0000_0005;
+    end
+end
+
+//cpucfg11
+always @(posedge clk) begin
+    if (rst) begin
+        csr_cpucfg11 <= 32'h06060001;
+    end
+end
+
+//cpucfg12
+always @(posedge clk) begin
+    if (rst) begin
+        csr_cpucfg12 <= 32'h08040001;
+    end
+end
+
+//cpucfg13
+always @(posedge clk) begin
+    if (rst) begin
+        csr_cpucfg13 <= 32'h0000_0000;
+    end
+end
 endmodule
