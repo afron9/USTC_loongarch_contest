@@ -281,7 +281,7 @@ module IssueQueue_br(
         iq_0_0_bdb_offset <= 6'b0;
         iq_0_0_bdb_qidx <= 3'b0;
       end
-      else if(io_enq_0_valid & free_entry_0[0]) begin
+      else if(iq_enq_valid_0 & free_entry_0[0]) begin
         iq_0_0_pc <= io_enq_0_pc;
         iq_0_0_op <= io_enq_0_op;
         iq_0_0_imm <= io_enq_0_imm;
@@ -297,7 +297,7 @@ module IssueQueue_br(
         iq_0_0_bdb_offset <= io_enq_0_bdb_offset;
         iq_0_0_bdb_qidx <= io_enq_0_bdb_qidx;
       end
-      else if(io_enq_1_valid & free_entry_1[0]) begin
+      else if(iq_enq_valid_1 & free_entry_1[0]) begin
         iq_0_0_pc <= io_enq_1_pc;
         iq_0_0_op <= io_enq_1_op;
         iq_0_0_imm <= io_enq_1_imm;
@@ -313,7 +313,7 @@ module IssueQueue_br(
         iq_0_0_bdb_offset <= io_enq_1_bdb_offset;
         iq_0_0_bdb_qidx <= io_enq_1_bdb_qidx;
       end
-      else if(io_enq_2_valid & free_entry_2[0]) begin
+      else if(iq_enq_valid_2 & free_entry_2[0]) begin
         iq_0_0_pc <= io_enq_2_pc;
         iq_0_0_op <= io_enq_2_op;
         iq_0_0_imm <= io_enq_2_imm;
@@ -544,7 +544,7 @@ module IssueQueue_br(
         iq_0_1_bdb_offset <= 6'b0;
         iq_0_1_bdb_qidx <= 3'b0;
       end
-      else if(io_enq_0_valid & free_entry_0[1]) begin
+      else if(iq_enq_valid_0 & free_entry_0[1]) begin
         iq_0_1_pc <= io_enq_0_pc;
         iq_0_1_op <= io_enq_0_op;
         iq_0_1_imm <= io_enq_0_imm;
@@ -560,7 +560,7 @@ module IssueQueue_br(
         iq_0_1_robIdx_qidx <= io_enq_0_robIdx_qidx;
         iq_0_1_robIdx_high <= io_enq_0_robIdx_high;
       end
-      else if(io_enq_1_valid & free_entry_1[1]) begin
+      else if(iq_enq_valid_1 & free_entry_1[1]) begin
         iq_0_1_pc <= io_enq_1_pc;
         iq_0_1_op <= io_enq_1_op;
         iq_0_1_imm <= io_enq_1_imm;
@@ -576,7 +576,7 @@ module IssueQueue_br(
         iq_0_1_bdb_offset <= io_enq_1_bdb_offset;   
         iq_0_1_bdb_qidx <= io_enq_1_bdb_qidx;
       end
-      else if(io_enq_2_valid & free_entry_2[1]) begin
+      else if(iq_enq_valid_2 & free_entry_2[1]) begin
         iq_0_1_pc <= io_enq_2_pc;
         iq_0_1_op <= io_enq_2_op;
         iq_0_1_imm <= io_enq_2_imm;
@@ -807,7 +807,7 @@ module IssueQueue_br(
         iq_0_2_bdb_offset <= 6'b0;
         iq_0_2_bdb_qidx <= 3'b0;
       end
-      else if(io_enq_0_valid & free_entry_0[2]) begin
+      else if(iq_enq_valid_0 & free_entry_0[2]) begin
         iq_0_2_pc <= io_enq_0_pc;
         iq_0_2_op <= io_enq_0_op;
         iq_0_2_imm <= io_enq_0_imm;
@@ -823,7 +823,7 @@ module IssueQueue_br(
         iq_0_2_bdb_offset <= io_enq_0_bdb_offset;   
         iq_0_2_bdb_qidx <= io_enq_0_bdb_qidx;   
       end
-      else if(io_enq_1_valid & free_entry_1[2]) begin
+      else if(iq_enq_valid_1 & free_entry_1[2]) begin
         iq_0_2_pc <= io_enq_1_pc;
         iq_0_2_op <= io_enq_1_op;
         iq_0_2_imm <= io_enq_1_imm;
@@ -839,7 +839,7 @@ module IssueQueue_br(
         iq_0_2_bdb_offset <= io_enq_1_bdb_offset;   
         iq_0_2_bdb_qidx <= io_enq_1_bdb_qidx;   
       end
-      else if(io_enq_2_valid & free_entry_2[2]) begin
+      else if(iq_enq_valid_2 & free_entry_2[2]) begin
         iq_0_2_pc <= io_enq_2_pc;
         iq_0_2_op <= io_enq_2_op;
         iq_0_2_imm <= io_enq_2_imm;
@@ -1068,7 +1068,7 @@ module IssueQueue_br(
         iq_0_3_bdb_offset <= 6'b0;
         iq_0_3_bdb_qidx <= 3'b0;
       end
-      else if(io_enq_0_valid & free_entry_0[3]) begin
+      else if(iq_enq_valid_0 & free_entry_0[3]) begin
         iq_0_3_pc <= io_enq_0_pc;
         iq_0_3_op <= io_enq_0_op;
         iq_0_3_imm <= io_enq_0_imm;
@@ -1084,7 +1084,7 @@ module IssueQueue_br(
         iq_0_3_bdb_offset <= io_enq_0_bdb_offset;   
         iq_0_3_bdb_qidx <= io_enq_0_bdb_qidx;   
       end
-      else if(io_enq_1_valid & free_entry_1[3]) begin
+      else if(iq_enq_valid_1 & free_entry_1[3]) begin
         iq_0_3_pc <= io_enq_1_pc;
         iq_0_3_op <= io_enq_1_op;
         iq_0_3_imm <= io_enq_1_imm;
@@ -1099,6 +1099,22 @@ module IssueQueue_br(
         iq_0_3_robIdx_high <= io_enq_1_robIdx_high;
         iq_0_3_bdb_offset <= io_enq_1_bdb_offset;
         iq_0_3_bdb_qidx <= io_enq_1_bdb_qidx;
+      end
+      else if(iq_enq_valid_2 & free_entry_2[3]) begin
+        iq_0_3_pc <= io_enq_2_pc;
+        iq_0_3_op <= io_enq_2_op;
+        iq_0_3_imm <= io_enq_2_imm;
+        iq_0_3_prj <= io_enq_2_prj;
+        iq_0_3_prk <= io_enq_2_prk;
+        iq_0_3_prd <= io_enq_2_prd;
+        iq_0_3_rdVld <= io_enq_2_rdVld;
+        iq_0_3_rjVld <= io_enq_2_rjVld;
+        iq_0_3_rkVld <= io_enq_2_rkVld;
+        iq_0_3_robIdx_offset <= io_enq_2_robIdx_offset;
+        iq_0_3_robIdx_qidx <= io_enq_2_robIdx_qidx;
+        iq_0_3_robIdx_high <= io_enq_2_robIdx_high;
+        iq_0_3_bdb_offset <= io_enq_2_bdb_offset;   
+        iq_0_3_bdb_qidx <= io_enq_2_bdb_qidx;   
       end
     end
 
@@ -1306,7 +1322,7 @@ module IssueQueue_br(
         iq_0_4_bdb_offset <= 6'b0;
         iq_0_4_bdb_qidx <= 3'b0;
       end
-      else if(io_enq_0_valid & free_entry_0[4]) begin
+      else if(iq_enq_valid_0 & free_entry_0[4]) begin
         iq_0_4_pc <= io_enq_0_pc;
         iq_0_4_op <= io_enq_0_op;
         iq_0_4_imm <= io_enq_0_imm;
@@ -1322,7 +1338,7 @@ module IssueQueue_br(
         iq_0_4_bdb_offset <= io_enq_0_bdb_offset;   
         iq_0_4_bdb_qidx <= io_enq_0_bdb_qidx;   
       end
-      else if(io_enq_1_valid & free_entry_1[4]) begin
+      else if(iq_enq_valid_1 & free_entry_1[4]) begin
         iq_0_4_pc <= io_enq_1_pc;
         iq_0_4_op <= io_enq_1_op;
         iq_0_4_imm <= io_enq_1_imm;
@@ -1338,7 +1354,7 @@ module IssueQueue_br(
         iq_0_4_bdb_offset <= io_enq_1_bdb_offset;   
         iq_0_4_bdb_qidx <= io_enq_1_bdb_qidx;   
       end
-      else if(io_enq_2_valid & free_entry_2[4]) begin
+      else if(iq_enq_valid_2 & free_entry_2[4]) begin
         iq_0_4_pc <= io_enq_2_pc;
         iq_0_4_op <= io_enq_2_op;
         iq_0_4_imm <= io_enq_2_imm;
@@ -1560,7 +1576,7 @@ module IssueQueue_br(
         iq_0_5_bdb_offset <= 6'b0;
         iq_0_5_bdb_qidx <= 3'b0;
       end
-      else if(io_enq_0_valid & free_entry_0[5]) begin
+      else if(iq_enq_valid_0 & free_entry_0[5]) begin
         iq_0_5_pc <= io_enq_0_pc;
         iq_0_5_op <= io_enq_0_op;
         iq_0_5_imm <= io_enq_0_imm;
@@ -1576,7 +1592,7 @@ module IssueQueue_br(
         iq_0_5_bdb_offset <= io_enq_0_bdb_offset;   
         iq_0_5_bdb_qidx <= io_enq_0_bdb_qidx;   
       end
-      else if(io_enq_1_valid & free_entry_1[5]) begin
+      else if(iq_enq_valid_1 & free_entry_1[5]) begin
         iq_0_5_pc <= io_enq_1_pc;
         iq_0_5_op <= io_enq_1_op;
         iq_0_5_imm <= io_enq_1_imm;
@@ -1592,7 +1608,7 @@ module IssueQueue_br(
         iq_0_5_bdb_offset <= io_enq_1_bdb_offset;
         iq_0_5_bdb_qidx <= io_enq_1_bdb_qidx;
       end
-      else if(io_enq_2_valid & free_entry_2[5]) begin
+      else if(iq_enq_valid_2 & free_entry_2[5]) begin
         iq_0_5_pc <= io_enq_2_pc;
         iq_0_5_op <= io_enq_2_op;
         iq_0_5_imm <= io_enq_2_imm;
@@ -1814,7 +1830,7 @@ module IssueQueue_br(
         iq_0_6_bdb_offset <= 6'b0;
         iq_0_6_bdb_qidx <= 3'b0;
       end
-      else if(io_enq_0_valid & free_entry_0[6]) begin
+      else if(iq_enq_valid_0 & free_entry_0[6]) begin
         iq_0_6_pc <= io_enq_0_pc;
         iq_0_6_op <= io_enq_0_op;
         iq_0_6_imm <= io_enq_0_imm;
@@ -1830,7 +1846,7 @@ module IssueQueue_br(
         iq_0_6_bdb_offset <= io_enq_0_bdb_offset;   
         iq_0_6_bdb_qidx <= io_enq_0_bdb_qidx;   
       end
-      else if(io_enq_1_valid & free_entry_1[6]) begin
+      else if(iq_enq_valid_1 & free_entry_1[6]) begin
         iq_0_6_pc <= io_enq_1_pc;
         iq_0_6_op <= io_enq_1_op;
         iq_0_6_imm <= io_enq_1_imm;
@@ -1846,7 +1862,7 @@ module IssueQueue_br(
         iq_0_6_bdb_offset <= io_enq_1_bdb_offset;   
         iq_0_6_bdb_qidx <= io_enq_1_bdb_qidx;   
       end
-      else if(io_enq_2_valid & free_entry_2[6]) begin
+      else if(iq_enq_valid_2 & free_entry_2[6]) begin
         iq_0_6_pc <= io_enq_2_pc;
         iq_0_6_op <= io_enq_2_op;
         iq_0_6_imm <= io_enq_2_imm;
@@ -2068,7 +2084,7 @@ module IssueQueue_br(
         iq_0_7_bdb_offset <= 6'b0;
         iq_0_7_bdb_qidx <= 3'b0;
       end
-      else if(io_enq_0_valid & free_entry_0[7]) begin
+      else if(iq_enq_valid_0 & free_entry_0[7]) begin
         iq_0_7_pc <= io_enq_0_pc;
         iq_0_7_op <= io_enq_0_op;
         iq_0_7_imm <= io_enq_0_imm;
@@ -2084,7 +2100,7 @@ module IssueQueue_br(
         iq_0_7_bdb_offset <= io_enq_0_bdb_offset;   
         iq_0_7_bdb_qidx <= io_enq_0_bdb_qidx;   
       end
-      else if(io_enq_1_valid & free_entry_1[7]) begin
+      else if(iq_enq_valid_1 & free_entry_1[7]) begin
         iq_0_7_pc <= io_enq_1_pc;
         iq_0_7_op <= io_enq_1_op;
         iq_0_7_imm <= io_enq_1_imm;
@@ -2100,7 +2116,7 @@ module IssueQueue_br(
         iq_0_7_bdb_offset <= io_enq_1_bdb_offset;   
         iq_0_7_bdb_qidx <= io_enq_1_bdb_qidx;   
       end
-      else if(io_enq_2_valid & free_entry_2[7]) begin
+      else if(iq_enq_valid_2 & free_entry_2[7]) begin
         iq_0_7_pc <= io_enq_2_pc;
         iq_0_7_op <= io_enq_2_op;
         iq_0_7_imm <= io_enq_2_imm;
@@ -2322,7 +2338,7 @@ module IssueQueue_br(
         iq_0_8_bdb_offset <= 6'b0;
         iq_0_8_bdb_qidx <= 3'b0;
       end
-      else if(io_enq_0_valid & free_entry_0[8]) begin
+      else if(iq_enq_valid_0 & free_entry_0[8]) begin
         iq_0_8_pc <= io_enq_0_pc;
         iq_0_8_op <= io_enq_0_op;
         iq_0_8_imm <= io_enq_0_imm;
@@ -2338,7 +2354,7 @@ module IssueQueue_br(
         iq_0_8_bdb_offset <= io_enq_0_bdb_offset;   
         iq_0_8_bdb_qidx <= io_enq_0_bdb_qidx;
       end
-      else if(io_enq_1_valid & free_entry_1[8]) begin
+      else if(iq_enq_valid_1 & free_entry_1[8]) begin
         iq_0_8_pc <= io_enq_1_pc;
         iq_0_8_op <= io_enq_1_op;
         iq_0_8_imm <= io_enq_1_imm;
@@ -2354,7 +2370,7 @@ module IssueQueue_br(
         iq_0_8_bdb_offset <= io_enq_1_bdb_offset;   
         iq_0_8_bdb_qidx <= io_enq_1_bdb_qidx;   
       end
-      else if(io_enq_2_valid & free_entry_2[8]) begin
+      else if(iq_enq_valid_2 & free_entry_2[8]) begin
         iq_0_8_pc <= io_enq_2_pc;
         iq_0_8_op <= io_enq_2_op;
         iq_0_8_imm <= io_enq_2_imm;
