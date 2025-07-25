@@ -240,6 +240,8 @@ module fronted_back(
   logic [21:0] op_1;
   logic [21:0] op_2;
 
+  assign stall_fq = ~enq_ready;
+
     Clusterpredecode  Clusterpredecode_inst (
       .clock(clock),
       .reset(reset),
@@ -263,8 +265,7 @@ module fronted_back(
       .enq_valid_0(enq_valid_0),        //output 1st instruction valid yes
       .enq_valid_1(enq_valid_1),        //output 2nd instruction valid yes
       .enq_valid_2(enq_valid_2),        //output 3rd instruction valid yes
-      .enq_valid_3(enq_valid_3),        //output 4th instruction valid yes
-      .stall_fq(stall_fq)               //output fetch instructions again yes
+      .enq_valid_3(enq_valid_3)        //output 4th instruction valid yes
     );
 
     // fq_data 

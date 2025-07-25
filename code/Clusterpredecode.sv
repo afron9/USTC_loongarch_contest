@@ -45,8 +45,7 @@ module Clusterpredecode(
     output logic enq_valid_0,  
     output logic enq_valid_1,
     output logic enq_valid_2,
-    output logic enq_valid_3,
-    output logic stall_fq
+    output logic enq_valid_3
     );
 
     logic enq_valid;
@@ -99,18 +98,18 @@ module Clusterpredecode(
     logic [`Fetch_Queue_Width-1:0] pre_data_3;
 
     // true request to the fetch queue
-    assign counter_bit_0 = enq_valid_pre_0 | enq_valid_pre_1 | enq_valid_pre_2 | enq_valid_pre_3;
-    assign counter_bit_1 = (enq_valid_pre_3 & enq_valid_pre_2) | 
+    assign counter_bit_0 = enq_ready & (enq_valid_pre_0 | enq_valid_pre_1 | enq_valid_pre_2 | enq_valid_pre_3);
+    assign counter_bit_1 = enq_ready & ((enq_valid_pre_3 & enq_valid_pre_2) | 
                               (enq_valid_pre_1 & enq_valid_pre_0) |
                               (enq_valid_pre_3 & enq_valid_pre_0) |
                               (enq_valid_pre_3 & enq_valid_pre_1) | 
                               (enq_valid_pre_2 & enq_valid_pre_0) |
-                              (enq_valid_pre_2 & enq_valid_pre_1);
-    assign counter_bit_2 = (enq_valid_pre_3 & enq_valid_pre_2 & enq_valid_pre_0) |
+                              (enq_valid_pre_2 & enq_valid_pre_1));
+    assign counter_bit_2 = enq_ready & ((enq_valid_pre_3 & enq_valid_pre_2 & enq_valid_pre_0) |
                             (enq_valid_pre_3 & enq_valid_pre_2 & enq_valid_pre_1) |
                             (enq_valid_pre_3 & enq_valid_pre_1 & enq_valid_pre_0) |
-                            (enq_valid_pre_2 & enq_valid_pre_1 & enq_valid_pre_0);
-    assign counter_bit_3 = enq_valid_pre_3 & enq_valid_pre_2 & enq_valid_pre_1 & enq_valid_pre_0;
+                            (enq_valid_pre_2 & enq_valid_pre_1 & enq_valid_pre_0));
+    assign counter_bit_3 = enq_ready & (enq_valid_pre_3 & enq_valid_pre_2 & enq_valid_pre_1 & enq_valid_pre_0);
 
     assign enq_valid_0 = (enqPtr_0[0] & counter_bit_0) | 
                          (enqPtr_1[0] & counter_bit_1) | 

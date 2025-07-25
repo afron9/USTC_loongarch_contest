@@ -46,6 +46,7 @@ module pc#(parameter initial_addr = 32'h1bfffff0)(
         end
     end
 
+    
     always @(posedge clk) begin
         if(flush) begin
             inst_req <= 1'b0;

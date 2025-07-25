@@ -126,15 +126,15 @@ module BDB(
                                   {6{dsp_enq_1_valid & dsp_enq_0_valid}} & enq_Idx_1_offset;  
                                   
     assign dsp_enqIdx_2_offset = {6{dsp_enq_2_valid & ~dsp_enq_0_valid & ~dsp_enq_1_valid}} & enq_Idx_0_offset |
-                                  {6{dsp_enq_2_valid & (dsp_enq_0_valid & ~dsp_enq_1_valid) | (~dsp_enq_0_valid & dsp_enq_1_valid)}} & enq_Idx_1_offset |
-                                  {6{dsp_enq_2_valid & ~dsp_enq_0_valid & dsp_enq_1_valid}} & enq_Idx_2_offset;
+                                  {6{dsp_enq_2_valid & ((dsp_enq_0_valid & ~dsp_enq_1_valid) | (~dsp_enq_0_valid & dsp_enq_1_valid))}} & enq_Idx_1_offset |
+                                  {6{dsp_enq_2_valid & dsp_enq_0_valid & dsp_enq_1_valid}} & enq_Idx_2_offset;
 
     assign dsp_enqIdx_0_qidx = {3{dsp_enq_0_valid}} & enq_Idx_0_qidx;
     assign dsp_enqIdx_1_qidx = {3{dsp_enq_1_valid & ~dsp_enq_0_valid}} & enq_Idx_0_qidx |
                                 {3{dsp_enq_1_valid & dsp_enq_0_valid}} & enq_Idx_1_qidx;
     assign dsp_enqIdx_2_qidx = {3{dsp_enq_2_valid & ~dsp_enq_0_valid & ~dsp_enq_1_valid}} & enq_Idx_0_qidx |
-                                {3{dsp_enq_2_valid & (dsp_enq_0_valid & ~dsp_enq_1_valid) | (~dsp_enq_0_valid & dsp_enq_1_valid)}} & enq_Idx_1_qidx |
-                                {3{dsp_enq_2_valid & ~dsp_enq_0_valid & dsp_enq_1_valid}} & enq_Idx_2_qidx;
+                                {3{dsp_enq_2_valid & ((dsp_enq_0_valid & ~dsp_enq_1_valid) | (~dsp_enq_0_valid & dsp_enq_1_valid))}} & enq_Idx_1_qidx |
+                                {3{dsp_enq_2_valid & dsp_enq_0_valid & dsp_enq_1_valid}} & enq_Idx_2_qidx;
     
     ClusterIndexFIFO_BDB  ClusterIndexFIFO_BDB_inst (
     .clk(clk),
