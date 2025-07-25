@@ -2663,7 +2663,8 @@ module IssueQueue_br(
     .io_deq_1_ready(io_enq_1_valid),
     .io_deq_1_bits(free_entry_1),
     .io_deq_2_ready(io_enq_2_valid),
-    .io_deq_2_bits(free_entry_2)
+    .io_deq_2_bits(free_entry_2),
+    .flush(flush)
   );
 
   assign io_deq_0_valid = |grant;

@@ -31,7 +31,8 @@ module Flist_br(
     input logic io_deq_1_ready,
     output logic [8:0] io_deq_1_bits,
     input logic io_deq_2_ready,
-    output logic [8:0] io_deq_2_bits
+    output logic [8:0] io_deq_2_bits,
+    input logic flush
 
     );
 
@@ -124,7 +125,14 @@ module Flist_br(
         deqPtr_0 <= 3'h1;
         deqPtr_1 <= 3'h2;
         deqPtr_2 <= 3'h4;
-      end else begin
+      end 
+      else if(flush) begin
+        enqPtr_0 <= 3'h1;
+        deqPtr_0 <= 3'h1;
+        deqPtr_1 <= 3'h2;
+        deqPtr_2 <= 3'h4;
+      end    
+      else begin
         enqPtr_0 <= casez_tmp;
        if(alldeqvalid)  begin
         deqPtr_0 <= casez_tmp_0;
@@ -152,7 +160,8 @@ module Flist_br(
     .io_enq_bits(io_enq_bits),
     .io_deq_ready(fifo_deq_ready),
     .io_deq_valid(fifo_deq_valid),
-    .io_deq_bits(fifo_deq_bits)
+    .io_deq_bits(fifo_deq_bits),
+    .flush(flush)
   );
     assign fifo_1_enq_valid = io_enq_valid & enqPtr_0[1];
     assign fifo_1_deq_ready = (io_deq_0_ready & deqPtr_0[1] | 
@@ -169,7 +178,8 @@ module Flist_br(
     .io_enq_bits(io_enq_bits),
     .io_deq_ready(fifo_1_deq_ready),
     .io_deq_valid(fifo_1_deq_valid),
-    .io_deq_bits(fifo_1_deq_bits)
+    .io_deq_bits(fifo_1_deq_bits),
+    .flush(flush)
   );
   assign fifo_2_enq_valid = io_enq_valid & enqPtr_0[2];
   assign fifo_2_deq_ready = (io_deq_0_ready & deqPtr_0[2] | 
@@ -188,7 +198,8 @@ module Flist_br(
     .io_enq_bits(io_enq_bits),
     .io_deq_ready(fifo_2_deq_ready),
     .io_deq_valid(fifo_2_deq_valid),
-    .io_deq_bits(fifo_2_deq_bits)
+    .io_deq_bits(fifo_2_deq_bits),
+    .flush(flush)
   );
 
   assign io_deq_0_bits = deq_0_bits_0 | deq_0_bits_1 | deq_0_bits_2;

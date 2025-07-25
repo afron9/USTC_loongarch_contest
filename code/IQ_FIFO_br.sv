@@ -30,7 +30,8 @@ parameter THIRD = 4
     input logic [8:0] io_enq_bits,
     input logic io_deq_ready,
     output logic io_deq_valid,
-    output logic [8:0] io_deq_bits
+    output logic [8:0] io_deq_bits,
+    input logic flush
     );
 
     logic [8:0] q_0;
@@ -65,7 +66,16 @@ parameter THIRD = 4
             eptyn <= 1'h1;
             hptr <= 3'h1;
             tptr <= 3'h1;
-        end else begin
+        end 
+        else if (flush) begin
+            q_0 <= FIRST;
+            q_1 <= SECOND;
+            q_2 <= THIRD;
+            eptyn <= 1'h1;
+            hptr <= 3'h1;
+            tptr <= 3'h1;
+        end       
+        else begin
             if (tptr[0] & io_enq_valid)
                 q_0 <= io_enq_bits;
             if (tptr[1] & io_enq_valid)
