@@ -207,7 +207,7 @@ module predecode(
   assign idle = op_31_26_d[1] & op_25_22_d[9] & op_21_20_d[0] & op_19_15_d[17]; // 一定是idle指令
   assign invtlb = op_31_26_d[1] & op_25_22_d[9] & op_21_20_d[0] & op_19_15_d[19]; // 一定是invtlb指令
   assign lu12i = op_31_26_d[5] & ~inst[25];  // 一定是lu12i指令
-  assign pcadd = op_31_26_d[7] & inst[25]; // 一定是pcadd指令
+  assign pcadd = op_31_26_d[7] & ~inst[25]; // 一定是pcadd指令
   assign ll = op_31_26_d[8] & op_25_24_d[0];  // 一定是ll指令
   assign sc = op_31_26_d[8] & op_25_24_d[1];  // 一定是sc指令
   assign st = op_31_26_d[10] & (op_25_22_d[4] | op_25_22_d[5] | op_25_22_d[6]);  // 一定是st指令
