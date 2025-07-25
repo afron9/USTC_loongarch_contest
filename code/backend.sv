@@ -214,6 +214,7 @@ module backend(
 
     );
     logic fulln;
+    logic mul_fulln;
 
     logic alu_enq_0_valid;
     logic alu_enq_1_valid;
@@ -533,6 +534,7 @@ module backend(
     logic [31:0] fwd_prddata_0;
     logic [31:0] fwd_prddata_1;
     logic [31:0] fwd_prddata_2;
+
     IssueQueue  IssueQueue_inst (
     .clock(clock),
     .reset(reset),
@@ -1516,7 +1518,8 @@ module backend(
     .wakebus_3_prd(wakebus_3_prd),
     .wakebus_3_lpv(wakebus_3_lpv),
     .wakebus_4_prd(wakebus_4_prd),
-    .wakebus_5_prd(wakebus_5_prd)
+    .wakebus_5_prd(wakebus_5_prd),
+    .fulln(mul_fulln)
   );
 
   MuldivPipeline  MuldivPipeline_inst (
@@ -1528,6 +1531,7 @@ module backend(
     .prj(mul_deq_prj),
     .prk(mul_deq_prk),
     .prd(mul_deq_prd),
+    .pc(mul_deq_pc),
     .rdVld(mul_deq_rdVld),
     .rjVld(mul_deq_rjVld),
     .rkVld(mul_deq_rkVld),
@@ -1559,7 +1563,8 @@ module backend(
     .fwd_prjdata(fwd_prjdata_4),
     .fwd_prkdata(fwd_prkdata_4),
     .wakebus_4_prd(wakebus_4_prd),
-    .div_ready(div_ready)
+    .div_ready(div_ready),
+    .fulln(mul_fulln)
   );
 
   // ld_st enqueue signals 18

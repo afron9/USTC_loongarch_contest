@@ -107,7 +107,9 @@ module IssueQueue_mul(
     input logic [`Preg_FL_Width-1:0] wakebus_3_prd,
     input logic [2:0] wakebus_3_lpv,
     input logic [`Preg_FL_Width-1:0] wakebus_4_prd,
-    input logic [`Preg_FL_Width-1:0] wakebus_5_prd  
+    input logic [`Preg_FL_Width-1:0] wakebus_5_prd,
+      // fulln signals
+    input logic fulln  
 
     );
 
@@ -161,6 +163,8 @@ module IssueQueue_mul(
     logic iq_enq_valid_0;
     logic iq_enq_valid_1;
     logic iq_enq_valid_2;
+
+  
 
     assign iq_enq_valid_0 = enq_ready & io_enq_0_valid;
     assign iq_enq_valid_1 = enq_ready & io_enq_1_valid;
@@ -2468,6 +2472,7 @@ module IssueQueue_mul(
         .valid_6(iq_0_6_valid),
         .valid_7(iq_0_7_valid),
         .valid_8(iq_0_8_valid),
+
         .instexi_0(iq_0_0_instexi),
         .instexi_1(iq_0_1_instexi),
         .instexi_2(iq_0_2_instexi),
@@ -2477,6 +2482,7 @@ module IssueQueue_mul(
         .instexi_6(iq_0_6_instexi),
         .instexi_7(iq_0_7_instexi),
         .instexi_8(iq_0_8_instexi),
+
         .recycle_valid(recycle_valid),
         .recycle_bits(recycle_bits)
       );
@@ -2535,6 +2541,7 @@ module IssueQueue_mul(
     .robIdx_high_8(iq_0_8_robIdx_high),
     
     .div_ready(div_ready),
+    .fulln(fulln),
     .select_item_idxOH(select_item_idxOH),
     .grant(grant),
     .grant_div(grant_div)
@@ -2575,6 +2582,7 @@ module IssueQueue_mul(
                        {22{grant[6]}} & iq_0_6_op | 
                         {22{grant[7]}} & iq_0_7_op |
                         {22{grant[8]}} & iq_0_8_op;
+
   assign io_deq_0_imm = {32{grant[0]}} & iq_0_0_imm |
                         {32{grant[1]}} & iq_0_1_imm |
                         {32{grant[2]}} & iq_0_2_imm |
@@ -2677,25 +2685,25 @@ module IssueQueue_mul(
                                 {3{grant[6]}} & iq_0_6_prklpv | 
                                 {3{grant[7]}} & iq_0_7_prklpv |
                                 {3{grant[8]}} & iq_0_8_prklpv;
-assign is_div_0 = iq_0_0_op[3] | iq_0_0_op[4] | iq_0_0_op[5] | iq_0_0_op[6];
-assign is_div_1 = iq_0_1_op[3] | iq_0_1_op[4] | iq_0_1_op[5] | iq_0_1_op[6];
-assign is_div_2 = iq_0_2_op[3] | iq_0_2_op[4] | iq_0_2_op[5] | iq_0_2_op[6];
-assign is_div_3 = iq_0_3_op[3] | iq_0_3_op[4] | iq_0_3_op[5] | iq_0_3_op[6];
-assign is_div_4 = iq_0_4_op[3] | iq_0_4_op[4] | iq_0_4_op[5] | iq_0_4_op[6];
-assign is_div_5 = iq_0_5_op[3] | iq_0_5_op[4] | iq_0_5_op[5] | iq_0_5_op[6];
-assign is_div_6 = iq_0_6_op[3] | iq_0_6_op[4] | iq_0_6_op[5] | iq_0_6_op[6];
-assign is_div_7 = iq_0_7_op[3] | iq_0_7_op[4] | iq_0_7_op[5] | iq_0_7_op[6];
-assign is_div_8 = iq_0_8_op[3] | iq_0_8_op[4] | iq_0_8_op[5] | iq_0_8_op[6];
+assign is_div_0 = (iq_0_0_op[3] | iq_0_0_op[4] | iq_0_0_op[5] | iq_0_0_op[6]) & iq_0_0_instexi;
+assign is_div_1 = (iq_0_1_op[3] | iq_0_1_op[4] | iq_0_1_op[5] | iq_0_1_op[6]) & iq_0_1_instexi;
+assign is_div_2 = (iq_0_2_op[3] | iq_0_2_op[4] | iq_0_2_op[5] | iq_0_2_op[6]) & iq_0_2_instexi;
+assign is_div_3 = (iq_0_3_op[3] | iq_0_3_op[4] | iq_0_3_op[5] | iq_0_3_op[6]) & iq_0_3_instexi;
+assign is_div_4 = (iq_0_4_op[3] | iq_0_4_op[4] | iq_0_4_op[5] | iq_0_4_op[6]) & iq_0_4_instexi;
+assign is_div_5 = (iq_0_5_op[3] | iq_0_5_op[4] | iq_0_5_op[5] | iq_0_5_op[6]) & iq_0_5_instexi;
+assign is_div_6 = (iq_0_6_op[3] | iq_0_6_op[4] | iq_0_6_op[5] | iq_0_6_op[6]) & iq_0_6_instexi;
+assign is_div_7 = (iq_0_7_op[3] | iq_0_7_op[4] | iq_0_7_op[5] | iq_0_7_op[6]) & iq_0_7_instexi;
+assign is_div_8 = (iq_0_8_op[3] | iq_0_8_op[4] | iq_0_8_op[5] | iq_0_8_op[6]) & iq_0_8_instexi;
 
-assign req_0 = ~grant_div & iq_0_0_instexi & (~iq_0_0_rjVld | iq_0_0_rjRdy) & (~iq_0_0_rkVld | iq_0_0_rkRdy);
-    assign req_1 = ~grant_div & iq_0_1_instexi & (~iq_0_1_rjVld | iq_0_1_rjRdy) & (~iq_0_1_rkVld | iq_0_1_rkRdy);
-    assign req_2 = ~grant_div & iq_0_2_instexi & (~iq_0_2_rjVld | iq_0_2_rjRdy) & (~iq_0_2_rkVld | iq_0_2_rkRdy);
-    assign req_3 = ~grant_div & iq_0_3_instexi & (~iq_0_3_rjVld | iq_0_3_rjRdy) & (~iq_0_3_rkVld | iq_0_3_rkRdy);
-    assign req_4 = ~grant_div & iq_0_4_instexi & (~iq_0_4_rjVld | iq_0_4_rjRdy) & (~iq_0_4_rkVld | iq_0_4_rkRdy);
-    assign req_5 = ~grant_div & iq_0_5_instexi & (~iq_0_5_rjVld | iq_0_5_rjRdy) & (~iq_0_5_rkVld | iq_0_5_rkRdy);
-    assign req_6 = ~grant_div & iq_0_6_instexi & (~iq_0_6_rjVld | iq_0_6_rjRdy) & (~iq_0_6_rkVld | iq_0_6_rkRdy);
-    assign req_7 = ~grant_div & iq_0_7_instexi & (~iq_0_7_rjVld | iq_0_7_rjRdy) & (~iq_0_7_rkVld | iq_0_7_rkRdy);
-    assign req_8 = ~grant_div & iq_0_8_instexi & (~iq_0_8_rjVld | iq_0_8_rjRdy) & (~iq_0_8_rkVld | iq_0_8_rkRdy);
+assign req_0 = ~grant_div & iq_0_0_instexi & (~iq_0_0_rjVld | iq_0_0_rjRdy) & (~iq_0_0_rkVld | iq_0_0_rkRdy) & fulln;
+assign req_1 = ~grant_div & iq_0_1_instexi & (~iq_0_1_rjVld | iq_0_1_rjRdy) & (~iq_0_1_rkVld | iq_0_1_rkRdy) & fulln;
+assign req_2 = ~grant_div & iq_0_2_instexi & (~iq_0_2_rjVld | iq_0_2_rjRdy) & (~iq_0_2_rkVld | iq_0_2_rkRdy) & fulln;
+assign req_3 = ~grant_div & iq_0_3_instexi & (~iq_0_3_rjVld | iq_0_3_rjRdy) & (~iq_0_3_rkVld | iq_0_3_rkRdy) & fulln;
+assign req_4 = ~grant_div & iq_0_4_instexi & (~iq_0_4_rjVld | iq_0_4_rjRdy) & (~iq_0_4_rkVld | iq_0_4_rkRdy) & fulln;
+assign req_5 = ~grant_div & iq_0_5_instexi & (~iq_0_5_rjVld | iq_0_5_rjRdy) & (~iq_0_5_rkVld | iq_0_5_rkRdy) & fulln;
+assign req_6 = ~grant_div & iq_0_6_instexi & (~iq_0_6_rjVld | iq_0_6_rjRdy) & (~iq_0_6_rkVld | iq_0_6_rkRdy) & fulln;
+assign req_7 = ~grant_div & iq_0_7_instexi & (~iq_0_7_rjVld | iq_0_7_rjRdy) & (~iq_0_7_rkVld | iq_0_7_rkRdy) & fulln;
+assign req_8 = ~grant_div & iq_0_8_instexi & (~iq_0_8_rjVld | iq_0_8_rjRdy) & (~iq_0_8_rkVld | iq_0_8_rkRdy) & fulln;
     
   
   

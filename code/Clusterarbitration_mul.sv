@@ -71,6 +71,7 @@ module Clusterarbitration_mul(
     input logic [2:0] robIdx_qidx_8,
     input logic robIdx_high_8,
     input logic div_ready,
+    input logic fulln,
 
     output logic [8:0] select_item_idxOH,
     output logic [8:0] grant,
@@ -191,7 +192,7 @@ module Clusterarbitration_mul(
     always @(posedge clock) begin
         if (reset || flush) begin
             grant <= 9'h0;
-        end else begin
+        end else if(fulln) begin
             grant <= select_item_idxOH;
         end
     end
@@ -203,7 +204,7 @@ module Clusterarbitration_mul(
         else if(div_ready) begin
             grant_div <= 1'b0;
         end
-        else begin
+        else if(fulln) begin
             grant_div <= grant_isdiv_next | grant_div;
         end
     end

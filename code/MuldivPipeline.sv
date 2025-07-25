@@ -31,6 +31,7 @@ module MuldivPipeline(
     input logic [`Preg_FL_Width-1:0] prj,     // connected
     input logic [`Preg_FL_Width-1:0] prk,   // connected
     input logic [`Preg_FL_Width-1:0] prd,   // connected
+    input logic [31:0] pc,
     input logic rdVld,             // connected
     input logic rjVld,       // connected
     input logic rkVld,       // connected  
@@ -67,7 +68,10 @@ module MuldivPipeline(
     input logic [31:0] fwd_prkdata, // connected
 
     output logic [`Preg_FL_Width-1:0] wakebus_4_prd,
-    output logic div_ready
+    output logic div_ready,
+
+    // queue signals
+    output logic fulln
 
     );
     // readfile stage signals 13
@@ -76,6 +80,7 @@ module MuldivPipeline(
     logic [`Preg_FL_Width-1:0] prd_rf;
     logic rdVld_rf;
     logic [21:0] op_rf;
+    logic [31:0] pc_rf;
     // logic [31:0] imm_rf;
     logic [13:0] robIdx_offset_rf;
     logic [2:0] robIdx_qidx_rf;
@@ -91,6 +96,7 @@ module MuldivPipeline(
     logic [`Preg_FL_Width-1:0] prd_ex;
     logic rdVld_ex;
     logic [21:0] op_ex;
+    logic [31:0] pc_ex;
     // logic [31:0] imm_ex;
     logic [13:0] robIdx_offset_ex;
     logic [2:0] robIdx_qidx_ex;
@@ -106,6 +112,17 @@ module MuldivPipeline(
     logic [31:0] res;
     logic ready;
 
+    // queue signals
+    logic deq_valid;
+    logic [31:0] deq_pc;
+    logic [`Preg_FL_Width-1:0] deq_prj_ex;
+    logic [`Preg_FL_Width-1:0] deq_prk_ex;
+    logic [`Preg_FL_Width-1:0] deq_prd_ex;
+    logic deq_rdVld_ex;
+    logic [21:0] deq_op_ex;
+    logic [13:0] deq_robIdx_offset_ex;
+    logic [2:0] deq_robIdx_qidx_ex;
+
     always @ (posedge clock) begin
         if (reset) begin
             prj_rf <= `Preg_FL_Width'b0;
@@ -113,6 +130,7 @@ module MuldivPipeline(
             prd_rf <= `Preg_FL_Width'b0;
             rdVld_rf <= 1'b0;
             op_rf <= 22'b0;
+            pc_rf <= 32'b0;
             // imm_rf <= 32'b0;
             robIdx_offset_rf <= 14'b0;
             robIdx_qidx_rf <= 3'b0;
@@ -127,6 +145,7 @@ module MuldivPipeline(
             prd_rf <= `Preg_FL_Width'b0;
             rdVld_rf <= 1'b0;
             op_rf <= 22'b0;
+            pc_rf <= 32'b0;
             // imm_rf <= 32'b0;
             robIdx_offset_rf <= 14'b0;
             robIdx_qidx_rf <= 3'b0;
@@ -135,12 +154,13 @@ module MuldivPipeline(
             inst_valid_rf <= 1'b0;
 
         end 
-        else if(inst_valid) begin
+        else if(fulln) begin
             prj_rf <= prj;
             prk_rf <= prk;
             prd_rf <= prd;
             rdVld_rf <= rdVld;
             op_rf <= op;
+            pc_rf <= pc;
             // imm_rf <= imm;
             robIdx_offset_rf <= robIdx_offset;
             robIdx_qidx_rf <= robIdx_qidx;
@@ -168,6 +188,7 @@ module MuldivPipeline(
             robIdx_offset_ex <= 14'b0;
             robIdx_qidx_ex <= 3'b0;
             inst_valid_ex <= 1'b0;
+            pc_ex <= 32'b0;
             prj_ex_vld <= 1'b0;
             prk_ex_vld <= 1'b0;
             rf_prjdata_ex <= 32'b0;
@@ -179,6 +200,7 @@ module MuldivPipeline(
             prd_ex <= `Preg_FL_Width'b0;
             rdVld_ex <= 1'b0;
             op_ex <= 22'b0;
+            pc_ex <= 32'b0;
             // imm_ex <= 32'b0;
             robIdx_offset_ex <= 14'b0;
             robIdx_qidx_ex <= 3'b0;
@@ -188,12 +210,13 @@ module MuldivPipeline(
             rf_prjdata_ex <= 32'b0;
             rf_prkdata_ex <= 32'b0;
         end 
-        else if(inst_valid_rf) begin
+        else if(fulln) begin
             prj_ex <= prj_rf;
             prk_ex <= prk_rf;
             prd_ex <= prd_rf;
             rdVld_ex <= rdVld_rf;
             op_ex <= op_rf;
+            pc_ex <= pc_rf;
             // imm_ex <= imm_rf; 
             robIdx_offset_ex <= robIdx_offset_rf; 
             robIdx_qidx_ex <= robIdx_qidx_rf; 
@@ -211,21 +234,21 @@ module MuldivPipeline(
     assign src_1 = {32{prj_ex_vld}} & rf_prjdata_ex | {32{~prj_ex_vld}} & fwd_prjdata;
     assign src_2 = {32{prk_ex_vld}} & rf_prkdata_ex | {32{~prk_ex_vld}} & fwd_prkdata;
 
-    assign rf_prd = prd_ex;
-    assign rf_rdVld = inst_valid_ex & rdVld_ex & ready;
+    assign rf_prd = deq_prd_ex;
+    assign rf_rdVld = deq_valid & deq_rdVld_ex & ready;
     assign rf_prddata = res;
 
-    assign cmt_rob_widx_offset = robIdx_offset_ex;
-    assign cmt_rob_widx_qidx = robIdx_qidx_ex;
-    assign cmt_rob_wen = inst_valid_ex & ready;
-    assign cmt_rob_wdata_complete = inst_valid_ex & ready & ~op_ex[17];
-    assign cmt_rob_wdata_nxtCmtEn = inst_valid_ex & ready & ~op_ex[17];
+    assign cmt_rob_widx_offset = deq_robIdx_offset_ex;
+    assign cmt_rob_widx_qidx = deq_robIdx_qidx_ex;
+    assign cmt_rob_wen = deq_valid & ready;
+    assign cmt_rob_wdata_complete = deq_valid & ready & ~deq_op_ex[17];
+    assign cmt_rob_wdata_nxtCmtEn = deq_valid & ready & ~deq_op_ex[17];
 
-    assign fwd_prd = prd_ex;
-    assign fwd_prdVld = rdVld_ex & inst_valid_ex & ready;
+    assign fwd_prd = deq_prd_ex;
+    assign fwd_prdVld = deq_rdVld_ex & deq_valid & ready;
     assign fwd_prddata = res;
 
-    assign wakebus_4_prd = {`Preg_FL_Width{inst_valid_ex & rdVld_ex & ready}} & prd_ex;
+    assign wakebus_4_prd = {`Preg_FL_Width{ deq_valid & deq_rdVld_ex & ready}} & prd_ex;
 
     mul_div_top  mul_div_top_inst (
         .clk(clock),
@@ -236,6 +259,38 @@ module MuldivPipeline(
         .result(res),
         .ready(ready),
         .div_ready(div_ready)
+      );
+
+      fifo_mul_div  fifo_mul_div_inst (
+        // general signals
+        .clock(clock),
+        .reset(reset),
+
+
+        // enqueue signals
+        .enq_valid(inst_valid_ex),
+        .enq_ready(fulln),
+        .enq_pc(pc_ex),
+        .enq_prj_ex(prj_ex),
+        .enq_prk_ex(prk_ex),
+        .enq_prd_ex(prd_ex),
+        .enq_rdVld_ex(rdVld_ex),
+        .enq_op_ex(op_ex),
+        .enq_robIdx_offset_ex(robIdx_offset_ex),
+        .enq_robIdx_qidx_ex(robIdx_qidx_ex),
+
+
+        .deq_valid(deq_valid),
+        .deq_ready(ready),
+        .deq_pc(deq_pc),
+        .deq_prj_ex(deq_prj_ex),
+        .deq_prk_ex(deq_prk_ex),
+        .deq_prd_ex(deq_prd_ex),
+        .deq_rdVld_ex(deq_rdVld_ex),
+        .deq_op_ex(deq_op_ex),
+        .deq_robIdx_offset_ex(deq_robIdx_offset_ex),
+        .deq_robIdx_qidx_ex(deq_robIdx_qidx_ex),
+        .flush(flush)
       );
 
 
