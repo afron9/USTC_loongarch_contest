@@ -711,9 +711,9 @@ module Clusterrob(
     assign deq_1_ptr_1_rd = deqPtr_1[1] ? fifo_1_deq_rd : 5'h0;
     assign deq_1_ptr_2_rd = deqPtr_1[2] ? fifo_2_deq_rd : 5'h0;  
 
-    assign deq_1_ptr_0_excep = deqPtr_1[0] ? fifo_0_deq_excep : 1111100;
-    assign deq_1_ptr_1_excep = deqPtr_1[1] ? fifo_1_deq_excep : 1111100;
-    assign deq_1_ptr_2_excep = deqPtr_1[2] ? fifo_2_deq_excep : 1111100;
+    assign deq_1_ptr_0_excep = deqPtr_1[0] ? fifo_0_deq_excep : 7'h0;
+    assign deq_1_ptr_1_excep = deqPtr_1[1] ? fifo_1_deq_excep : 7'h0;
+    assign deq_1_ptr_2_excep = deqPtr_1[2] ? fifo_2_deq_excep : 7'h0;
 
     assign deq_1_ptr_0_imm = deqPtr_1[0] ? fifo_0_deq_imm : 32'h0;
     assign deq_1_ptr_1_imm = deqPtr_1[1] ? fifo_1_deq_imm : 32'h0;

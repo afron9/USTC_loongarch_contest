@@ -366,9 +366,9 @@ module Dispatch(
     // assign ld_st_1_req = valid_true_1 & (op_true_1[19] | op_true_1[20]) & ~(ROB_stall | BDB_stall) /*& alu_ready & mul_ready & branch_ready*/;
     // assign ld_st_2_req = valid_true_2 & (op_true_2[19] | op_true_2[20]) & ~(ROB_stall | BDB_stall) /*& alu_ready & mul_ready & branch_ready*/;
 
-    assign alu_0_req =  valid_true_0 & (op_true_0[14] | op_true_0[15]) & ~(ROB_stall | BDB_stall) & branch_not_stall & mul_not_stall & ld_st_not_stall;
-    assign alu_1_req = valid_true_1 & (op_true_1[14] | op_true_1[15]) & ~(ROB_stall | BDB_stall) & branch_not_stall & mul_not_stall & ld_st_not_stall;
-    assign alu_2_req = valid_true_2 & (op_true_2[14] | op_true_2[15]) & ~(ROB_stall | BDB_stall) & branch_not_stall & mul_not_stall & ld_st_not_stall;
+    assign alu_0_req =  valid_true_0 & (op_true_0[14] | op_true_0[15] | op_true_0[21]) & ~(ROB_stall | BDB_stall) & branch_not_stall & mul_not_stall & ld_st_not_stall;
+    assign alu_1_req = valid_true_1 & (op_true_1[14] | op_true_1[15] | op_true_1[21]) & ~(ROB_stall | BDB_stall) & branch_not_stall & mul_not_stall & ld_st_not_stall;
+    assign alu_2_req = valid_true_2 & (op_true_2[14] | op_true_2[15] | op_true_2[21]) & ~(ROB_stall | BDB_stall) & branch_not_stall & mul_not_stall & ld_st_not_stall;
     assign mul_0_req = valid_true_0 & (op_true_0[16] | (op_true_0[17] & ~op_true_0[20])) & ~(ROB_stall | BDB_stall) & alu_not_stall & branch_not_stall & ld_st_not_stall;
     assign mul_1_req = valid_true_1 & (op_true_1[16] | (op_true_1[17] & ~op_true_1[20])) & ~(ROB_stall | BDB_stall) & alu_not_stall & branch_not_stall & ld_st_not_stall;
     assign mul_2_req = valid_true_2 & (op_true_2[16] | (op_true_2[17] & ~op_true_2[20])) & ~(ROB_stall | BDB_stall) & alu_not_stall & branch_not_stall & ld_st_not_stall;

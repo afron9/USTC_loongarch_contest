@@ -273,7 +273,11 @@ logic excep_flush_wire;
 logic eptyn;
 logic wait_ll;
 logic wait_time_tvl;
+logic is_time_tvl;
 logic wait_time_tid;
+logic is_time_tid;
+logic wait_time_tvh;
+logic is_time_tvh;
 logic is_syscall_0;
 logic is_break_0;
 logic is_syscall_1;
@@ -305,6 +309,9 @@ assign llbit_set = wait_ll;
 assign wait_time_tvl = deq_0_bits_op[16] & deq_0_bits_op[12] & ~deq_0_bits_func[0] & deq_0_bits_func[1] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
 assign wait_time_tvh = deq_0_bits_op[16] & deq_0_bits_op[12] & deq_0_bits_func[1] & deq_0_bits_func[0] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
 assign wait_time_tid = deq_0_bits_op[16] & deq_0_bits_op[12] & ~deq_0_bits_func[1] & deq_0_bits_func[0] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
+assign is_time_tvl = deq_0_bits_op[16] & deq_0_bits_op[12] & ~deq_0_bits_func[0] & deq_0_bits_func[1] & deq_0_valid;
+assign is_time_tvh = deq_0_bits_op[16] & deq_0_bits_op[12] & deq_0_bits_func[1] & deq_0_bits_func[0] & deq_0_valid;
+assign is_time_tid = deq_0_bits_op[16] & deq_0_bits_op[12] & ~deq_0_bits_func[1] & deq_0_bits_func[0] & deq_0_valid;
 
 assign is_syscall_0 = deq_0_bits_op[15] & deq_0_bits_op[12] & deq_0_bits_func[1] & deq_0_valid;
 assign is_break_0 = deq_0_bits_op[15] & deq_0_bits_op[12] & deq_0_bits_func[0] & deq_0_valid; 
@@ -390,6 +397,8 @@ logic break_1_jumpEn;
 logic priv_jumpEn;
 logic branch_0_jumpEn;
 logic branch_1_jumpEn;
+logic time_jumpEn;
+logic isbranch;
 
 logic cmt_deq_bits_predFail;
 logic [31:0] cmt_deq_bits_offset;
@@ -402,15 +411,17 @@ assign break_0_jumpEn = is_break_0;
 assign has_int_or_excp_0 = int_jumpEn | fault_jumpEn_0 | syscall_0_jumpEn | break_0_jumpEn;
 assign priv_jumpEn = deq_0_bits_op[17] & deq_0_valid;
 assign branch_0_jumpEn = deq_0_bits_op[18] & deq_0_valid & cmt_deq_bits_predFail;
+assign isbranch = deq_0_bits_op[18] & deq_0_valid;
 
 
 assign fault_jumpEn_1 = (deq_1_bits_excep != 7'b1111100) & deq_1_valid;
 assign syscall_1_jumpEn = is_syscall_1;
 assign break_1_jumpEn = is_break_1;
 assign branch_1_jumpEn = deq_1_bits_op[18] & deq_1_valid & cmt_deq_bits_predFail;
-
+assign time_jumpEn = is_time_tid | is_time_tvl | is_time_tvh;
 assign cmt_deq_ready = (~int_jumpEn & deq_0_bits_op[18] & deq_0_valid) | (deq_1_bits_op[18] & deq_1_valid);
 
+// priv signals
 logic [5:0] ecode;
 logic [8:0] esubcode;
 logic [31:0] era;
@@ -437,8 +448,10 @@ assign esubcode = int_jumpEn ? 9'h0:
                   break_1_jumpEn ? 9'h0 :
                   9'h0;
 
-assign era =  {32{int_jumpEn | fault_jumpEn_0 | syscall_0_jumpEn | break_0_jumpEn}} & deq_0_bits_pc |
-              {32{fault_jumpEn_1 | syscall_1_jumpEn | break_1_jumpEn}} & deq_1_bits_pc;         
+assign era =  {32{fault_jumpEn_0 | syscall_0_jumpEn | break_0_jumpEn}} & deq_0_bits_pc |
+              {32{fault_jumpEn_1 | syscall_1_jumpEn | break_1_jumpEn}} & deq_1_bits_pc |
+              {32{int_jumpEn & ~isbranch}} & pc_plus4_0 |
+              {32{int_jumpEn & isbranch}} & deq_0_bits_pc;     
 
 assign excep_flush_wire = int_jumpEn | fault_jumpEn_0 | syscall_0_jumpEn | break_0_jumpEn |
                      fault_jumpEn_1 | syscall_1_jumpEn | break_1_jumpEn;
@@ -470,7 +483,8 @@ assign npc_jumpTgt =  int_jumpEn ? eentry :
                       priv_jumpEn ? pc_plus4_0 :
                       fault_jumpEn_1 ? eentry:
                       syscall_1_jumpEn ? eentry :
-                      break_1_jumpEn ? eentry :                 
+                      break_1_jumpEn ? eentry :   
+                      time_jumpEn ? pc_plus4_0 :              
                       branch_0_jumpEn ? cmt_deq_bits_offset :
                       branch_1_jumpEn ? cmt_deq_bits_offset :
                       32'h0;
@@ -490,7 +504,7 @@ end
 logic flush;
 assign flush = int_jumpEn | fault_jumpEn_0 | syscall_0_jumpEn | break_0_jumpEn |
                 fault_jumpEn_1 | syscall_1_jumpEn | break_1_jumpEn | priv_jumpEn |
-                branch_0_jumpEn | branch_1_jumpEn;
+                branch_0_jumpEn | branch_1_jumpEn | time_jumpEn;
 always @ (posedge clock) begin
   if(reset) begin
     fte_npc_flush <= 1'b0;
