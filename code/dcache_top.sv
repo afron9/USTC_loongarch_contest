@@ -42,7 +42,8 @@ module dcache_top (
   output logic [7:0]   d_wlen,
   output logic [3:0]   d_wstrb,
   output logic [19:0]  tag_buf1_infer,
-  output logic [31:0]  error_badv_addr
+  output logic [31:0]  error_badv_addr,
+  output logic         exception_ALE_buf2
 );
 
   logic finish_sb;
@@ -54,7 +55,7 @@ module dcache_top (
   logic [1:0] byte_offset_infer, byte_offset_commit;
   logic cacop_finish;
   logic [1:0] cacop_code_commit;
-  logic exception_ALE, exception_ALE_buf2;
+  logic exception_ALE;
 
   assign mem_exception = exception_ALE_buf2 ? `EXCEPT_WIDTH'b0010010 : `EXCEPT_WIDTH'h7c;
 
