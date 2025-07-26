@@ -235,7 +235,7 @@ module MuldivPipeline(
     assign src_2 = {32{prk_ex_vld}} & rf_prkdata_ex | {32{~prk_ex_vld}} & fwd_prkdata;
 
     assign rf_prd = deq_prd_ex;
-    assign rf_rdVld = deq_valid & deq_rdVld_ex & ready;
+    assign rf_rdVld = deq_valid & deq_rdVld_ex & ready & ~deq_op_ex[17];
     assign rf_prddata = res;
 
     assign cmt_rob_widx_offset = deq_robIdx_offset_ex;
@@ -245,7 +245,7 @@ module MuldivPipeline(
     assign cmt_rob_wdata_nxtCmtEn = deq_valid & ready & ~deq_op_ex[17];
 
     assign fwd_prd = deq_prd_ex;
-    assign fwd_prdVld = deq_rdVld_ex & deq_valid & ready;
+    assign fwd_prdVld = deq_rdVld_ex & deq_valid & ready & ~deq_op_ex[17];
     assign fwd_prddata = res;
 
     assign wakebus_4_prd = {`Preg_FL_Width{ deq_valid & deq_rdVld_ex & ready}} & deq_prd_ex;

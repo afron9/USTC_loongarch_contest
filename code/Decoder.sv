@@ -49,6 +49,7 @@ module Decoder(
     logic [31:0] pc_b_bl;
     assign pc_fault = pc[0] | pc[1];
     assign priv_fault = plv[1] & plv[0] & op[17];
+    // assign priv_fault = 1'b0;
     assign exception = pc_fault ? 7'b0010000:
                         op[21]? 7'b0011010:
                         priv_fault ? 7'b0011100:
@@ -185,7 +186,7 @@ module Decoder(
     assign xor_imm = inst_data[24] & inst_data[23] & inst_data[22] & pre_op[8]; // Added pre_op[8] condition
 
     assign sys = pre_op[5];
-    assign alu_func = {{1'b0},pre_op[15],pre_op[29],sys & sys_brk, sys_brk & sys};
+    assign alu_func = {{1'b0},pre_op[15],pre_op[29],sys & ~sys_brk, sys_brk & sys};
 
     assign alu_imm_sign_12 = {{20{inst_data[21]}}, inst_data[21:10]};
     assign alu_imm_unsign_12 = {{20{1'b0}}, inst_data[21:10]};

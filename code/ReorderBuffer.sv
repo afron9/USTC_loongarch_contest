@@ -86,6 +86,7 @@ module ReorderBuffer(
     output logic deq_0_bits_complete,
     output logic [13:0] deq_0_hptr,
     output logic [2:0] deq_0_qidx,
+    output logic io_eptyn,
 
     output logic deq_1_valid,
     output logic deq_1_bits_rdVld,
@@ -359,6 +360,7 @@ Clusterrob  Clusterrob_inst (
     .io_wdata_cmt_0_nxtCmtEn(wen_0_cmt_nxtCmtEn),
     .io_deq_0_hptr(deq_0_hptr),
     .io_deq_0_qidx(deq_0_qidx),
+    .io_eptyn(io_eptyn),
 
     .io_deq_1_ready(deq_1_valid),   //input : allowed to retire
     .io_deq_1_valid(rob_deq_1_valid),

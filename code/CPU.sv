@@ -1066,7 +1066,7 @@ module CPU(
     .handling_cacop(handling_cacop),
 
 
-    .excp_flush_out(excp_flush),
+    .excep_flush(excp_flush),
     .ecode_out(ecode_cmt),
     .esubcode_out(esubcode_cmt),
     .era_out(era_cmt),

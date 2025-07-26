@@ -98,7 +98,8 @@ input io_wdata_4_nxtCmtEn,
 input io_wdata_5_complete,
 input io_wdata_5_nxtCmtEn,
 input [`EXCEPT_WIDTH-1:0] io_wdata_5_excep,
-input io_flush
+input io_flush,
+output eptyn
 
     );
 

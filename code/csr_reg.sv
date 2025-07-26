@@ -21,6 +21,7 @@
 
 `include "defs.vh"
 
+
 module csr_reg(
     input clk,
     input rst,

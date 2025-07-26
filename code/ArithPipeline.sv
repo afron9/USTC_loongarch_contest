@@ -123,7 +123,7 @@ module ArithPipeline(
     assign cmt_robIdx_qidx = robIdx_qidx_ex;
     assign cmt_wen = inst_valid_ex;
     assign cmt_wdata_complete = 1'b1;
-    assign cmt_wdata_nxtCmtEn = 1'b1;
+    assign cmt_wdata_nxtCmtEn = ~op_ex[12];
 
     assign src_1 = {32{func_ex[3]}} & pc_ex | {32{prj_ex_vld & ~func_ex[3]}} & rf_prjdata_ex | {32{~prj_ex_vld & ~func_ex[3]} } & fwd_prjdata;
     assign src_2 = {32{op_ex[14] & prk_ex_vld}} & rf_prkdata_ex | {32{op_ex[14] & ~prk_ex_vld}} & fwd_prkdata | {32{op_ex[15]}} & imm_ex;

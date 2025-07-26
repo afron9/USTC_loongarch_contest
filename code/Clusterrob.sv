@@ -102,6 +102,7 @@ module Clusterrob(
     input logic io_wdata_cmt_0_nxtCmtEn,
     output logic [13:0] io_deq_0_hptr,
     output logic [2:0] io_deq_0_qidx,
+    output logic io_eptyn,
 
     // rob number 1 signals
     
@@ -124,6 +125,7 @@ module Clusterrob(
     // input logic io_wdata_cmt_1_nxtCmtEn,
     output logic [13:0] io_deq_1_hptr,
     output logic [2:0] io_deq_1_qidx,
+
 
 
 
@@ -183,6 +185,7 @@ module Clusterrob(
     logic fifo_2_wen_cmt;
     logic fifo_2_wdata_cmt_complete;
     logic fifo_2_wdata_cmt_nxtCmtEn;
+
   
 
     // ?
@@ -212,6 +215,7 @@ module Clusterrob(
     logic fifo_2_deq_complete;
     logic fifo_2_deq_nxtCmtEn;
     logic [13:0] fifo_2_hptr;
+    logic fifo_2_eptyn;
 
     // the second rob
     
@@ -260,6 +264,7 @@ module Clusterrob(
     logic fifo_1_deq_complete;
     logic fifo_1_deq_nxtCmtEn;
     logic [13:0] fifo_1_hptr;
+    logic fifo_1_eptyn;
  
 // the first rob
     
@@ -308,6 +313,7 @@ module Clusterrob(
     logic fifo_0_deq_complete;
     logic fifo_0_deq_nxtCmtEn;
     logic [13:0] fifo_0_hptr;
+    logic fifo_0_eptyn;
 
     logic allEnqReady;
     assign allEnqReady = fifo_0_enq_ready & fifo_1_enq_ready & fifo_2_enq_ready;
@@ -665,9 +671,9 @@ module Clusterrob(
     assign deq_0_ptr_1_rd = deqPtr_0[1] ? fifo_1_deq_rd : 5'h0;
     assign deq_0_ptr_2_rd = deqPtr_0[2] ? fifo_2_deq_rd : 5'h0;
 
-    assign deq_0_ptr_0_excep = deqPtr_0[0] ? fifo_0_deq_excep : 1111100;
-    assign deq_0_ptr_1_excep = deqPtr_0[1] ? fifo_1_deq_excep : 1111100;
-    assign deq_0_ptr_2_excep = deqPtr_0[2] ? fifo_2_deq_excep : 1111100;
+    assign deq_0_ptr_0_excep = deqPtr_0[0] ? fifo_0_deq_excep : 0000000;
+    assign deq_0_ptr_1_excep = deqPtr_0[1] ? fifo_1_deq_excep : 0000000;
+    assign deq_0_ptr_2_excep = deqPtr_0[2] ? fifo_2_deq_excep : 0000000;
 
     assign deq_0_ptr_0_imm = deqPtr_0[0] ? fifo_0_deq_imm : 32'h0;
     assign deq_0_ptr_1_imm = deqPtr_0[1] ? fifo_1_deq_imm : 32'h0;
@@ -892,7 +898,8 @@ module Clusterrob(
     .io_wdata_5_complete(io_wdata_5_complete),
     .io_wdata_5_nxtCmtEn(io_wdata_5_nxtCmtEn),
     .io_wdata_5_excep(io_wdata_5_excep),
-    .io_flush(io_flush)
+    .io_flush(io_flush),
+    .eptyn(fifo_0_eptyn)
   );
 
 
@@ -985,7 +992,8 @@ module Clusterrob(
     .io_wdata_5_complete(io_wdata_5_complete),
     .io_wdata_5_nxtCmtEn(io_wdata_5_nxtCmtEn),
     .io_wdata_5_excep(io_wdata_5_excep),
-    .io_flush(io_flush)
+    .io_flush(io_flush),
+    .eptyn(fifo_1_eptyn)
   );
   assign fifo_2_enq_valid = ((enqPtr_0[2] & io_enq_valid_0) | (enqPtr_1[2] & io_enq_valid_1) | (enqPtr_2[2] & io_enq_valid_2)) & allEnqReady;
   assign fifo_2_enq_rdVld = (enqPtr_0[2] & io_enq_bits_rdVld_0) | (enqPtr_1[2] & io_enq_bits_rdVld_1) | (enqPtr_2[2] & io_enq_bits_rdVld_2);
@@ -1074,7 +1082,8 @@ module Clusterrob(
     .io_wdata_5_complete(io_wdata_5_complete),
     .io_wdata_5_nxtCmtEn(io_wdata_5_nxtCmtEn),
     .io_wdata_5_excep(io_wdata_5_excep),
-    .io_flush(io_flush)
+    .io_flush(io_flush),
+    .eptyn(fifo_2_eptyn)
   );
 
   assign io_enq_ready = allEnqReady;
@@ -1101,6 +1110,7 @@ module Clusterrob(
   assign io_deq_0_bits_rdVld = deqPtr_0[0] & fifo_0_deq_rdVld | deqPtr_0[1] & fifo_1_deq_rdVld | deqPtr_0[2] & fifo_2_deq_rdVld;
   assign io_deq_bits_0_complete = deqPtr_0[0] & fifo_0_deq_complete | deqPtr_0[1] & fifo_1_deq_complete | deqPtr_0[2] & fifo_2_deq_complete;
   assign io_deq_bits_0_nxtCmtEn = deqPtr_0[0] & fifo_0_deq_nxtCmtEn | deqPtr_0[1] & fifo_1_deq_nxtCmtEn | deqPtr_0[2] & fifo_2_deq_nxtCmtEn;
+  assign io_eptyn = deqPtr_0[0] & fifo_0_eptyn | deqPtr_0[1] & fifo_1_eptyn | deqPtr_0[2] & fifo_2_eptyn;
   assign io_deq_0_bits_imm = deq_0_ptr_0_imm | deq_0_ptr_1_imm | deq_0_ptr_2_imm;
   assign io_deq_0_bits_prj = deq_0_ptr_0_prj | deq_0_ptr_1_prj | deq_0_ptr_2_prj;
   assign io_deq_0_bits_prk = deq_0_ptr_0_prk | deq_0_ptr_1_prk | deq_0_ptr_2_prk;
