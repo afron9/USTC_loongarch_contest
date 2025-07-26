@@ -77,6 +77,11 @@ module regfile(
     output reg [31:0] debug0_rf_data,
     input [6:0] debug1_rf_num,
     output reg [31:0] debug1_rf_data
+
+    `ifdef DIFFTEST_EN
+    ,
+    output [31:0] pregs[67:0]
+    `endif
     );
 
     reg [31:0]regfile0;
@@ -2671,5 +2676,77 @@ module regfile(
             default: debug1_rf_data = 32'h00000000;
         endcase
     end
+
+
+   `ifdef DIFFTEST_EN
+        assign pregs[0] = regfile0;
+        assign pregs[1] = regfile1;
+        assign pregs[2] = regfile2;
+        assign pregs[3] = regfile3;
+        assign pregs[4] = regfile4;
+        assign pregs[5] = regfile5;
+        assign pregs[6] = regfile6;
+        assign pregs[7] = regfile7;
+        assign pregs[8] = regfile8;
+        assign pregs[9] = regfile9;
+        assign pregs[10] = regfile10;
+        assign pregs[11] = regfile11;
+        assign pregs[12] = regfile12;
+        assign pregs[13] = regfile13;
+        assign pregs[14] = regfile14;
+        assign pregs[15] = regfile15;
+        assign pregs[16] = regfile16;
+        assign pregs[17] = regfile17;
+        assign pregs[18] = regfile18;
+        assign pregs[19] = regfile19;
+        assign pregs[20] = regfile20;
+        assign pregs[21] = regfile21;
+        assign pregs[22] = regfile22;
+        assign pregs[23] = regfile23;
+        assign pregs[24] = regfile24;
+        assign pregs[25] = regfile25;
+        assign pregs[26] = regfile26;
+        assign pregs[27] = regfile27;
+        assign pregs[28] = regfile28;
+        assign pregs[29] = regfile29;
+        assign pregs[30] = regfile30;
+        assign pregs[31] = regfile31;
+        assign pregs[32] = regfile32;
+        assign pregs[33] = regfile33;
+        assign pregs[34] = regfile34;
+        assign pregs[35] = regfile35;
+        assign pregs[36] = regfile36;
+        assign pregs[37] = regfile37;
+        assign pregs[38] = regfile38;
+        assign pregs[39] = regfile39;
+        assign pregs[40] = regfile40;
+        assign pregs[41] = regfile41;
+        assign pregs[42] = regfile42;
+        assign pregs[43] = regfile43;
+        assign pregs[44] = regfile44;
+        assign pregs[45] = regfile45;
+        assign pregs[46] = regfile46;
+        assign pregs[47] = regfile47;
+        assign pregs[48] = regfile48;
+        assign pregs[49] = regfile49;
+        assign pregs[50] = regfile50;
+        assign pregs[51] = regfile51;
+        assign pregs[52] = regfile52;
+        assign pregs[53] = regfile53;
+        assign pregs[54] = regfile54;
+        assign pregs[55] = regfile55;
+        assign pregs[56] = regfile56;
+        assign pregs[57] = regfile57;
+        assign pregs[58] = regfile58;
+        assign pregs[59] = regfile59;
+        assign pregs[60] = regfile60;
+        assign pregs[61] = regfile61;
+        assign pregs[62] = regfile62;
+        assign pregs[63] = regfile63;
+        assign pregs[64] = regfile64;
+        assign pregs[65] = regfile65;
+        assign pregs[66] = regfile66;
+        assign pregs[67] = regfile67;
+    `endif
 
 endmodule

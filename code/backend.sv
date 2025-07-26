@@ -212,6 +212,11 @@ module backend(
     output logic [31:0] debug0_rf_data,
     output logic [31:0] debug1_rf_data
 
+    `ifdef DIFFTEST_EN
+    ,
+    output [31:0] pregs[67:0]
+    `endif
+
     );
     logic fulln;
     logic mul_fulln;

@@ -1,3 +1,6 @@
+`define DIFFTEST_EN
+
+
 `define Fetch_Queue_Depth 8
 `define Fetch_Queue_Width 112
 

@@ -302,7 +302,7 @@ output eptyn
     logic [`Preg_FL_Width-1:0] q_13_prk;
 
  logic fulln;
- logic eptyn;
+//  logic eptyn;
  logic [13:0] tptr;
  logic hptrHigh;
  logic tptrHigh;

@@ -82,6 +82,57 @@ module CPU(
     output logic [21:0] debug1_wb_op,
     output logic [`FUNC_WIDTH-1:0] debug0_wb_func,
     output logic [`FUNC_WIDTH-1:0] debug1_wb_func
+
+      `ifdef DIFFTEST_EN
+      ,
+    output inst_valid_diff,
+    output cnt_inst_diff,
+    output [63:0]timer_64_diff,
+
+    output inst_ld_en_diff,
+    output [31:0]ld_paddr_diff,
+    output [31:0]ld_vaddr_diff,
+    output inst_st_en_diff,
+    output [31:0]st_paddr_diff,
+    output [31:0]st_vaddr_diff,
+    output [31:0]st_data_diff,
+    
+    output csr_rstat_en_diff,
+    output [31:0]csr_data_diff,
+    output excp_flush_diff,
+    output ertn_flush_diff,
+    output tlbfill_en_diff,
+    output [31:0]ws_csr_ecode_diff,
+    output [31:0]rand_index_diff,
+
+    output [31:0] csr_crmd_diff_0,
+    output [31:0] csr_prmd_diff_0,
+    output [31:0] csr_ecfg_diff_0,
+    output [31:0] csr_estat_diff_0,
+    output [31:0] csr_era_diff_0,
+    output [31:0] csr_badv_diff_0,
+    output [31:0] csr_eentry_diff_0,
+    output [31:0] csr_tlbidx_diff_0,
+    output [31:0] csr_tlbehi_diff_0,
+    output [31:0] csr_tlbelo0_diff_0,
+    output [31:0] csr_tlbelo1_diff_0,
+    output [31:0] csr_asid_diff_0,
+    output [31:0] csr_pgdl_diff_0,
+    output [31:0] csr_pgdh_diff_0,
+    output [31:0] csr_save0_diff_0,
+    output [31:0] csr_save1_diff_0,
+    output [31:0] csr_save2_diff_0,
+    output [31:0] csr_save3_diff_0,
+    output [31:0] csr_tid_diff_0,
+    output [31:0] csr_tcfg_diff_0,
+    output [31:0] csr_tval_diff_0,
+    output [31:0] csr_ticlr_diff_0,
+    output [31:0] csr_llbctl_diff_0,
+    output [31:0] csr_tlbrentry_diff_0,
+    output [31:0] csr_dmw0_diff_0,
+    output [31:0] csr_dmw1_diff_0,
+    output [31:0] pregs[67:0]
+    `endif
   );
     logic llbit;
     logic [1:0] plv;
@@ -539,6 +590,37 @@ module CPU(
     .interrupt(intrpt),
     // .is_privileged(is_privileged),
     .has_int(has_int)
+
+    `ifdef DIFFTEST_EN
+    ,
+    .rand_index_diff(rand_index_diff),
+    .csr_ecfg_diff_0(csr_ecfg_diff_0),
+    .csr_estat_diff_0(csr_estat_diff_0),
+    .csr_crmd_diff_0(csr_crmd_diff_0),
+    .csr_era_diff_0(csr_era_diff_0),
+    .csr_badv_diff_0(csr_badv_diff_0),
+    .csr_eentry_diff_0(csr_eentry_diff_0),
+    .csr_tlbidx_diff_0(csr_tlbidx_diff_0),
+    .csr_prmd_diff_0(csr_prmd_diff_0),
+    .csr_tlbehi_diff_0(csr_tlbehi_diff_0),
+    .csr_tlbelo0_diff_0(csr_tlbelo0_diff_0),
+    .csr_tlbelo1_diff_0(csr_tlbelo1_diff_0),
+    .csr_asid_diff_0(csr_asid_diff_0),
+    .csr_pgdl_diff_0(csr_pgdl_diff_0),
+    .csr_pgdh_diff_0(csr_pgdh_diff_0),
+    .csr_save0_diff_0(csr_save0_diff_0),
+    .csr_save1_diff_0(csr_save1_diff_0),
+    .csr_save2_diff_0(csr_save2_diff_0),
+    .csr_save3_diff_0(csr_save3_diff_0),
+    .csr_tid_diff_0(csr_tid_diff_0),
+    .csr_tcfg_diff_0(csr_tcfg_diff_0),
+    .csr_tval_diff_0(csr_tval_diff_0),
+    .csr_ticlr_diff_0(csr_ticlr_diff_0),
+    .csr_llbctl_diff_0(csr_llbctl_diff_0),
+    .csr_tlbrentry_diff_0(csr_tlbrentry_diff_0),
+    .csr_dmw0_diff_0(csr_dmw0_diff_0),
+    .csr_dmw1_diff_0(csr_dmw1_diff_0)
+    `endif
   );
     
 
@@ -1052,6 +1134,11 @@ module CPU(
     .debug1_rf_num(fte_rnm_srat_prd_1),
     .debug0_rf_data(debug0_wb_rf_wdata),
     .debug1_rf_data(debug1_wb_rf_wdata)
+
+    `ifdef DIFFTEST_EN
+    ,
+    .pregs(pregs)
+    `endif
   );
 
   Commit  Commit_inst (

@@ -91,6 +91,37 @@ module csr_reg(
     // output is_privileged,
 
     output has_int
+
+    `ifdef DIFFTEST_EN
+    ,
+    output [31:0] rand_index_diff,
+    output [31:0] csr_crmd_diff_0,
+    output [31:0] csr_prmd_diff_0,
+    output [31:0] csr_ecfg_diff_0,
+    output [31:0] csr_estat_diff_0,
+    output [31:0] csr_era_diff_0,
+    output [31:0] csr_badv_diff_0,
+    output [31:0] csr_eentry_diff_0,
+    output [31:0] csr_tlbidx_diff_0,
+    output [31:0] csr_tlbehi_diff_0,
+    output [31:0] csr_tlbelo0_diff_0,
+    output [31:0] csr_tlbelo1_diff_0,
+    output [31:0] csr_asid_diff_0,
+    output [31:0] csr_pgdl_diff_0,
+    output [31:0] csr_pgdh_diff_0,
+    output [31:0] csr_save0_diff_0,
+    output [31:0] csr_save1_diff_0,
+    output [31:0] csr_save2_diff_0,
+    output [31:0] csr_save3_diff_0,
+    output [31:0] csr_tid_diff_0,
+    output [31:0] csr_tcfg_diff_0,
+    output [31:0] csr_tval_diff_0,
+    output [31:0] csr_ticlr_diff_0,
+    output [31:0] csr_llbctl_diff_0,
+    output [31:0] csr_tlbrentry_diff_0,
+    output [31:0] csr_dmw0_diff_0,
+    output [31:0] csr_dmw1_diff_0
+    `endif
     );
     localparam  CRMD = 14'h00,
                 PRMD = 14'h01,
@@ -795,4 +826,36 @@ always @(posedge clk) begin
         csr_cpucfg13 <= 32'h0000_0000;
     end
 end
+
+
+`ifdef DIFFTEST_EN
+assign csr_crmd_diff_0 = csr_crmd;
+assign csr_prmd_diff_0 = csr_prmd;
+assign csr_ecfg_diff_0 = csr_ecfg;
+assign csr_estat_diff_0 = csr_estat;
+assign csr_era_diff_0 = csr_era;
+assign csr_badv_diff_0 = csr_badv;
+assign csr_eentry_diff_0 = csr_eentry;
+assign csr_tlbidx_diff_0 = csr_tlbidx;
+assign csr_tlbehi_diff_0 = csr_tlbehi;
+assign csr_tlbelo0_diff_0 = csr_tlbelo0;
+assign csr_tlbelo1_diff_0 = csr_tlbelo1;
+assign csr_asid_diff_0 = csr_asid;
+assign csr_pgdl_diff_0 = csr_pgdl;
+assign csr_pgdh_diff_0 = csr_pgdh;
+assign csr_save0_diff_0 = csr_save0;
+assign csr_save1_diff_0 = csr_save1;
+assign csr_save2_diff_0 = csr_save2;
+assign csr_save3_diff_0 = csr_save3;
+assign csr_tid_diff_0 = csr_tid;
+assign csr_tcfg_diff_0 = csr_tcfg;
+assign csr_tval_diff_0 = csr_tval;
+assign csr_ticlr_diff_0 = csr_ticlr;
+assign csr_llbctl_diff_0 = csr_llbctl;
+assign csr_tlbrentry_diff_0 = csr_tlbrentry;
+assign csr_dmw0_diff_0 = csr_dmw0;
+assign csr_dmw1_diff_0 = csr_dmw1;
+assign rand_index_diff = rand_index;
+`endif
+
 endmodule
