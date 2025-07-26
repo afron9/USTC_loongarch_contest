@@ -437,7 +437,8 @@ assign esubcode = int_jumpEn ? 9'h0:
                   break_1_jumpEn ? 9'h0 :
                   9'h0;
 
-assign era =  deq_0_bits_pc;
+assign era =  {32{int_jumpEn | fault_jumpEn_0 | syscall_0_jumpEn | break_0_jumpEn}} & deq_0_bits_pc |
+              {32{fault_jumpEn_1 | syscall_1_jumpEn | break_1_jumpEn}} & deq_1_bits_pc;         
 
 assign excep_flush_wire = int_jumpEn | fault_jumpEn_0 | syscall_0_jumpEn | break_0_jumpEn |
                      fault_jumpEn_1 | syscall_1_jumpEn | break_1_jumpEn;
