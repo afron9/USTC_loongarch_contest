@@ -13,6 +13,8 @@ module commit2_to_1 (
   input  [21:0] enq_1_op,
   input  [4:0] enq_0_func,
   input  [4:0] enq_1_func,
+  input  [31:0] enq_0_inst,
+  input  [31:0] enq_1_inst,
 
   output full,
 
@@ -22,7 +24,8 @@ module commit2_to_1 (
   output  [31:0] deq_wdata,
   output  [31:0] deq_pc,
   output  [21:0] deq_op,
-  output  [4:0] deq_func
+  output  [4:0] deq_func,
+  output  [31:0] deq_inst
 );
 
 reg [1:0] enqPtr_0;
@@ -36,6 +39,7 @@ wire [31:0] IndexFIFO_0_enq_wdata;
 wire [31:0] IndexFIFO_0_enq_pc;
 wire [21:0] IndexFIFO_0_enq_op;
 wire [4:0] IndexFIFO_0_enq_func;
+wire [31:0] IndexFIFO_0_enq_inst;
 wire IndexFIFO_0_deq_ready;
 wire IndexFIFO_0_deq_valid;
 wire [4:0] IndexFIFO_0_deq_rd;
@@ -43,6 +47,7 @@ wire [31:0] IndexFIFO_0_deq_wdata;
 wire [31:0] IndexFIFO_0_deq_pc;
 wire [21:0] IndexFIFO_0_deq_op;
 wire [4:0] IndexFIFO_0_deq_func;
+wire [31:0] IndexFIFO_0_deq_inst;
 
 wire IndexFIFO_1_enq_ready;
 wire IndexFIFO_1_enq_valid;
@@ -51,6 +56,7 @@ wire [31:0] IndexFIFO_1_enq_wdata;
 wire [31:0] IndexFIFO_1_enq_pc;
 wire [21:0] IndexFIFO_1_enq_op;
 wire [4:0] IndexFIFO_1_enq_func;
+wire [31:0] IndexFIFO_1_enq_inst;
 wire IndexFIFO_1_deq_ready;
 wire IndexFIFO_1_deq_valid;
 wire [4:0] IndexFIFO_1_deq_rd;
@@ -58,6 +64,7 @@ wire [31:0] IndexFIFO_1_deq_wdata;
 wire [31:0] IndexFIFO_1_deq_pc;
 wire [21:0] IndexFIFO_1_deq_op;
 wire [4:0] IndexFIFO_1_deq_func;
+wire [31:0] IndexFIFO_1_deq_inst;
 
 wire allEnqReady = IndexFIFO_0_enq_ready & IndexFIFO_1_enq_ready;
 wire [1:0] counter = (enq_1_valid & allEnqReady)?2'h2:
@@ -118,6 +125,7 @@ wire [1:0] counter = (enq_1_valid & allEnqReady)?2'h2:
     assign IndexFIFO_0_enq_pc = {32{enqPtr_0[0]}} & enq_0_pc | {32{enqPtr_1[0]}} & enq_1_pc;
     assign IndexFIFO_0_enq_op = {22{enqPtr_0[0]}} & enq_0_op | {22{enqPtr_1[0]}} & enq_1_op;
     assign IndexFIFO_0_enq_func = {5{enqPtr_0[0]}} & enq_0_func | {5{enqPtr_1[0]}} & enq_1_func;
+    assign IndexFIFO_0_enq_inst = {32{enqPtr_0[0]}} & enq_0_inst | {32{enqPtr_1[0]}} & enq_1_inst;
 
     assign IndexFIFO_0_deq_ready = deq_ready & deqPtr_0[0];
 
@@ -131,13 +139,15 @@ IndexFIFO_2_1  IndexFIFO_2_1_inst_1 (
     .enq_pc(IndexFIFO_0_enq_pc),
     .enq_op(IndexFIFO_0_enq_op),
     .enq_func(IndexFIFO_0_enq_func),
+    .enq_inst(IndexFIFO_0_enq_inst),
     .deq_ready(IndexFIFO_0_deq_ready),
     .deq_valid(IndexFIFO_0_deq_valid),
     .deq_rd(IndexFIFO_0_deq_rd),
     .deq_wdata(IndexFIFO_0_deq_wdata),
     .deq_pc(IndexFIFO_0_deq_pc),
     .deq_op(IndexFIFO_0_deq_op),
-    .deq_func(IndexFIFO_0_deq_func)
+    .deq_func(IndexFIFO_0_deq_func),
+    .deq_inst(IndexFIFO_0_deq_inst)
   );
 
     assign IndexFIFO_1_enq_valid = ((enqPtr_0[1] & enq_0_valid) | (enqPtr_1[1] & enq_1_valid)) & allEnqReady;
@@ -146,6 +156,7 @@ IndexFIFO_2_1  IndexFIFO_2_1_inst_1 (
     assign IndexFIFO_1_enq_pc = {32{enqPtr_0[1]}} & enq_0_pc | {32{enqPtr_1[1]}} & enq_1_pc;
     assign IndexFIFO_1_enq_op = {22{enqPtr_0[1]}} & enq_0_op | {22{enqPtr_1[1]}} & enq_1_op;
     assign IndexFIFO_1_enq_func = {5{enqPtr_0[1]}} & enq_0_func | {5{enqPtr_1[1]}} & enq_1_func;
+    assign IndexFIFO_1_enq_inst = {32{enqPtr_0[1]}} & enq_0_inst | {32{enqPtr_1[1]}} & enq_1_inst;
 
     assign IndexFIFO_1_deq_ready = deq_ready & deqPtr_0[1];
 
@@ -159,13 +170,15 @@ IndexFIFO_2_1  IndexFIFO_2_1_inst_2 (
     .enq_pc(IndexFIFO_1_enq_pc),
     .enq_op(IndexFIFO_1_enq_op),
     .enq_func(IndexFIFO_1_enq_func),
+    .enq_inst(IndexFIFO_1_enq_inst),
     .deq_ready(IndexFIFO_1_deq_ready),
     .deq_valid(IndexFIFO_1_deq_valid),
     .deq_rd(IndexFIFO_1_deq_rd),
     .deq_wdata(IndexFIFO_1_deq_wdata),
     .deq_pc(IndexFIFO_1_deq_pc),
     .deq_op(IndexFIFO_1_deq_op),
-    .deq_func(IndexFIFO_1_deq_func)
+    .deq_func(IndexFIFO_1_deq_func),
+    .deq_inst(IndexFIFO_1_deq_inst)
   );
 
   assign full = ~allEnqReady;
@@ -174,6 +187,7 @@ IndexFIFO_2_1  IndexFIFO_2_1_inst_2 (
   assign deq_pc = ({32{deqPtr_0[0]}} & IndexFIFO_0_deq_pc) | ({32{deqPtr_0[1]}} & IndexFIFO_1_deq_pc);
   assign deq_op = ({22{deqPtr_0[0]}} & IndexFIFO_0_deq_op) | ({22{deqPtr_0[1]}} & IndexFIFO_1_deq_op);
   assign deq_func = ({5{deqPtr_0[0]}} & IndexFIFO_0_deq_func) | ({5{deqPtr_0[1]}} & IndexFIFO_1_deq_func);
+  assign deq_inst = ({32{deqPtr_0[0]}} & IndexFIFO_0_deq_inst) | ({32{deqPtr_0[1]}} & IndexFIFO_1_deq_inst);
   
   assign deq_valid = (deqPtr_0[0] & IndexFIFO_0_deq_valid) | (deqPtr_0[1] & IndexFIFO_1_deq_valid);
 
