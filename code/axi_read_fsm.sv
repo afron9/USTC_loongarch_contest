@@ -76,8 +76,8 @@ module axi_read_fsm (
   assign rready = (cs == D_R) || (cs == I_R); 
   assign i_rdata = {rdata, i_rdata_buffer[479:0]};
   assign d_rdata = d_rlen ? {rdata, d_rdata_buffer[95:0]} : {96'b0, rdata};
-  assign i_refill_enable = (counter_i == i_rlen) && (cs == I_R);
-  assign d_refill_enable = (counter_d == d_rlen) && (cs == D_R);
+  assign i_refill_enable = rlast && (cs == I_R);
+  assign d_refill_enable = rlast && (cs == D_R);
   assign i_arready = (cs == I_AR || cs == I_R) && arready;
   assign d_arready = (cs == D_AR || cs == D_R) && arready;
 
