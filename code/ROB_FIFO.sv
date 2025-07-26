@@ -38,7 +38,7 @@ input logic [31:0] io_enq_imm,
 input logic [`Preg_FL_Width-1:0] io_enq_bits_prj,
 input logic [`Preg_FL_Width-1:0] io_enq_bits_prk,
 input logic [31:0] io_enq_bits_inst, // instruction
-input logic io_enq_bits_badv, // badv instruction
+input logic [31:0]io_enq_bits_badv, // badv instruction
 
 // enq address
 output logic [13:0] io_enqIdx,
@@ -61,7 +61,7 @@ output logic [13:0] hptr,
 output logic [`Preg_FL_Width-1:0] io_deq_bits_prj,
 output logic [`Preg_FL_Width-1:0] io_deq_bits_prk,
 output logic [31:0] io_deq_bits_inst, // instruction
-output logic io_deq_bits_badv, // badv instruction
+output logic [31:0] io_deq_bits_badv, // badv instruction
 
 // 14位，读PC
 // input [13:0] io_ridx_0,
@@ -122,6 +122,8 @@ input logic bke_rob_wen_badv // badv instruction
  logic [31:0] q_0_imm;
  logic [`Preg_FL_Width-1:0] q_0_prj;
  logic [`Preg_FL_Width-1:0] q_0_prk;
+ logic [31:0] q_0_inst; // instruction
+    logic [31:0] q_0_badv; // badv instruction
 
  logic [`EXCEPT_WIDTH-1:0] q_1_excep;
  logic  [31:0] q_1_pc;
@@ -136,6 +138,8 @@ input logic bke_rob_wen_badv // badv instruction
  logic [31:0] q_1_imm;
  logic [`Preg_FL_Width-1:0] q_1_prj;
  logic [`Preg_FL_Width-1:0] q_1_prk;
+    logic [31:0] q_1_inst; // instruction
+    logic [31:0] q_1_badv; // badv instruction
 
  logic [`EXCEPT_WIDTH-1:0] q_2_excep;
  logic  [31:0] q_2_pc;
@@ -150,6 +154,8 @@ input logic bke_rob_wen_badv // badv instruction
  logic [31:0] q_2_imm;
  logic [`Preg_FL_Width-1:0] q_2_prj;
  logic [`Preg_FL_Width-1:0] q_2_prk;
+    logic [31:0] q_2_inst; // instruction
+        logic [31:0] q_2_badv; // badv instruction
 
  logic [`EXCEPT_WIDTH-1:0] q_3_excep;
  logic  [31:0] q_3_pc;
@@ -164,6 +170,8 @@ input logic bke_rob_wen_badv // badv instruction
  logic [31:0] q_3_imm;
  logic [`Preg_FL_Width-1:0] q_3_prj;
  logic [`Preg_FL_Width-1:0] q_3_prk;
+    logic [31:0] q_3_inst; // instruction
+        logic [31:0] q_3_badv; // badv instruction
 
  logic [`EXCEPT_WIDTH-1:0] q_4_excep;
  logic  [31:0] q_4_pc;
@@ -178,6 +186,8 @@ input logic bke_rob_wen_badv // badv instruction
  logic [31:0] q_4_imm;
     logic [`Preg_FL_Width-1:0] q_4_prj;
     logic [`Preg_FL_Width-1:0] q_4_prk;
+    logic [31:0] q_4_inst; // instruction
+    logic [31:0] q_4_badv; // badv instruction
 
  logic [`EXCEPT_WIDTH-1:0] q_5_excep;
  logic  [31:0] q_5_pc;
@@ -192,6 +202,8 @@ input logic bke_rob_wen_badv // badv instruction
  logic [31:0] q_5_imm;
     logic [`Preg_FL_Width-1:0] q_5_prj;
     logic [`Preg_FL_Width-1:0] q_5_prk;
+    logic [31:0] q_5_inst; // instruction
+    logic [31:0] q_5_badv; // badv instruction
 
  logic [`EXCEPT_WIDTH-1:0] q_6_excep;
  logic  [31:0] q_6_pc;
@@ -206,6 +218,8 @@ input logic bke_rob_wen_badv // badv instruction
  logic [31:0] q_6_imm;
     logic [`Preg_FL_Width-1:0] q_6_prj;
     logic [`Preg_FL_Width-1:0] q_6_prk;
+    logic [31:0] q_6_inst; // instruction
+    logic [31:0] q_6_badv; // badv instruction
 
  logic [`EXCEPT_WIDTH-1:0] q_7_excep;
  logic  [31:0] q_7_pc;
@@ -220,6 +234,8 @@ input logic bke_rob_wen_badv // badv instruction
  logic [31:0] q_7_imm;
     logic [`Preg_FL_Width-1:0] q_7_prj;
     logic [`Preg_FL_Width-1:0] q_7_prk;
+    logic [31:0] q_7_inst; // instruction
+    logic [31:0] q_7_badv; // badv instruction
 
  logic [`EXCEPT_WIDTH-1:0] q_8_excep;
  logic  [31:0] q_8_pc;
@@ -234,6 +250,8 @@ input logic bke_rob_wen_badv // badv instruction
  logic [31:0] q_8_imm;
     logic [`Preg_FL_Width-1:0] q_8_prj;
     logic [`Preg_FL_Width-1:0] q_8_prk;
+    logic [31:0] q_8_inst; // instruction
+    logic [31:0] q_8_badv; // badv instruction
 
  logic [`EXCEPT_WIDTH-1:0] q_9_excep;
  logic  [31:0] q_9_pc;
@@ -248,7 +266,8 @@ input logic bke_rob_wen_badv // badv instruction
  logic [31:0] q_9_imm;
  logic [`Preg_FL_Width-1:0] q_9_prj;
  logic [`Preg_FL_Width-1:0] q_9_prk;
- 
+    logic [31:0] q_9_inst; // instruction
+    logic [31:0] q_9_badv; // badv instruction
 
  logic [`EXCEPT_WIDTH-1:0] q_10_excep;
  logic  [31:0] q_10_pc;
@@ -263,6 +282,8 @@ input logic bke_rob_wen_badv // badv instruction
  logic [31:0] q_10_imm;
  logic [`Preg_FL_Width-1:0] q_10_prj;
  logic [`Preg_FL_Width-1:0] q_10_prk;
+    logic [31:0] q_10_inst; // instruction
+    logic [31:0] q_10_badv; // badv instruction
 
 
  logic [`EXCEPT_WIDTH-1:0] q_11_excep;
@@ -278,6 +299,8 @@ input logic bke_rob_wen_badv // badv instruction
  logic [31:0] q_11_imm;
     logic [`Preg_FL_Width-1:0] q_11_prj;
     logic [`Preg_FL_Width-1:0] q_11_prk;
+    logic [31:0] q_11_inst; // instruction
+    logic [31:0] q_11_badv; // badv instruction
 
  logic [`EXCEPT_WIDTH-1:0] q_12_excep;
  logic  [31:0] q_12_pc;
@@ -292,6 +315,8 @@ input logic bke_rob_wen_badv // badv instruction
  logic [31:0] q_12_imm;
     logic [`Preg_FL_Width-1:0] q_12_prj;
     logic [`Preg_FL_Width-1:0] q_12_prk;
+    logic [31:0] q_12_inst; // instruction
+    logic [31:0] q_12_badv; // badv instruction
 
  logic [`EXCEPT_WIDTH-1:0] q_13_excep;
  logic  [31:0] q_13_pc;
@@ -306,6 +331,8 @@ input logic bke_rob_wen_badv // badv instruction
  logic [31:0] q_13_imm;
     logic [`Preg_FL_Width-1:0] q_13_prj;
     logic [`Preg_FL_Width-1:0] q_13_prk;
+    logic [31:0] q_13_inst; // instruction
+    logic [31:0] q_13_badv; // badv instruction
 
  logic fulln;
 //  logic eptyn;
@@ -702,7 +729,66 @@ assign deq_bits_prk_10 = hptr[10] ? q_10_prk : `Preg_FL_Width'h0;
 assign deq_bits_prk_11 = hptr[11] ? q_11_prk : `Preg_FL_Width'h0;
 assign deq_bits_prk_12 = hptr[12] ? q_12_prk : `Preg_FL_Width'h0;
 assign deq_bits_prk_13 = hptr[13] ? q_13_prk : `Preg_FL_Width'h0;
- 
+
+logic [31:0] deq_bits_inst_0;
+logic [31:0] deq_bits_inst_1;
+logic [31:0] deq_bits_inst_2;
+logic [31:0] deq_bits_inst_3;
+logic [31:0] deq_bits_inst_4;
+logic [31:0] deq_bits_inst_5;
+logic [31:0] deq_bits_inst_6;
+logic [31:0] deq_bits_inst_7;
+logic [31:0] deq_bits_inst_8;
+logic [31:0] deq_bits_inst_9;
+logic [31:0] deq_bits_inst_10;
+logic [31:0] deq_bits_inst_11;
+logic [31:0] deq_bits_inst_12;
+logic [31:0] deq_bits_inst_13;
+assign deq_bits_inst_0 = hptr[0] ? q_0_inst : 32'h0;
+assign deq_bits_inst_1 = hptr[1] ? q_1_inst : 32'h0;
+assign deq_bits_inst_2 = hptr[2] ? q_2_inst : 32'h0;
+assign deq_bits_inst_3 = hptr[3] ? q_3_inst : 32'h0;
+assign deq_bits_inst_4 = hptr[4] ? q_4_inst : 32'h0;
+assign deq_bits_inst_5 = hptr[5] ? q_5_inst : 32'h0;
+assign deq_bits_inst_6 = hptr[6] ? q_6_inst : 32'h0;
+assign deq_bits_inst_7 = hptr[7] ? q_7_inst : 32'h0;
+assign deq_bits_inst_8 = hptr[8] ? q_8_inst : 32'h0;
+assign deq_bits_inst_9 = hptr[9] ? q_9_inst : 32'h0;
+assign deq_bits_inst_10 = hptr[10] ? q_10_inst : 32'h0;
+assign deq_bits_inst_11 = hptr[11] ? q_11_inst : 32'h0;
+assign deq_bits_inst_12 = hptr[12] ? q_12_inst : 32'h0;
+assign deq_bits_inst_13 = hptr[13] ? q_13_inst : 32'h0;
+
+logic [31:0] deq_bits_badv_0;
+logic [31:0] deq_bits_badv_1;
+logic [31:0] deq_bits_badv_2;
+logic [31:0] deq_bits_badv_3;
+logic [31:0] deq_bits_badv_4;
+logic [31:0] deq_bits_badv_5;
+logic [31:0] deq_bits_badv_6;
+logic [31:0] deq_bits_badv_7;
+logic [31:0] deq_bits_badv_8;
+logic [31:0] deq_bits_badv_9;
+logic [31:0] deq_bits_badv_10;
+logic [31:0] deq_bits_badv_11;
+logic [31:0] deq_bits_badv_12;
+logic [31:0] deq_bits_badv_13;
+assign deq_bits_badv_0 = hptr[0] ? q_0_badv : 32'h0;
+assign deq_bits_badv_1 = hptr[1] ? q_1_badv : 32'h0;
+assign deq_bits_badv_2 = hptr[2] ? q_2_badv : 32'h0;
+assign deq_bits_badv_3 = hptr[3] ? q_3_badv : 32'h0;
+assign deq_bits_badv_4 = hptr[4] ? q_4_badv : 32'h0;
+assign deq_bits_badv_5 = hptr[5] ? q_5_badv : 32'h0;
+assign deq_bits_badv_6 = hptr[6] ? q_6_badv : 32'h0;
+assign deq_bits_badv_7 = hptr[7] ? q_7_badv : 32'h0;
+assign deq_bits_badv_8 = hptr[8] ? q_8_badv : 32'h0;
+assign deq_bits_badv_9 = hptr[9] ? q_9_badv : 32'h0;
+assign deq_bits_badv_10 = hptr[10] ? q_10_badv : 32'h0;
+assign deq_bits_badv_11 = hptr[11] ? q_11_badv : 32'h0;
+assign deq_bits_badv_12 = hptr[12] ? q_12_badv : 32'h0;
+assign deq_bits_badv_13 = hptr[13] ? q_13_badv : 32'h0;
+
+
 logic hptrHighNxt;
 assign hptrHighNxt = (hptrNxt[0] & hptr[13]) ^ hptrHigh;
 
@@ -757,6 +843,8 @@ always @(posedge clock) begin
         q_0_imm <= 32'h0;
         q_0_prj <= `Preg_FL_Width'h0;
         q_0_prk <= `Preg_FL_Width'h0;
+        q_0_badv <= 32'h0;
+        q_0_inst <= 32'h0;
         q_1_excep <= 1111100;
         q_1_pc <= 32'h0;
         q_1_op <= 22'h0;
@@ -770,6 +858,8 @@ always @(posedge clock) begin
         q_1_imm <= 32'h0;
         q_1_prj <= `Preg_FL_Width'h0;
         q_1_prk <= `Preg_FL_Width'h0;
+        q_1_badv <= 32'h0;
+        q_1_inst <= 32'h0;
         q_2_excep <= 1111100;
         q_2_pc <= 32'h0;
         q_2_op <= 22'h0;
@@ -783,6 +873,8 @@ always @(posedge clock) begin
         q_2_imm <= 32'h0;
         q_2_prj <= `Preg_FL_Width'h0;
         q_2_prk <= `Preg_FL_Width'h0;
+        q_2_badv <= 32'h0;
+        q_2_inst <= 32'h0;
         q_3_excep <= 1111100;
         q_3_pc <= 32'h0;
         q_3_op <= 22'h0;
@@ -796,6 +888,8 @@ always @(posedge clock) begin
         q_3_imm <= 32'h0;
         q_3_prj <= `Preg_FL_Width'h0;
         q_3_prk <= `Preg_FL_Width'h0;
+        q_3_badv <= 32'h0;
+        q_3_inst <= 32'h0;
         q_4_excep <= 1111100;
         q_4_pc <= 32'h0;
         q_4_op <= 22'h0;
@@ -809,6 +903,8 @@ always @(posedge clock) begin
         q_4_imm <= 32'h0;
         q_4_prj <= `Preg_FL_Width'h0;
         q_4_prk <= `Preg_FL_Width'h0;
+        q_4_badv <= 32'h0;
+        q_4_inst <= 32'h0;
         q_5_excep <= 1111100;
         q_5_pc <= 32'h0;
         q_5_op <= 22'h0;
@@ -822,6 +918,8 @@ always @(posedge clock) begin
         q_5_imm <= 32'h0;
         q_5_prj <= `Preg_FL_Width'h0;
         q_5_prk <= `Preg_FL_Width'h0;
+        q_5_badv <= 32'h0;
+        q_5_inst <= 32'h0;
         q_6_excep <= 1111100;
         q_6_pc <= 32'h0;
         q_6_op <= 22'h0;
@@ -835,6 +933,8 @@ always @(posedge clock) begin
         q_6_imm <= 32'h0;
         q_6_prj <= `Preg_FL_Width'h0;
         q_6_prk <= `Preg_FL_Width'h0;
+        q_6_badv <= 32'h0;
+        q_6_inst <= 32'h0;
         q_7_excep <= 1111100;
         q_7_pc <= 32'h0;
         q_7_op <= 22'h0;
@@ -848,6 +948,8 @@ always @(posedge clock) begin
         q_7_imm <= 32'h0;
         q_7_prj <= `Preg_FL_Width'h0;
         q_7_prk <= `Preg_FL_Width'h0;
+        q_7_badv <= 32'h0;
+        q_7_inst <= 32'h0;
         q_8_excep <= 1111100;
         q_8_pc <= 32'h0;
         q_8_op <= 22'h0;
@@ -861,6 +963,8 @@ always @(posedge clock) begin
         q_8_imm <= 32'h0;
         q_8_prj <= `Preg_FL_Width'h0;
         q_8_prk <= `Preg_FL_Width'h0;
+        q_8_badv <= 32'h0;
+        q_8_inst <= 32'h0;
         q_9_excep <= 1111100;
         q_9_pc <= 32'h0;
         q_9_op <= 22'h0;
@@ -874,6 +978,8 @@ always @(posedge clock) begin
         q_9_imm <= 32'h0;
         q_9_prj <= `Preg_FL_Width'h0;
         q_9_prk <= `Preg_FL_Width'h0;
+        q_9_badv <= 32'h0;
+        q_9_inst <= 32'h0;
         q_10_excep <= 1111100;
         q_10_pc <= 32'h0;
         q_10_op <= 22'h0;
@@ -887,6 +993,8 @@ always @(posedge clock) begin
         q_10_imm <= 32'h0;
         q_10_prj <= `Preg_FL_Width'h0;
         q_10_prk <= `Preg_FL_Width'h0;
+        q_10_badv <= 32'h0;
+        q_10_inst <= 32'h0;
         q_11_excep <= 1111100;
         q_11_pc <= 32'h0;   
         q_11_op <= 22'h0;
@@ -900,6 +1008,8 @@ always @(posedge clock) begin
         q_11_imm <= 32'h0;
         q_11_prj <= `Preg_FL_Width'h0;
         q_11_prk <= `Preg_FL_Width'h0;
+        q_11_badv <= 32'h0;
+        q_11_inst <= 32'h0;
         q_12_excep <= 1111100;
         q_12_pc <= 32'h0;
         q_12_op <= 22'h0;
@@ -913,6 +1023,8 @@ always @(posedge clock) begin
         q_12_imm <= 32'h0;
         q_12_prj <= `Preg_FL_Width'h0;
         q_12_prk <= `Preg_FL_Width'h0;
+        q_12_badv <= 32'h0;
+        q_12_inst <= 32'h0;
         q_13_excep <= 1111100;
         q_13_pc <= 32'h0;
         q_13_op <= 22'h0;
@@ -926,6 +1038,8 @@ always @(posedge clock) begin
         q_13_imm <= 32'h0;
         q_13_prj <= `Preg_FL_Width'h0;
         q_13_prk <= `Preg_FL_Width'h0;
+        q_13_badv <= 32'h0;
+        q_13_inst <= 32'h0;
         fulln <= 1'b1;
         eptyn <= 1'b0;
         hptr <= 14'h1;
@@ -946,6 +1060,12 @@ always @(posedge clock) begin
             q_0_imm <= io_enq_imm;
             q_0_prj <= io_enq_bits_prj;
             q_0_prk <= io_enq_bits_prk;
+            q_0_inst <= io_enq_bits_inst;
+            q_0_badv <= io_enq_bits_badv;
+
+        end
+        if(bke_rob_wen_badv & io_widx_5[0]) begin
+            q_0_badv <= io_wdata_5_badv;
         end
         if(io_wen_cmt & hptr[0]) begin
             q_0_complete <= io_wdata_cmt_complete;
@@ -990,6 +1110,11 @@ always @(posedge clock) begin
             q_1_imm <= io_enq_imm;
             q_1_prj <= io_enq_bits_prj;
             q_1_prk <= io_enq_bits_prk;
+            q_1_inst <= io_enq_bits_inst;
+            q_1_badv <= io_enq_bits_badv;
+        end
+        if(bke_rob_wen_badv & io_widx_5[1]) begin
+            q_1_badv <= io_wdata_5_badv;
         end
         if(io_wen_cmt & hptr[1]) begin
             q_1_complete <= io_wdata_cmt_complete;
@@ -1034,7 +1159,12 @@ always @(posedge clock) begin
             q_2_imm <= io_enq_imm;
             q_2_prj <= io_enq_bits_prj;
             q_2_prk <= io_enq_bits_prk;
+            q_2_inst <= io_enq_bits_inst;
+            q_2_badv <= io_enq_bits_badv;
             end 
+        if(bke_rob_wen_badv & io_widx_5[2]) begin
+            q_2_badv <= io_wdata_5_badv;
+        end
         if(io_wen_cmt & hptr[2]) begin
             q_2_complete <= io_wdata_cmt_complete;
             q_2_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1078,7 +1208,12 @@ always @(posedge clock) begin
             q_3_imm <= io_enq_imm;
             q_3_prj <= io_enq_bits_prj;
             q_3_prk <= io_enq_bits_prk;
+            q_3_inst <= io_enq_bits_inst;
+            q_3_badv <= io_enq_bits_badv;
     end
+        if(bke_rob_wen_badv & io_widx_5[3]) begin
+            q_3_badv <= io_wdata_5_badv;
+        end
         if(io_wen_cmt & hptr[3]) begin
             q_3_complete <= io_wdata_cmt_complete;
             q_3_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1123,7 +1258,12 @@ always @(posedge clock) begin
             q_4_imm <= io_enq_imm;
             q_4_prj <= io_enq_bits_prj;
             q_4_prk <= io_enq_bits_prk;
+            q_4_inst <= io_enq_bits_inst;
+            q_4_badv <= io_enq_bits_badv;
 
+        end
+        if(bke_rob_wen_badv & io_widx_5[4]) begin
+            q_4_badv <= io_wdata_5_badv;
         end
         if(io_wen_cmt & hptr[4]) begin
             q_4_complete <= io_wdata_cmt_complete;
@@ -1168,7 +1308,12 @@ always @(posedge clock) begin
             q_5_imm <= io_enq_imm;
             q_5_prj <= io_enq_bits_prj;
             q_5_prk <= io_enq_bits_prk;
+            q_5_inst <= io_enq_bits_inst;
+            q_5_badv <= io_enq_bits_badv;
     end
+        if(bke_rob_wen_badv & io_widx_5[5]) begin
+            q_5_badv <= io_wdata_5_badv;
+        end
         if(io_wen_cmt & hptr[5]) begin
             q_5_complete <= io_wdata_cmt_complete;
             q_5_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1213,7 +1358,12 @@ always @(posedge clock) begin
             q_6_imm <= io_enq_imm;
             q_6_prj <= io_enq_bits_prj;
             q_6_prk <= io_enq_bits_prk;
+            q_6_badv <= io_enq_bits_badv;
+            q_6_inst <= io_enq_bits_inst;
     end
+        if(bke_rob_wen_badv & io_widx_5[6]) begin
+            q_6_badv <= io_wdata_5_badv;
+        end
         if(io_wen_cmt & hptr[6]) begin
             q_6_complete <= io_wdata_cmt_complete;
             q_6_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1257,7 +1407,12 @@ always @(posedge clock) begin
             q_7_imm <= io_enq_imm;
             q_7_prj <= io_enq_bits_prj;
             q_7_prk <= io_enq_bits_prk;
+            q_7_badv <= io_enq_bits_badv;
+            q_7_inst <= io_enq_bits_inst;
     end
+        if(bke_rob_wen_badv & io_widx_5[7]) begin
+            q_7_badv <= io_wdata_5_badv;
+        end
         if(io_wen_cmt & hptr[7]) begin
             q_7_complete <= io_wdata_cmt_complete;
             q_7_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1301,7 +1456,12 @@ always @(posedge clock) begin
             q_8_imm <= io_enq_imm;
             q_8_prj <= io_enq_bits_prj;
             q_8_prk <= io_enq_bits_prk;
+            q_8_badv <= io_enq_bits_badv;
+            q_8_inst <= io_enq_bits_inst;
     end
+        if(bke_rob_wen_badv & io_widx_5[8]) begin
+            q_8_badv <= io_wdata_5_badv;
+        end
         if(io_wen_cmt & hptr[8]) begin
             q_8_complete <= io_wdata_cmt_complete;
             q_8_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1345,7 +1505,12 @@ always @(posedge clock) begin
             q_9_imm <= io_enq_imm;
             q_9_prj <= io_enq_bits_prj;
             q_9_prk <= io_enq_bits_prk;
+            q_9_badv <= io_enq_bits_badv;
+            q_9_inst <= io_enq_bits_inst;
     end
+        if(bke_rob_wen_badv & io_widx_5[9]) begin
+            q_9_badv <= io_wdata_5_badv;
+        end
         if(io_wen_cmt & hptr[9]) begin
             q_9_complete <= io_wdata_cmt_complete;
             q_9_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1389,7 +1554,13 @@ always @(posedge clock) begin
             q_10_imm <= io_enq_imm;
             q_10_prj <= io_enq_bits_prj;
             q_10_prk <= io_enq_bits_prk;
+            q_10_badv <= io_enq_bits_badv;
+            q_10_inst <= io_enq_bits_inst;
+
     end
+        if(bke_rob_wen_badv & io_widx_5[10]) begin
+            q_10_badv <= io_wdata_5_badv;
+        end
         if(io_wen_cmt & hptr[10]) begin
             q_10_complete <= io_wdata_cmt_complete;
             q_10_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1433,7 +1604,12 @@ always @(posedge clock) begin
             q_11_imm <= io_enq_imm;
             q_11_prj <= io_enq_bits_prj;
             q_11_prk <= io_enq_bits_prk;
+            q_11_badv <= io_enq_bits_badv;
+            q_11_inst <= io_enq_bits_inst;
     end
+        if(bke_rob_wen_badv & io_widx_5[11]) begin
+            q_11_badv <= io_wdata_5_badv;
+        end
         if(io_wen_cmt & hptr[11]) begin
             q_11_complete <= io_wdata_cmt_complete;
             q_11_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1477,7 +1653,12 @@ always @(posedge clock) begin
             q_12_imm <= io_enq_imm;
             q_12_prj <= io_enq_bits_prj;
             q_12_prk <= io_enq_bits_prk;
+            q_12_badv <= io_enq_bits_badv;
+            q_12_inst <= io_enq_bits_inst;
     end
+        if(bke_rob_wen_badv & io_widx_5[12]) begin
+            q_12_badv <= io_wdata_5_badv;
+        end
         if(io_wen_cmt & hptr[12]) begin
             q_12_complete <= io_wdata_cmt_complete;
             q_12_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1521,7 +1702,12 @@ always @(posedge clock) begin
             q_13_imm <= io_enq_imm;
             q_13_prj <= io_enq_bits_prj;
             q_13_prk <= io_enq_bits_prk;
+            q_13_badv <= io_enq_bits_badv;
+            q_13_inst <= io_enq_bits_inst;
     end
+        if(bke_rob_wen_badv & io_widx_5[13]) begin
+            q_13_badv <= io_wdata_5_badv;
+        end
         if(io_wen_cmt & hptr[13]) begin
             q_13_complete <= io_wdata_cmt_complete;
             q_13_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1766,5 +1952,35 @@ assign io_deq_bits_prk = deq_bits_prk_0 |
                             deq_bits_prk_11|
                             deq_bits_prk_12|
                             deq_bits_prk_13;
+
+assign io_deq_bits_badv = deq_bits_badv_0 |
+                          deq_bits_badv_1 |
+                          deq_bits_badv_2 |
+                          deq_bits_badv_3 |
+                          deq_bits_badv_4 |
+                          deq_bits_badv_5 |
+                          deq_bits_badv_6 |
+                          deq_bits_badv_7 |
+                          deq_bits_badv_8 |
+                          deq_bits_badv_9 |
+                          deq_bits_badv_10|
+                          deq_bits_badv_11|
+                          deq_bits_badv_12|
+                          deq_bits_badv_13;
+
+assign io_deq_bits_inst = deq_bits_inst_0 |
+                          deq_bits_inst_1 |
+                          deq_bits_inst_2 |
+                          deq_bits_inst_3 |
+                          deq_bits_inst_4 |
+                          deq_bits_inst_5 |
+                          deq_bits_inst_6 |
+                          deq_bits_inst_7 |
+                          deq_bits_inst_8 |
+                          deq_bits_inst_9 |
+                          deq_bits_inst_10|
+                          deq_bits_inst_11|
+                          deq_bits_inst_12|
+                          deq_bits_inst_13;
 
 endmodule
