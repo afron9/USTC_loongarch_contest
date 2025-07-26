@@ -753,7 +753,7 @@ module dcache #(
   assign store_buffer_lookup_addr = {ptag_buf2_infer, index_buf2_infer, offset_buf2_infer};
 
   assign enq_addr = {ptag_buf2_infer, index_buf2_infer, offset_buf2_infer, byte_offset_buf2_infer};
-  assign enq_valid = valid_buf2_sb;
+  assign enq_valid = valid_buf2_sb & ~exception_ALE_buf2;
   assign enq_data = wdata_buf2_sb;
   assign enq_strb = strb_buf2_sb;
   assign enq_uncache = uncache_buf2_infer;
