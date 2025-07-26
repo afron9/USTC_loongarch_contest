@@ -88,6 +88,14 @@ module Dispatch(
     input logic [31:0] io_bdb_offset_1,
     input logic [31:0] io_bdb_offset_2,
 
+    input logic [31:0] io_badv_0,
+    input logic [31:0] io_badv_1,
+    input logic [31:0] io_badv_2,
+
+    input logic [31:0] io_inst_0,
+    input logic [31:0] io_inst_1,
+    input logic [31:0] io_inst_2,
+
 // signals related to Issue Queue
 
     input logic  alu_ready,
@@ -203,7 +211,15 @@ module Dispatch(
 
     output logic [4:0] dsp_cmt_rd_0,
     output logic [4:0] dsp_cmt_rd_1,
-    output logic [4:0] dsp_cmt_rd_2
+    output logic [4:0] dsp_cmt_rd_2,
+
+    output logic [31:0] dsp_cmt_badv_0,
+    output logic [31:0] dsp_cmt_badv_1,
+    output logic [31:0] dsp_cmt_badv_2,
+
+    output logic [31:0] dsp_cmt_inst_0,
+    output logic [31:0] dsp_cmt_inst_1,
+    output logic [31:0] dsp_cmt_inst_2
     );
 
 
@@ -325,6 +341,14 @@ module Dispatch(
     assign dsp_cmt_bdb_offset_1 = io_inst_pkg_1[165:134];
     assign dsp_cmt_bdb_offset_2 = io_inst_pkg_2[165:134];
 
+    assign dsp_cmt_badv_0 = io_inst_pkg_0[197:166];
+    assign dsp_cmt_badv_1 = io_inst_pkg_1[197:166];
+    assign dsp_cmt_badv_2 = io_inst_pkg_2[197:166];
+
+    assign dsp_cmt_inst_0 = io_inst_pkg_0[229:198];
+    assign dsp_cmt_inst_1 = io_inst_pkg_1[229:198];
+    assign dsp_cmt_inst_2 = io_inst_pkg_2[229:198];
+
 
 
 
@@ -344,9 +368,9 @@ module Dispatch(
     assign op_true_2 = ({22{~dis_stall_reg}} & io_op_2 | {22{dis_stall_reg}} & op_reg_2);
     assign dis_stall = ROB_stall | IQ_stall | BDB_stall;
 
-    assign inst_pkg_0 = { io_bdb_offset_0, io_except_0, io_pc_0, io_op_0, io_func_0, io_rjVld_0, io_rkVld_0, io_rdVld_0, io_prj_0, io_prk_0, io_rd_0, io_preg_0, io_Opreg_0, io_imm_0};
-    assign inst_pkg_1 = { io_bdb_offset_1, io_except_1, io_pc_1, io_op_1, io_func_1, io_rjVld_1, io_rkVld_1, io_rdVld_1, io_prj_1, io_prk_1, io_rd_1, io_preg_1, io_Opreg_1, io_imm_1};
-    assign inst_pkg_2 = { io_bdb_offset_2, io_except_2, io_pc_2, io_op_2, io_func_2, io_rjVld_2, io_rkVld_2, io_rdVld_2, io_prj_2, io_prk_2, io_rd_2, io_preg_2, io_Opreg_2, io_imm_2};
+    assign inst_pkg_0 = { io_inst_0, io_badv_0,io_bdb_offset_0, io_except_0, io_pc_0, io_op_0, io_func_0, io_rjVld_0, io_rkVld_0, io_rdVld_0, io_prj_0, io_prk_0, io_rd_0, io_preg_0, io_Opreg_0, io_imm_0};
+    assign inst_pkg_1 = { io_inst_1, io_badv_1, io_bdb_offset_1, io_except_1, io_pc_1, io_op_1, io_func_1, io_rjVld_1, io_rkVld_1, io_rdVld_1, io_prj_1, io_prk_1, io_rd_1, io_preg_1, io_Opreg_1, io_imm_1};
+    assign inst_pkg_2 = { io_inst_2, io_badv_2, io_bdb_offset_2, io_except_2, io_pc_2, io_op_2, io_func_2, io_rjVld_2, io_rkVld_2, io_rdVld_2, io_prj_2, io_prk_2, io_rd_2, io_preg_2, io_Opreg_2, io_imm_2};
 
     assign io_inst_pkg_0 = {`PKG_WIDTH{~dis_stall & ~dis_stall_reg}} & inst_pkg_0  | {`PKG_WIDTH{~dis_stall & dis_stall_reg}} & inst_pkg_reg_0;
     assign io_inst_pkg_1 = {`PKG_WIDTH{~dis_stall & ~dis_stall_reg}} & inst_pkg_1  | {`PKG_WIDTH{~dis_stall & dis_stall_reg}} & inst_pkg_reg_1;
