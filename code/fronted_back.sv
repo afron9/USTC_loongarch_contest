@@ -100,6 +100,10 @@ module fronted_back(
   output logic [31:0] io_badv_1,
   output logic [31:0] io_badv_2,
 
+  output logic [31:0] io_inst_0,
+  output logic [31:0] io_inst_1,
+  output logic [31:0] io_inst_2,
+
   output logic io_deq_valid_0,
   output logic io_deq_valid_1,
   output logic io_deq_valid_2,
@@ -787,4 +791,8 @@ module fronted_back(
   assign io_badv_0 = badv_0;
   assign io_badv_1 = badv_1;
   assign io_badv_2 = badv_2;
+
+  assign io_inst_0 = inst_select_0;
+  assign io_inst_1 = inst_select_1;
+  assign io_inst_2 = inst_select_2;
 endmodule

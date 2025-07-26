@@ -6,7 +6,7 @@
 
 `define Preg_FL_Depth 12
 `define Preg_FL_Width 7
-`define PKG_WIDTH 166
+`define PKG_WIDTH 230
 
 `define TIME_TID 5'b00000
 `define TIME_TVL 5'b00001

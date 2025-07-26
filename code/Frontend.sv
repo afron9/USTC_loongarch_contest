@@ -111,6 +111,10 @@ output logic [31:0] io_badv_0,
 output logic [31:0] io_badv_1,
 output logic [31:0] io_badv_2,
 
+output logic [31:0] io_inst_0,
+output logic [31:0] io_inst_1,
+output logic [31:0] io_inst_2,
+
 output logic io_deq_valid_0_select,
 output logic io_deq_valid_1_select,
 output logic io_deq_valid_2_select,
@@ -242,6 +246,10 @@ input logic cmt_fq_flush
     .io_badv_0(io_badv_0),
     .io_badv_1(io_badv_1),
     .io_badv_2(io_badv_2),
+
+    .io_inst_0(io_inst_0),
+    .io_inst_1(io_inst_1),
+    .io_inst_2(io_inst_2),
 
 
     .io_deq_valid_0(io_deq_valid_0_select),

@@ -37,6 +37,8 @@ input logic [`Preg_FL_Width-1:0] io_enq_bits_Opreg,
 input logic [31:0] io_enq_imm,
 input logic [`Preg_FL_Width-1:0] io_enq_bits_prj,
 input logic [`Preg_FL_Width-1:0] io_enq_bits_prk,
+input logic [31:0] io_enq_bits_inst, // instruction
+input logic io_enq_bits_badv, // badv instruction
 
 // enq address
 output logic [13:0] io_enqIdx,
@@ -58,6 +60,8 @@ output logic io_deq_bits_nxtCmtEn,
 output logic [13:0] hptr,
 output logic [`Preg_FL_Width-1:0] io_deq_bits_prj,
 output logic [`Preg_FL_Width-1:0] io_deq_bits_prk,
+output logic [31:0] io_deq_bits_inst, // instruction
+output logic io_deq_bits_badv, // badv instruction
 
 // 14位，读PC
 // input [13:0] io_ridx_0,
@@ -99,7 +103,9 @@ input io_wdata_5_complete,
 input io_wdata_5_nxtCmtEn,
 input [`EXCEPT_WIDTH-1:0] io_wdata_5_excep,
 input io_flush,
-output logic eptyn
+output logic eptyn,
+input logic [31:0] io_wdata_5_badv, // badv instruction
+input logic bke_rob_wen_badv // badv instruction
 
     );
 

@@ -85,6 +85,14 @@ module Dispatcher(
   input logic [31:0] io_bdb_offset_1,
   input logic [31:0] io_bdb_offset_2,
 
+  input logic [31:0] io_badv_0,
+  input logic [31:0] io_badv_1,
+  input logic [31:0] io_badv_2,
+
+  input logic [31:0] io_inst_0,
+  input logic [31:0] io_inst_1,
+  input logic [31:0] io_inst_2,
+
   // back-end signals
   input logic alu_ready,
   input logic mul_ready,
@@ -205,6 +213,14 @@ module Dispatcher(
   output logic [4:0] dsp_cmt_rd_1,
   output logic [4:0] dsp_cmt_rd_2,
 
+  output logic [31:0] dsp_cmt_badv_0,
+  output logic [31:0] dsp_cmt_badv_1,
+  output logic [31:0] dsp_cmt_badv_2,
+
+  output logic [31:0] dsp_cmt_inst_0,
+  output logic [31:0] dsp_cmt_inst_1,
+  output logic [31:0] dsp_cmt_inst_2,
+
   // signals related to wakeup
   input logic [`Preg_FL_Width-1:0] wakeBus_0_prd,
   input logic [2:0] wakeBus_0_lpv,
@@ -299,6 +315,12 @@ module Dispatcher(
     .io_bdb_offset_0(io_bdb_offset_0),
     .io_bdb_offset_1(io_bdb_offset_1),
     .io_bdb_offset_2(io_bdb_offset_2),
+    .io_badv_0(io_badv_0),
+    .io_badv_1(io_badv_1),
+    .io_badv_2(io_badv_2),
+    .io_inst_0(io_inst_0),
+    .io_inst_1(io_inst_1),
+    .io_inst_2(io_inst_2),
 
     // back-end signals
     .alu_ready(alu_ready),
@@ -412,7 +434,15 @@ module Dispatcher(
 
     .dsp_cmt_rd_0(dsp_cmt_rd_0),
     .dsp_cmt_rd_1(dsp_cmt_rd_1),
-    .dsp_cmt_rd_2(dsp_cmt_rd_2)
+    .dsp_cmt_rd_2(dsp_cmt_rd_2),
+
+    .dsp_cmt_badv_0(dsp_cmt_badv_0),
+    .dsp_cmt_badv_1(dsp_cmt_badv_1),
+    .dsp_cmt_badv_2(dsp_cmt_badv_2),
+
+    .dsp_cmt_inst_0(dsp_cmt_inst_0),
+    .dsp_cmt_inst_1(dsp_cmt_inst_1),
+    .dsp_cmt_inst_2(dsp_cmt_inst_2)
   );
 
   ReadyBoard  ReadyBoard_inst (

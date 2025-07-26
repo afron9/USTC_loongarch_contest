@@ -103,6 +103,8 @@
   input  logic  bke_rob_wdata_5_complete, //connected
   input  logic  bke_rob_wdata_5_nxtCmtEn, //connected
   input  logic  [`EXCEPT_WIDTH-1:0] bke_rob_wdata_5_excep, //connected
+  input logic [31:0] bke_rob_wdata_5_badv, //connected
+  input logic bke_rob_wen_badv,
 
   // branch execution stage 
   input  logic [5:0]  bke_bdb_ridx_0_offset,      //connected
@@ -142,6 +144,8 @@
   input  logic [31:0] dsp_rob_enq_0_bits_imm, //connected
   input  logic [`Preg_FL_Width-1:0] dsp_rob_enq_0_bits_prj, //connected
   input  logic [`Preg_FL_Width-1:0] dsp_rob_enq_0_bits_prk, //connected
+  input logic [31:0] dsp_rob_enq_0_bits_badv, //connected
+  input logic [31:0] dsp_rob_enq_0_bits_inst, //connected
 
   input  logic  dsp_rob_enq_1_valid,  //connected
   input  logic  [`EXCEPT_WIDTH-1:0]  dsp_rob_enq_1_bits_excep,  //connected
@@ -155,6 +159,8 @@
   input  logic [31:0] dsp_rob_enq_1_bits_imm, //connected
   input  logic [`Preg_FL_Width-1:0] dsp_rob_enq_1_bits_prj, //connected
   input  logic [`Preg_FL_Width-1:0] dsp_rob_enq_1_bits_prk, //connected
+  input logic [31:0] dsp_rob_enq_1_bits_badv, //connected
+  input logic [31:0] dsp_rob_enq_1_bits_inst, //connected
 
   input  logic  dsp_rob_enq_2_valid,  //connected
   input  logic [`EXCEPT_WIDTH-1:0]  dsp_rob_enq_2_bits_excep,  //connected
@@ -211,14 +217,18 @@
   input  logic [31:0] cmt_src_prk_data,   //connected
 
   output logic [13:0] csr_idx,    //connected
-  input logic [31:0] csr_rdata,   //connected
+  input logic  [31:0] csr_rdata,   //connected
   output logic [31:0] csr_wdata,  //connected
   output logic csr_wen,  //connected
+  output logic badv_wen,
+  output logic [31:0] badv_wdata, //connected
 
   output logic [31:0] deq_0_bits_pc,
   output logic [31:0] deq_1_bits_pc,
   output logic [21:0] deq_0_bits_op,
   output logic [21:0] deq_1_bits_op,
+  output logic [31:0] deq_0_bits_inst,
+  output logic [31:0] deq_1_bits_inst,
   output logic [`FUNC_WIDTH-1:0] deq_0_bits_func, //connected
   output logic [`FUNC_WIDTH-1:0] deq_1_bits_func, //connected
   output logic deq_0_valid,
@@ -237,6 +247,8 @@ logic wen_0_cmt_nxtCmtEn;
 // logic wen_1_cmt_nxtCmtEn;
 
 logic deq_0_bits_complete;
+logic badv_wen_wire;
+logic [31:0] badv_wdata_wire;
 // logic deq_1_bits_complete;
 logic [13:0] deq_0_hptr;
 logic [2:0] deq_0_qidx;
@@ -265,6 +277,7 @@ logic [`Preg_FL_Width-1:0] deq_0_bits_prk;
 logic [`Preg_FL_Width-1:0] deq_1_bits_prk;
 logic [`EXCEPT_WIDTH-1:0] deq_0_bits_excep;
 logic [`EXCEPT_WIDTH-1:0] deq_1_bits_excep;
+logic [31:0] deq_0_bits_badv;
 // logic deq_0_valid;  //output retire successful instruction
 // logic deq_1_valid;  //output retire successful instruction
 
@@ -406,12 +419,14 @@ logic cmt_deq_ready;
 
 assign int_jumpEn = has_int & deq_0_valid;
 assign fault_jumpEn_0 = (deq_0_bits_excep != 7'b1111100) & deq_0_valid;
+assign badv_wen_wire = (deq_0_bits_excep == 7'b0010000 | deq_0_bits_excep == 7'b0010010) & deq_0_valid;
 assign syscall_0_jumpEn = is_syscall_0;
 assign break_0_jumpEn = is_break_0;
 assign has_int_or_excp_0 = int_jumpEn | fault_jumpEn_0 | syscall_0_jumpEn | break_0_jumpEn;
 assign priv_jumpEn = deq_0_bits_op[17] & deq_0_valid;
 assign branch_0_jumpEn = deq_0_bits_op[18] & deq_0_valid & cmt_deq_bits_predFail;
 assign isbranch = deq_0_bits_op[18] & deq_0_valid;
+assign badv_wdata_wire = deq_0_bits_badv;
 
 
 assign fault_jumpEn_1 = (deq_1_bits_excep != 7'b1111100) & deq_1_valid;
@@ -462,12 +477,16 @@ always @ (posedge clock)  begin
     ecode_out <= 6'b111110;
     esubcode_out <= 9'h0;
     era_out <= 32'h0;
+    badv_wen <= 1'b0;
+    badv_wdata <= 32'h0;
   end
   else begin
     excep_flush <= excep_flush_wire;
     ecode_out <= ecode;
     esubcode_out <= esubcode;
     era_out <= era;
+    badv_wen <= badv_wen_wire;
+    badv_wdata <= badv_wdata_wire;
   end
 end
 
@@ -621,6 +640,8 @@ assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 |
     .wdata_5_complete(bke_rob_wdata_5_complete),    //yes
     .wdata_5_nxtCmtEn(bke_rob_wdata_5_nxtCmtEn),    //yes
     .io_wdata_5_excep(bke_rob_wdata_5_excep),       //yes
+    .wdata_5_badv(bke_rob_wdata_5_badv),
+    .bke_rob_wen_badv(bke_rob_wen_badv),
 
     // deq 0 signals
     .deq_0_valid(deq_0_valid),      //output retire successful instruction yes
@@ -639,6 +660,9 @@ assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 |
     .deq_0_hptr(deq_0_hptr),  //yes
     .deq_0_qidx(deq_0_qidx),   //yes
     .io_eptyn(eptyn),    //yes
+    .deq_0_bits_inst(deq_0_bits_inst),  //yes
+    .deq_0_bits_badv(deq_0_bits_badv),  //yes
+    
 
     // deq 1 signals
     .deq_1_valid(deq_1_valid),  //output retire successful instruction  yes
@@ -656,6 +680,7 @@ assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 |
     // .deq_1_bits_complete(deq_1_bits_complete),  //yes
     .deq_1_hptr(deq_1_hptr),    //yes
     .deq_1_qidx(deq_1_qidx),    //yes
+    .deq_1_bits_inst(deq_1_bits_inst),  //yes
 
     // input flush generated by commit unit
     .flush(cmt_flush),
@@ -674,6 +699,8 @@ assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 |
     .enq_bits_imm_0(dsp_rob_enq_0_bits_imm),  //yes
     .enq_bits_prj_0(dsp_rob_enq_0_bits_prj),  //yes
     .enq_bits_prk_0(dsp_rob_enq_0_bits_prk),  //yes
+    .enq_bits_inst_0(dsp_rob_enq_0_bits_inst),  //yes
+    .enq_bits_badv_0(dsp_rob_enq_0_bits_badv),  //yes
 
     //  enq 1 signals 
     .enq_valid_1(dsp_rob_enq_1_valid),    //yes
@@ -688,6 +715,8 @@ assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 |
     .enq_bits_imm_1(dsp_rob_enq_1_bits_imm),  //yes
     .enq_bits_prj_1(dsp_rob_enq_1_bits_prj),  //yes
     .enq_bits_prk_1(dsp_rob_enq_1_bits_prk),  //yes
+    .enq_bits_inst_1(dsp_rob_enq_1_bits_inst),  //yes
+    .enq_bits_badv_1(dsp_rob_enq_1_bits_badv),  //yes
 
     // enq 2 signals
     .enq_valid_2(dsp_rob_enq_2_valid),  //yes
@@ -702,6 +731,8 @@ assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 |
     .enq_bits_imm_2(dsp_rob_enq_2_bits_imm),  //yes
     .enq_bits_prj_2(dsp_rob_enq_2_bits_prj),  //yes
     .enq_bits_prk_2(dsp_rob_enq_2_bits_prk),  //yes
+    .enq_bits_inst_2(dsp_rob_enq_2_bits_inst),  //yes
+    .enq_bits_badv_2(dsp_rob_enq_2_bits_badv),  //yes
 
     // output enqIdx
     .enqIdx_0_offset(dsp_rob_enqIdx_0_offset),    //yes
