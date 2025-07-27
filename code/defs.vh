@@ -1,4 +1,4 @@
-// `define DIFFTEST_EN
+`define DIFFTEST_EN
 
 
 `define Fetch_Queue_Depth 8
