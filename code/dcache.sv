@@ -286,7 +286,7 @@ module dcache #(
 
   assign replay_uncache_load = valid_buf2_infer & ~uncache_load_is_latest_buf2 & uncache_buf2_infer;
 
-  assign miss_next_infer = (~(|hit_infer) | (uncache_buf1_infer & ~uncache_load_is_latest_buf1)) & valid_buf1_infer & ~exception_ALE_buf1 & ~fake_miss1_infer;
+  assign miss_next_infer = (~(|hit_infer) | (uncache_buf1_infer & uncache_load_is_latest_buf1)) & valid_buf1_infer & ~exception_ALE_buf1 & ~fake_miss1_infer;
   assign miss_next_commit = (~(|hit_commit) | uncache_buf1_commit | (cacop_en_buf1_commit & (cacop_code1_buf1 & cacop_code1_dirty | (cacop_code2_buf1 & cacop_code2_dirty)))) & valid_buf1_commit & ~invalid_sc_w_buf1_commit & ~fake_miss1_commit;
 
   always @(posedge clk) begin
