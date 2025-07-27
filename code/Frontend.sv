@@ -136,6 +136,11 @@ input logic cmt_srat_flush,
 input logic cmt_fl_flush,
 input logic cmt_fq_flush
 
+    `ifdef DIFFTEST_EN
+    ,
+    output logic [6:0]reg_logic[0:31]
+    `endif
+
 
     );
 
@@ -274,6 +279,11 @@ input logic cmt_fq_flush
     .cmt_srat_flush(cmt_srat_flush),              //input
     .cmt_fl_flush(cmt_fl_flush),
     .cmt_fq_flush(cmt_fq_flush)
+
+    `ifdef DIFFTEST_EN
+    ,
+    .reg_logic(reg_logic)
+    `endif
   );
 
   npc # (

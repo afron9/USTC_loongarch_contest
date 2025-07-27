@@ -23,6 +23,7 @@
 module IndexFIFO_2_1(
     input clk,
     input rst,
+    input enq_wen,
     output enq_ready,
     input enq_valid,
     input  [4:0] enq_rd,
@@ -39,7 +40,8 @@ module IndexFIFO_2_1(
     output [31:0] deq_pc,
     output [21:0] deq_op,
     output [4:0] deq_func,
-    output [31:0] deq_inst
+    output [31:0] deq_inst,
+    output deq_wen
     );
 
     reg [4:0]rd[0:255];
@@ -48,6 +50,7 @@ module IndexFIFO_2_1(
     reg [21:0]op[0:255];
     reg [4:0]func[0:255];
     reg [31:0]inst[0:255];
+    reg [255:0] wen;
     reg [255:0] hptr;
     reg [255:0] tptr;
     reg fulln;
@@ -79,6 +82,7 @@ module IndexFIFO_2_1(
                 op[i] <= 22'b0;
                 func[i] <= 5'b0;
                 inst[i] <= 32'b0;
+                wen[i] <= 1'b0;
             end
         
 
@@ -91,6 +95,7 @@ module IndexFIFO_2_1(
                 op[enq_count] <= enq_op;
                 func[enq_count] <= enq_func;
                 inst[enq_count] <= enq_inst;
+                wen[enq_count] <= enq_wen;
                 tptr <= {tptr[254:0], tptr[255]};
                 enq_count <= enq_count + 1;
             end
@@ -112,5 +117,6 @@ module IndexFIFO_2_1(
     assign deq_op = op[deq_count];
     assign deq_func = func[deq_count];
     assign deq_inst = inst[deq_count];
+    assign deq_wen = wen[deq_count];
 
 endmodule

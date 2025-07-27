@@ -99,7 +99,7 @@ module mycpu_top(
 
     assign clock = aclk;
     assign reset = ~aresetn;
-    assign debug_wb_rf_we = {4{deq_valid}}; 
+    assign debug_wb_rf_we = {4{debug_wb_rf_we_&deq_valid}}; 
 
     CPU  CPU_inst (
       .clock(clock),
@@ -156,7 +156,12 @@ module mycpu_top(
       .debug0_wb_op(debug0_wb_op),
       .debug1_wb_op(debug1_wb_op),
       .debug0_wb_func(debug0_wb_func),
-      .debug1_wb_func(debug1_wb_func)
+      .debug1_wb_func(debug1_wb_func),
+      
+    .debug0_wb_inst(debug0_wb_inst),
+    .debug1_wb_inst(debug1_wb_inst)
+
+
 
       `ifdef DIFFTEST_EN
       ,
@@ -203,6 +208,7 @@ module mycpu_top(
     .csr_tlbrentry_diff_0(csr_tlbrentry_diff_0),
     .csr_dmw0_diff_0(csr_dmw0_diff_0),
     .csr_dmw1_diff_0(csr_dmw1_diff_0),
+    .reg_logic(reg_logic),
     .pregs(pregs)
     `endif
     );
@@ -211,14 +217,18 @@ module mycpu_top(
   commit2_to_1  commit2_to_1_inst (
     .clk(clock),
     .rst(reset),
-    .enq_0_valid(debug0_wb_rf_wen),
-    .enq_1_valid(debug1_wb_rf_wen),
+    .enq_0_valid(debug0_valid),
+    .enq_1_valid(debug1_valid),
     .enq_0_rd(debug0_wb_rf_wnum),
     .enq_1_rd(debug1_wb_rf_wnum),
     .enq_0_wdata(debug0_wb_rf_wdata),
     .enq_1_wdata(debug1_wb_rf_wdata),
     .enq_0_pc(debug0_wb_pc),
     .enq_1_pc(debug1_wb_pc),
+    .enq_0_inst(debug0_wb_inst),
+    .enq_1_inst(debug1_wb_inst),
+    .enq_0_wen(debug0_wb_rf_wen),
+    .enq_1_wen(debug1_wb_rf_wen),
 
     .enq_0_op(debug0_wb_op),
     .enq_1_op(debug1_wb_op),
@@ -231,13 +241,18 @@ module mycpu_top(
     .deq_wdata(debug_wb_rf_wdata),
     .deq_pc(debug_wb_pc),
     .deq_op(deq_op),
-    .deq_func(deq_func)
+    .deq_func(deq_func),
+    .deq_inst(debug_wb_inst),
+    .deq_wen(debug_wb_rf_we_)
+
+
   );
 
-
+wire debug_wb_rf_we_;
+wire [31:0] debug0_wb_inst;
+wire [31:0] debug1_wb_inst;
+wire [31:0] debug_wb_inst;
    `ifdef DIFFTEST_EN
-
-  wire [31:0] debug_wb_inst;
   wire inst_valid_diff;
   wire cnt_inst_diff;
   wire [63:0]timer_64_diff;
@@ -255,6 +270,8 @@ module mycpu_top(
   wire tlbfill_en_diff;
   wire [31:0]ws_csr_ecode_diff;
   wire [31:0]rand_index_diff;
+  wire [6:0]reg_logic[0:31];
+
 always @(posedge aclk) begin
     if (reset) begin
         {cmt_valid, cmt_cnt_inst, cmt_timer_64, cmt_inst_ld_en, cmt_ld_paddr, cmt_ld_vaddr, cmt_inst_st_en, cmt_st_paddr, cmt_st_vaddr, cmt_st_data, cmt_csr_rstat_en, cmt_csr_data} <= 0;
@@ -305,7 +322,42 @@ reg [31:0] cmt_csr_data;
 
 reg cmt_tlbfill_en;
 reg [31:0] cmt_rand_index;
-reg [31:0] pregs[67:0];
+wire [31:0] pregs[67:0];
+
+
+assign regs[0] = pregs[reg_logic[0]]; // zero register
+assign regs[1] = pregs[reg_logic[1]]; // ra register
+assign regs[2] = pregs[reg_logic[2]]; // sp register
+assign regs[3] = pregs[reg_logic[3]]; // gp register
+assign regs[4] = pregs[reg_logic[4]]; // tp register
+assign regs[5] = pregs[reg_logic[5]]; // t0 register
+assign regs[6] = pregs[reg_logic[6]]; // t1 register
+assign regs[7] = pregs[reg_logic[7]]; // t2 register
+assign regs[8] = pregs[reg_logic[8]]; // s0 register
+assign regs[9] = pregs[reg_logic[9]]; // s1 register
+assign regs[10] = pregs[reg_logic[10]]; // a0 register
+assign regs[11] = pregs[reg_logic[11]]; // a1 register
+assign regs[12] = pregs[reg_logic[12]]; // a2 register
+assign regs[13] = pregs[reg_logic[13]]; // a3 register
+assign regs[14] = pregs[reg_logic[14]]; // a4 register
+assign regs[15] = pregs[reg_logic[15]]; // a5 register
+assign regs[16] = pregs[reg_logic[16]]; // a6 register
+assign regs[17] = pregs[reg_logic[17]]; // a7 register
+assign regs[18] = pregs[reg_logic[18]]; // s2 register
+assign regs[19] = pregs[reg_logic[19]]; // s3 register
+assign regs[20] = pregs[reg_logic[20]]; // s4 register
+assign regs[21] = pregs[reg_logic[21]]; // s5 register
+assign regs[22] = pregs[reg_logic[22]]; // s6 register
+assign regs[23] = pregs[reg_logic[23]]; // s7 register
+assign regs[24] = pregs[reg_logic[24]]; // s8 register
+assign regs[25] = pregs[reg_logic[25]]; // s9 register
+assign regs[26] = pregs[reg_logic[26]]; // s10 register
+assign regs[27] = pregs[reg_logic[27]]; // s11 register
+assign regs[28] = pregs[reg_logic[28]]; // t3 register
+assign regs[29] = pregs[reg_logic[29]]; // t4 register
+assign regs[30] = pregs[reg_logic[30]]; // t5 register
+assign regs[31] = pregs[reg_logic[31]]; // t6 register
+
 
 DifftestInstrCommit DifftestInstrCommit(
     .clock              (aclk           ),
@@ -447,7 +499,7 @@ wire [31:0] regs[31:0];
 DifftestGRegState DifftestGRegState(
     .clock              (aclk       ),
     .coreid             (0          ),
-    .gpr_0              (0          ),
+    .gpr_0              (regs[0]    ),
     .gpr_1              (regs[1]    ),
     .gpr_2              (regs[2]    ),
     .gpr_3              (regs[3]    ),

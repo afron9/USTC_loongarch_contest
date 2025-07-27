@@ -128,6 +128,11 @@ module fronted_back(
   input logic cmt_srat_flush,          //input flush signal
   input logic cmt_fl_flush,
   input logic cmt_fq_flush            //input flush signal for fetch queue
+
+      `ifdef DIFFTEST_EN
+    ,
+    output logic [6:0]reg_logic[0:31]
+    `endif
     );
 
     // predecode
@@ -624,6 +629,11 @@ module fronted_back(
     .cmt_prd_0(cmt_prd_0),    //yes
     .cmt_prd_1(cmt_prd_1),    //yes
     .cmt_flush(cmt_srat_flush) //yes
+
+        `ifdef DIFFTEST_EN
+    ,
+    .reg_logic[0:31](reg_logic[0:31])
+    `endif
   );
 
   
