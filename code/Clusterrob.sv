@@ -709,9 +709,7 @@ module Clusterrob(
     logic [31:0] deq_1_ptr_0_inst;
     logic [31:0] deq_1_ptr_1_inst;
     logic [31:0] deq_1_ptr_2_inst;
-    logic [31:0] deq_1_ptr_0_badv;
-    logic [31:0] deq_1_ptr_1_badv;
-    logic [31:0] deq_1_ptr_2_badv;
+
 
     assign fifo_0_wen_cmt = deqPtr_0[0] & io_wen_cmt_0;
     assign fifo_1_wen_cmt = deqPtr_0[1] & io_wen_cmt_0;
@@ -821,9 +819,6 @@ module Clusterrob(
     assign deq_1_ptr_1_inst = deqPtr_1[1] ? fifo_1_deq_inst : 32'h0;
     assign deq_1_ptr_2_inst = deqPtr_1[2] ? fifo_2_deq_inst : 32'h0;
 
-    assign deq_1_ptr_0_badv = deqPtr_1[0] ? fifo_0_deq_badv : 32'h0;
-    assign deq_1_ptr_1_badv = deqPtr_1[1] ? fifo_1_deq_badv : 32'h0;
-    assign deq_1_ptr_2_badv = deqPtr_1[2] ? fifo_2_deq_badv : 32'h0;
 
     logic  [1:0] counter_temp;
     assign counter_temp = io_enq_valid_1 & allEnqReady ? 2'h2 : {1'h0, io_enq_valid_0 & allEnqReady};

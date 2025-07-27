@@ -238,8 +238,7 @@ module Clusterpredecode(
                       enq_valid_pre_2 & is_b_2 ? pre_dest_2 :
                       enq_valid_pre_3 & is_b_3 ? pre_dest_3 : 32'b0;
 
-    assign stall_fq = !enq_ready && (enq_valid_0 | enq_valid_1 | enq_valid_2 | enq_valid_3);
-
+  
     logic [31:0] pc_0_T;
     logic [31:0] pc_1_T;
     logic [31:0] pc_2_T;

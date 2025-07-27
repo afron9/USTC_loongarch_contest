@@ -20,10 +20,10 @@
 //////////////////////////////////////////////////////////////////////////////////
 `include "defs.vh"
 
-module mycpu_top(
+module core_top(
   input logic aclk,
   input logic aresetn,
-  input logic [7:0] ext_int,
+  input logic [7:0] intrpt,
 
   output logic [3:0] arid,
   output logic [31:0] araddr,
@@ -69,10 +69,10 @@ module mycpu_top(
     input  [ 4:0]   reg_num,//无需实现功能，仅提供接口即可，输入5’b0
     output          ws_valid,//无需实现功能，仅提供接口即可
     output [31:0]   rf_rdata,//无需实现功能，仅提供接口即可
-  output logic [31:0] debug_wb_pc,
-  output logic [4:0] debug_wb_rf_wnum,
-  output logic [31:0] debug_wb_rf_wdata,
-  output logic [3:0] debug_wb_rf_we
+  output logic [31:0] debug0_wb_pc,
+  output logic [4:0] debug0_wb_rf_wnum,
+  output logic [31:0] debug0_wb_rf_wdata,
+  output logic [3:0] debug0_wb_rf_wen
 
 
     );
@@ -82,29 +82,29 @@ module mycpu_top(
     logic deq_valid;
     logic [21:0] deq_op;
     logic [`FUNC_WIDTH-1:0] deq_func;
-    logic debug0_valid;
-    logic debug1_valid;
-    logic [21:0] debug0_wb_op;
-    logic [21:0] debug1_wb_op;
-    logic [`FUNC_WIDTH-1:0] debug0_wb_func;
-    logic [`FUNC_WIDTH-1:0] debug1_wb_func;
-    logic [31:0] debug0_wb_pc;
-    logic [31:0] debug1_wb_pc;
-    logic [4:0] debug0_wb_rf_wnum;
-    logic [4:0] debug1_wb_rf_wnum;
-    logic [31:0] debug0_wb_rf_wdata;
-    logic [31:0] debug1_wb_rf_wdata;
-    logic debug0_wb_rf_wen;
-    logic debug1_wb_rf_wen;
+    logic debug_valid0;
+    logic debug_valid1;
+    logic [21:0] debug_wb_op0;
+    logic [21:0] debug_wb_op1;
+    logic [`FUNC_WIDTH-1:0] debug_wb_func0;
+    logic [`FUNC_WIDTH-1:0] debug_wb_func1;
+    logic [31:0] debug_wb_pc0;
+    logic [31:0] debug_wb_pc1;
+    logic [4:0] debug_wb_rf_wnum0;
+    logic [4:0] debug_wb_rf_wnum1;
+    logic [31:0] debug_wb_rf_wdata0;
+    logic [31:0] debug_wb_rf_wdata1;
+    logic debug_wb_rf_wen0;
+    logic debug_wb_rf_wen1;
 
     assign clock = aclk;
     assign reset = ~aresetn;
-    assign debug_wb_rf_we = {4{debug_wb_rf_we_&deq_valid}}; 
+    assign debug0_wb_rf_wen = {4{debug_wb_rf_we_&deq_valid}}; 
 
     CPU  CPU_inst (
       .clock(clock),
       .reset(reset),
-      .intrpt(ext_int),
+      .intrpt(intrpt),
 
       .arid(arid),
       .araddr(araddr),
@@ -143,23 +143,23 @@ module mycpu_top(
       .bvalid(bvalid),
       .bready(bready),
 
-      .debug0_wb_pc(debug0_wb_pc),
-      .debug1_wb_pc(debug1_wb_pc),
-      .debug0_wb_rf_wnum(debug0_wb_rf_wnum),
-      .debug1_wb_rf_wnum(debug1_wb_rf_wnum),
-      .debug0_wb_rf_wdata(debug0_wb_rf_wdata),
-      .debug1_wb_rf_wdata(debug1_wb_rf_wdata),
-      .debug0_wb_rf_wen(debug0_wb_rf_wen),
-      .debug1_wb_rf_wen(debug1_wb_rf_wen),
-      .debug0_valid(debug0_valid),
-      .debug1_valid(debug1_valid),
-      .debug0_wb_op(debug0_wb_op),
-      .debug1_wb_op(debug1_wb_op),
-      .debug0_wb_func(debug0_wb_func),
-      .debug1_wb_func(debug1_wb_func),
+      .debug0_wb_pc(debug_wb_pc0),
+      .debug1_wb_pc(debug_wb_pc1),
+      .debug0_wb_rf_wnum(debug_wb_rf_wnum0),
+      .debug1_wb_rf_wnum(debug_wb_rf_wnum1),
+      .debug0_wb_rf_wdata(debug_wb_rf_wdata0),
+      .debug1_wb_rf_wdata(debug_wb_rf_wdata1),
+      .debug0_wb_rf_wen(debug_wb_rf_wen0),
+      .debug1_wb_rf_wen(debug_wb_rf_wen1),
+      .debug0_valid(debug_valid0),
+      .debug1_valid(debug_valid1),
+      .debug0_wb_op(debug_wb_op0),
+      .debug1_wb_op(debug_wb_op1),
+      .debug0_wb_func(debug_wb_func0),
+      .debug1_wb_func(debug_wb_func1),
       
-    .debug0_wb_inst(debug0_wb_inst),
-    .debug1_wb_inst(debug1_wb_inst)
+    .debug0_wb_inst(debug_wb_inst0),
+    .debug1_wb_inst(debug_wb_inst1)
 
 
 
@@ -217,29 +217,29 @@ module mycpu_top(
   commit2_to_1  commit2_to_1_inst (
     .clk(clock),
     .rst(reset),
-    .enq_0_valid(debug0_valid),
-    .enq_1_valid(debug1_valid),
-    .enq_0_rd(debug0_wb_rf_wnum),
-    .enq_1_rd(debug1_wb_rf_wnum),
-    .enq_0_wdata(debug0_wb_rf_wdata),
-    .enq_1_wdata(debug1_wb_rf_wdata),
-    .enq_0_pc(debug0_wb_pc),
-    .enq_1_pc(debug1_wb_pc),
-    .enq_0_inst(debug0_wb_inst),
-    .enq_1_inst(debug1_wb_inst),
-    .enq_0_wen(debug0_wb_rf_wen),
-    .enq_1_wen(debug1_wb_rf_wen),
+    .enq_0_valid(debug_valid0),
+    .enq_1_valid(debug_valid1),
+    .enq_0_rd(debug_wb_rf_wnum0),
+    .enq_1_rd(debug_wb_rf_wnum1),
+    .enq_0_wdata(debug_wb_rf_wdata0),
+    .enq_1_wdata(debug_wb_rf_wdata1),
+    .enq_0_pc(debug_wb_pc0),
+    .enq_1_pc(debug_wb_pc1),
+    .enq_0_inst(debug_wb_inst0),
+    .enq_1_inst(debug_wb_inst1),
+    .enq_0_wen(debug_wb_rf_wen0),
+    .enq_1_wen(debug_wb_rf_wen1),
 
-    .enq_0_op(debug0_wb_op),
-    .enq_1_op(debug1_wb_op),
-    .enq_0_func(debug0_wb_func),
-    .enq_1_func(debug1_wb_func),
+    .enq_0_op(debug_wb_op0),
+    .enq_1_op(debug_wb_op1),
+    .enq_0_func(debug_wb_func0),
+    .enq_1_func(debug_wb_func1),
     .full(full),
     .deq_ready(1'b1),
     .deq_valid(deq_valid),
-    .deq_rd(debug_wb_rf_wnum),
-    .deq_wdata(debug_wb_rf_wdata),
-    .deq_pc(debug_wb_pc),
+    .deq_rd(debug0_wb_rf_wnum),
+    .deq_wdata(debug0_wb_rf_wdata),
+    .deq_pc(debug0_wb_pc),
     .deq_op(deq_op),
     .deq_func(deq_func),
     .deq_inst(debug_wb_inst),
@@ -249,8 +249,8 @@ module mycpu_top(
   );
 
 wire debug_wb_rf_we_;
-wire [31:0] debug0_wb_inst;
-wire [31:0] debug1_wb_inst;
+wire [31:0] debug_wb_inst0;
+wire [31:0] debug_wb_inst1;
 wire [31:0] debug_wb_inst;
    `ifdef DIFFTEST_EN
   wire inst_valid_diff;

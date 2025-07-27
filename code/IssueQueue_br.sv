@@ -142,6 +142,29 @@ module IssueQueue_br(
     logic [2:0] iq_0_0_prjlpv;
     logic [2:0] iq_0_0_prklpv;
 
+
+    
+    logic iq_0_1_instexi;
+    logic iq_0_1_valid;
+    logic [31:0] iq_0_1_pc;
+    logic [21:0] iq_0_1_op;
+    logic [31:0] iq_0_1_imm;
+    logic [`Preg_FL_Width-1:0] iq_0_1_prj;
+    logic [`Preg_FL_Width-1:0] iq_0_1_prk;
+    logic [`Preg_FL_Width-1:0] iq_0_1_prd;
+    logic iq_0_1_rdVld;
+    logic iq_0_1_rjVld;
+    logic iq_0_1_rkVld;
+    logic iq_0_1_rjRdy;
+    logic iq_0_1_rkRdy;
+    logic [13:0] iq_0_1_robIdx_offset;
+    logic [2:0] iq_0_1_robIdx_qidx;
+    logic iq_0_1_robIdx_high;
+    logic [5:0] iq_0_1_bdb_offset;
+    logic [2:0] iq_0_1_bdb_qidx;
+    logic [2:0] iq_0_1_prjlpv;
+    logic [2:0] iq_0_1_prklpv;
+
     logic req_0;
     logic req_1;
     logic req_2;
@@ -169,6 +192,28 @@ module IssueQueue_br(
     logic [2:0] iq_1_rklpv_enable;
     logic [2:0] iq_2_rjlpv_enable;
     logic [2:0] iq_2_rklpv_enable;
+
+
+    logic iq_0_2_instexi;
+    logic iq_0_2_valid;
+    logic [31:0] iq_0_2_pc;
+    logic [21:0] iq_0_2_op;
+    logic [31:0] iq_0_2_imm;
+    logic [`Preg_FL_Width-1:0] iq_0_2_prj;
+    logic [`Preg_FL_Width-1:0] iq_0_2_prk;
+    logic [`Preg_FL_Width-1:0] iq_0_2_prd;
+    logic iq_0_2_rdVld;
+    logic iq_0_2_rjVld;
+    logic iq_0_2_rkVld;
+    logic iq_0_2_rjRdy;
+    logic iq_0_2_rkRdy;
+    logic [13:0] iq_0_2_robIdx_offset;
+    logic [2:0] iq_0_2_robIdx_qidx;
+    logic iq_0_2_robIdx_high;
+    logic [5:0] iq_0_2_bdb_offset;
+    logic [2:0] iq_0_2_bdb_qidx;
+    logic [2:0] iq_0_2_prjlpv;
+    logic [2:0] iq_0_2_prklpv;
 
     logic iq_enq_valid_0;
     logic iq_enq_valid_1;
@@ -506,26 +551,6 @@ module IssueQueue_br(
 
 
 
-    logic iq_0_1_instexi;
-    logic iq_0_1_valid;
-    logic [31:0] iq_0_1_pc;
-    logic [21:0] iq_0_1_op;
-    logic [31:0] iq_0_1_imm;
-    logic [`Preg_FL_Width-1:0] iq_0_1_prj;
-    logic [`Preg_FL_Width-1:0] iq_0_1_prk;
-    logic [`Preg_FL_Width-1:0] iq_0_1_prd;
-    logic iq_0_1_rdVld;
-    logic iq_0_1_rjVld;
-    logic iq_0_1_rkVld;
-    logic iq_0_1_rjRdy;
-    logic iq_0_1_rkRdy;
-    logic [13:0] iq_0_1_robIdx_offset;
-    logic [2:0] iq_0_1_robIdx_qidx;
-    logic iq_0_1_robIdx_high;
-    logic [5:0] iq_0_1_bdb_offset;
-    logic [2:0] iq_0_1_bdb_qidx;
-    logic [2:0] iq_0_1_prjlpv;
-    logic [2:0] iq_0_1_prklpv;
 
     always @ (posedge clock)  begin
       if(reset) begin
@@ -769,26 +794,7 @@ module IssueQueue_br(
      end
     end
 
-    logic iq_0_2_instexi;
-    logic iq_0_2_valid;
-    logic [31:0] iq_0_2_pc;
-    logic [21:0] iq_0_2_op;
-    logic [31:0] iq_0_2_imm;
-    logic [`Preg_FL_Width-1:0] iq_0_2_prj;
-    logic [`Preg_FL_Width-1:0] iq_0_2_prk;
-    logic [`Preg_FL_Width-1:0] iq_0_2_prd;
-    logic iq_0_2_rdVld;
-    logic iq_0_2_rjVld;
-    logic iq_0_2_rkVld;
-    logic iq_0_2_rjRdy;
-    logic iq_0_2_rkRdy;
-    logic [13:0] iq_0_2_robIdx_offset;
-    logic [2:0] iq_0_2_robIdx_qidx;
-    logic iq_0_2_robIdx_high;
-    logic [5:0] iq_0_2_bdb_offset;
-    logic [2:0] iq_0_2_bdb_qidx;
-    logic [2:0] iq_0_2_prjlpv;
-    logic [2:0] iq_0_2_prklpv;
+
 
     always @ (posedge clock)  begin
       if(reset) begin

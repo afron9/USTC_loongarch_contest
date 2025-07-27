@@ -195,7 +195,349 @@ module IssueQueue(
     logic [2:0] iq_1_rklpv_enable;
     logic [2:0] iq_2_rjlpv_enable;
     logic [2:0] iq_2_rklpv_enable;
+
+
+    logic iq_0_0_instexi;     //Does the instruction in iq_0_0 exist? 指令是否等待发射
+    logic iq_0_0_valid;     //Is the entry iq_0_0 valid?      指令是否有效
+    logic [`Preg_FL_Width-1:0] iq_0_0_prd;   
+    logic [`Preg_FL_Width-1:0] iq_0_0_prj;
+    logic [`Preg_FL_Width-1:0] iq_0_0_prk;
+    logic [31:0] iq_0_0_pc;
+    logic [21:0] iq_0_0_op;
+    logic [`FUNC_WIDTH-1:0] iq_0_0_func;
+    logic [31:0] iq_0_0_imm;
+    logic iq_0_0_rdVld;
+    logic [13:0] iq_0_0_robIdx_offset;
+    logic [2:0] iq_0_0_robIdx_qidx;
+    logic iq_0_0_robIdx_high;
+    // logic [5:0] iq_0_0_bdbIdx_offset;
+    // logic [2:0] iq_0_0_bdbIdx_qidx;
+    logic iq_0_0_rjVld;
+    logic iq_0_0_rjRdy;
+    logic iq_0_0_rkVld;
+    logic iq_0_0_rkRdy;
+    logic [2:0] iq_0_0_prjlpv;
+    logic [2:0] iq_0_0_prklpv;
+
+    logic iq_0_1_instexi;     //Does the instruction in iq_0_1 exist? 指令是否等待发射
+    logic iq_0_1_valid;     //Is the entry iq_0_1 valid?      指令是否有效
+    logic [`Preg_FL_Width-1:0] iq_0_1_prd;   
+    logic [`Preg_FL_Width-1:0] iq_0_1_prj;
+    logic [`Preg_FL_Width-1:0] iq_0_1_prk;
+    logic [31:0] iq_0_1_pc;
+    logic [21:0] iq_0_1_op;
+    logic [`FUNC_WIDTH-1:0] iq_0_1_func;
+    logic [31:0] iq_0_1_imm;
+    logic iq_0_1_rdVld;
+    logic [13:0] iq_0_1_robIdx_offset;
+    logic [2:0] iq_0_1_robIdx_qidx;
+    logic iq_0_1_robIdx_high;
+    // logic [5:0] iq_0_1_bdbIdx_offset;
+    // logic [2:0] iq_0_1_bdbIdx_qidx;
+    logic iq_0_1_rjVld;
+    logic iq_0_1_rjRdy;
+    logic iq_0_1_rkVld;
+    logic iq_0_1_rkRdy;
+    logic [2:0] iq_0_1_prjlpv;
+    logic [2:0] iq_0_1_prklpv;
+
+    logic iq_0_2_instexi;     //Does the instruction in iq_0_2 exist? 指令是否等待发射
+    logic iq_0_2_valid;     //Is the entry iq_0_2 valid?      指令是否有效
+    logic [`Preg_FL_Width-1:0] iq_0_2_prd;   
+    logic [`Preg_FL_Width-1:0] iq_0_2_prj;
+    logic [`Preg_FL_Width-1:0] iq_0_2_prk;
+    logic [31:0] iq_0_2_pc;
+    logic [21:0] iq_0_2_op;
+    logic [`FUNC_WIDTH-1:0] iq_0_2_func;
+    logic [31:0] iq_0_2_imm;
+    logic iq_0_2_rdVld;
+    logic [13:0] iq_0_2_robIdx_offset;
+    logic [2:0] iq_0_2_robIdx_qidx;
+    logic iq_0_2_robIdx_high;
+    // logic [5:0] iq_0_2_bdbIdx_offset;
+    // logic [2:0] iq_0_2_bdbIdx_qidx;
+    logic iq_0_2_rjVld;
+    logic iq_0_2_rjRdy;
+    logic iq_0_2_rkVld;
+    logic iq_0_2_rkRdy;
+    logic [2:0] iq_0_2_prjlpv;
+    logic [2:0] iq_0_2_prklpv;
+
+    logic iq_0_3_instexi;     //Does the instruction in iq_0_3 exist? 指令是否等待发射
+    logic iq_0_3_valid;     //Is the entry iq_0_3 valid?      指令是否有效
+    logic [`Preg_FL_Width-1:0] iq_0_3_prd;   
+    logic [`Preg_FL_Width-1:0] iq_0_3_prj;
+    logic [`Preg_FL_Width-1:0] iq_0_3_prk;
+    logic [31:0] iq_0_3_pc;
+    logic [21:0] iq_0_3_op;
+    logic [`FUNC_WIDTH-1:0] iq_0_3_func;
+    logic [31:0] iq_0_3_imm;
+    logic iq_0_3_rdVld;
+    logic [13:0] iq_0_3_robIdx_offset;
+    logic [2:0] iq_0_3_robIdx_qidx;
+    logic iq_0_3_robIdx_high;
+    // logic [5:0] iq_0_3_bdbIdx_offset;
+    // logic [2:0] iq_0_3_bdbIdx_qidx;
+    logic iq_0_3_rjVld;
+    logic iq_0_3_rjRdy;
+    logic iq_0_3_rkVld;
+    logic iq_0_3_rkRdy;
+    logic [2:0] iq_0_3_prjlpv;
+    logic [2:0] iq_0_3_prklpv;
+    logic [4:0] grant_0;
+    logic [4:0] grant_1;
+    logic [4:0] grant_2;
   
+
+    logic iq_0_4_instexi;     //Does the instruction in iq_0_4 exist? 指令是否等待发射
+    logic iq_0_4_valid;     //Is the entry iq_0_4
+    logic [`Preg_FL_Width-1:0] iq_0_4_prd;
+    logic [`Preg_FL_Width-1:0] iq_0_4_prj;
+    logic [`Preg_FL_Width-1:0] iq_0_4_prk;
+    logic [31:0] iq_0_4_pc;
+    logic [21:0] iq_0_4_op;
+    logic [`FUNC_WIDTH-1:0] iq_0_4_func;
+    logic [31:0] iq_0_4_imm;
+    logic iq_0_4_rdVld;
+    logic [13:0] iq_0_4_robIdx_offset;
+    logic [2:0] iq_0_4_robIdx_qidx;
+    logic iq_0_4_robIdx_high;
+    // logic [5:0] iq_0_4_bdbIdx_offset;
+    // logic [2:0] iq_0_4_bdbIdx_qidx;
+    logic iq_0_4_rjVld;
+    logic iq_0_4_rjRdy;
+    logic iq_0_4_rkVld;
+    logic iq_0_4_rkRdy;
+    logic [2:0] iq_0_4_prjlpv;
+    logic [2:0] iq_0_4_prklpv;
+
+
+    logic iq_1_0_instexi;     //Does the instruction in iq_1_0 exist? 指令是否等待发射
+    logic iq_1_0_valid;     //Is the entry iq_1_0 valid?      指令是否有效
+    logic [`Preg_FL_Width-1:0] iq_1_0_prd;   
+    logic [`Preg_FL_Width-1:0] iq_1_0_prj;
+    logic [`Preg_FL_Width-1:0] iq_1_0_prk;
+    logic [31:0] iq_1_0_pc;
+    logic [21:0] iq_1_0_op;
+    logic [`FUNC_WIDTH-1:0] iq_1_0_func;
+    logic [31:0] iq_1_0_imm;
+    logic iq_1_0_rdVld;
+    logic [13:0] iq_1_0_robIdx_offset;
+    logic [2:0] iq_1_0_robIdx_qidx;
+    logic iq_1_0_robIdx_high;
+    // logic [5:0] iq_1_0_bdbIdx_offset;
+    // logic [2:0] iq_1_0_bdbIdx_qidx;
+    logic iq_1_0_rjVld;
+    logic iq_1_0_rjRdy;
+    logic iq_1_0_rkVld;
+    logic iq_1_0_rkRdy;
+    logic [2:0] iq_1_0_prjlpv;
+    logic [2:0] iq_1_0_prklpv;
+
+
+    logic iq_1_1_instexi;     //Does the instruction in iq_1_1 exist? 指令是否等待发射
+    logic iq_1_1_valid;     //Is the entry iq_1_1 valid?      指令是否有效
+    logic [`Preg_FL_Width-1:0] iq_1_1_prd;   
+    logic [`Preg_FL_Width-1:0] iq_1_1_prj;
+    logic [`Preg_FL_Width-1:0] iq_1_1_prk;
+    logic [31:0] iq_1_1_pc;
+    logic [21:0] iq_1_1_op;
+    logic [`FUNC_WIDTH-1:0] iq_1_1_func;
+    logic [31:0] iq_1_1_imm;
+    logic iq_1_1_rdVld;
+    logic [13:0] iq_1_1_robIdx_offset;
+    logic [2:0] iq_1_1_robIdx_qidx;
+    logic iq_1_1_robIdx_high;
+    // logic [5:0] iq_1_1_bdbIdx_offset;
+    // logic [2:0] iq_1_1_bdbIdx_qidx;
+    logic iq_1_1_rjVld;
+    logic iq_1_1_rjRdy;
+    logic iq_1_1_rkVld;
+    logic iq_1_1_rkRdy;
+    logic [2:0] iq_1_1_prjlpv;
+    logic [2:0] iq_1_1_prklpv;
+
+    logic iq_1_2_instexi;     //Does the instruction in iq_1_2 exist? 指令是否等待发射
+    logic iq_1_2_valid;     //Is the entry iq_1_2 valid?      指令是否有效
+    logic [`Preg_FL_Width-1:0] iq_1_2_prd;   
+    logic [`Preg_FL_Width-1:0] iq_1_2_prj;
+    logic [`Preg_FL_Width-1:0] iq_1_2_prk;
+    logic [31:0] iq_1_2_pc;
+    logic [21:0] iq_1_2_op;
+    logic [`FUNC_WIDTH-1:0] iq_1_2_func;
+    logic [31:0] iq_1_2_imm;
+    logic iq_1_2_rdVld;
+    logic [13:0] iq_1_2_robIdx_offset;
+    logic [2:0] iq_1_2_robIdx_qidx;
+    logic iq_1_2_robIdx_high;
+    // logic [5:0] iq_1_2_bdbIdx_offset;
+    // logic [2:0] iq_1_2_bdbIdx_qidx;
+    logic iq_1_2_rjVld;
+    logic iq_1_2_rjRdy;
+    logic iq_1_2_rkVld;
+    logic iq_1_2_rkRdy;
+    logic [2:0] iq_1_2_prjlpv;
+    logic [2:0] iq_1_2_prklpv;
+
+    logic iq_1_3_instexi;     //Does the instruction in iq_1_3 exist? 指令是否等待发射
+    logic iq_1_3_valid;     //Is the entry iq_1_3 valid?      指令是否有效
+    logic [`Preg_FL_Width-1:0] iq_1_3_prd;   
+    logic [`Preg_FL_Width-1:0] iq_1_3_prj;
+    logic [`Preg_FL_Width-1:0] iq_1_3_prk;
+    logic [31:0] iq_1_3_pc;
+    logic [21:0] iq_1_3_op;
+    logic [`FUNC_WIDTH-1:0] iq_1_3_func;
+    logic [31:0] iq_1_3_imm;
+    logic iq_1_3_rdVld;
+    logic [13:0] iq_1_3_robIdx_offset;
+    logic [2:0] iq_1_3_robIdx_qidx;
+    logic iq_1_3_robIdx_high;
+    // logic [5:0] iq_1_3_bdbIdx_offset;
+    // logic [2:0] iq_1_3_bdbIdx_qidx;
+    logic iq_1_3_rjVld;
+    logic iq_1_3_rjRdy;
+    logic iq_1_3_rkVld;
+    logic iq_1_3_rkRdy;
+    logic [2:0] iq_1_3_prjlpv;
+    logic [2:0] iq_1_3_prklpv;  
+
+
+
+   
+
+    logic iq_1_4_instexi;     //Does the instruction in iq_1_4 exist? 指令是否等待发射
+    logic iq_1_4_valid;     //Is the entry iq_1_4 valid?      指令是否有效
+    logic [`Preg_FL_Width-1:0] iq_1_4_prd;   
+    logic [`Preg_FL_Width-1:0] iq_1_4_prj;
+    logic [`Preg_FL_Width-1:0] iq_1_4_prk;
+    logic [31:0] iq_1_4_pc;
+    logic [21:0] iq_1_4_op;
+    logic [`FUNC_WIDTH-1:0] iq_1_4_func;
+    logic [31:0] iq_1_4_imm;
+    logic iq_1_4_rdVld;
+    logic [13:0] iq_1_4_robIdx_offset;
+    logic [2:0] iq_1_4_robIdx_qidx;
+    logic iq_1_4_robIdx_high;
+    // logic [5:0] iq_1_4_bdbIdx_offset;
+    // logic [2:0] iq_1_4_bdbIdx_qidx;
+    logic iq_1_4_rjVld;
+    logic iq_1_4_rjRdy;
+    logic iq_1_4_rkVld;
+    logic iq_1_4_rkRdy;
+    logic [2:0] iq_1_4_prjlpv;
+    logic [2:0] iq_1_4_prklpv;
+
+    logic iq_2_0_instexi;     //Does the instruction in iq_2_0 exist? 指令是否等待发射
+    logic iq_2_0_valid;     //Is the entry iq_2_0 valid?      指令是否有效
+    logic [`Preg_FL_Width-1:0] iq_2_0_prd;   
+    logic [`Preg_FL_Width-1:0] iq_2_0_prj;
+    logic [`Preg_FL_Width-1:0] iq_2_0_prk;
+    logic [31:0] iq_2_0_pc;
+    logic [21:0] iq_2_0_op;
+    logic [`FUNC_WIDTH-1:0] iq_2_0_func;
+    logic [31:0] iq_2_0_imm;
+    logic iq_2_0_rdVld;
+    logic [13:0] iq_2_0_robIdx_offset;
+    logic [2:0] iq_2_0_robIdx_qidx;
+    logic iq_2_0_robIdx_high;
+    // logic [5:0] iq_2_0_bdbIdx_offset;
+    // logic [2:0] iq_2_0_bdbIdx_qidx;
+    logic iq_2_0_rjVld;
+    logic iq_2_0_rjRdy;
+    logic iq_2_0_rkVld;
+    logic iq_2_0_rkRdy;
+    logic [2:0] iq_2_0_prjlpv;
+    logic [2:0] iq_2_0_prklpv;
+
+    logic iq_2_1_instexi;     //Does the instruction in iq_2_1 exist? 指令是否等待发射
+    logic iq_2_1_valid;     //Is the entry iq_2_1 valid?      指令是否有效
+    logic [`Preg_FL_Width-1:0] iq_2_1_prd;   
+    logic [`Preg_FL_Width-1:0] iq_2_1_prj;
+    logic [`Preg_FL_Width-1:0] iq_2_1_prk;
+    logic [31:0] iq_2_1_pc;
+    logic [21:0] iq_2_1_op;
+    logic [`FUNC_WIDTH-1:0] iq_2_1_func;
+    logic [31:0] iq_2_1_imm;
+    logic iq_2_1_rdVld;
+    logic [13:0] iq_2_1_robIdx_offset;
+    logic [2:0] iq_2_1_robIdx_qidx;
+    logic iq_2_1_robIdx_high;
+    // logic [5:0] iq_2_1_bdbIdx_offset;
+    // logic [2:0] iq_2_1_bdbIdx_qidx;
+    logic iq_2_1_rjVld;
+    logic iq_2_1_rjRdy;
+    logic iq_2_1_rkVld;
+    logic iq_2_1_rkRdy;
+    logic [2:0] iq_2_1_prjlpv;  
+    logic [2:0] iq_2_1_prklpv;
+
+    logic iq_2_2_instexi;     //Does the instruction in iq_2_2 exist? 指令是否等待发射
+    logic iq_2_2_valid;     //Is the entry iq_2_2 valid?      指令是否有效
+    logic [`Preg_FL_Width-1:0] iq_2_2_prd;   
+    logic [`Preg_FL_Width-1:0] iq_2_2_prj;
+    logic [`Preg_FL_Width-1:0] iq_2_2_prk;
+    logic [31:0] iq_2_2_pc;
+    logic [21:0] iq_2_2_op;
+    logic [`FUNC_WIDTH-1:0] iq_2_2_func;
+    logic [31:0] iq_2_2_imm;
+    logic iq_2_2_rdVld;
+    logic [13:0] iq_2_2_robIdx_offset;
+    logic [2:0] iq_2_2_robIdx_qidx;
+    logic iq_2_2_robIdx_high;
+    // logic [5:0] iq_2_2_bdbIdx_offset;
+    // logic [2:0] iq_2_2_bdbIdx_qidx;
+    logic iq_2_2_rjVld;
+    logic iq_2_2_rjRdy;
+    logic iq_2_2_rkVld;
+    logic iq_2_2_rkRdy;
+    logic [2:0] iq_2_2_prjlpv;
+    logic [2:0] iq_2_2_prklpv;
+
+
+    logic iq_2_3_instexi;     //Does the instruction in iq_2_3 exist? 指令是否等待发射
+    logic iq_2_3_valid;     //Is the entry iq_2_3 valid?      指令是否有效
+    logic [`Preg_FL_Width-1:0] iq_2_3_prd;   
+    logic [`Preg_FL_Width-1:0] iq_2_3_prj;
+    logic [`Preg_FL_Width-1:0] iq_2_3_prk;
+    logic [31:0] iq_2_3_pc;
+    logic [21:0] iq_2_3_op;
+    logic [`FUNC_WIDTH-1:0] iq_2_3_func;
+    logic [31:0] iq_2_3_imm;
+    logic iq_2_3_rdVld;
+    logic [13:0] iq_2_3_robIdx_offset;
+    logic [2:0] iq_2_3_robIdx_qidx;
+    logic iq_2_3_robIdx_high;
+    // logic [5:0] iq_2_3_bdbIdx_offset;
+    // logic [2:0] iq_2_3_bdbIdx_qidx;
+    logic iq_2_3_rjVld;
+    logic iq_2_3_rjRdy;
+    logic iq_2_3_rkVld;
+    logic iq_2_3_rkRdy;
+    logic [2:0] iq_2_3_prjlpv;
+    logic [2:0] iq_2_3_prklpv;
+
+    logic iq_2_4_instexi;     //Does the instruction in iq_2_4 exist? 指令是否等待发射
+    logic iq_2_4_valid;     //Is the entry iq_2_4 valid?      指令是否有效
+    logic [`Preg_FL_Width-1:0] iq_2_4_prd;   
+    logic [`Preg_FL_Width-1:0] iq_2_4_prj;
+    logic [`Preg_FL_Width-1:0] iq_2_4_prk;
+    logic [31:0] iq_2_4_pc;
+    logic [21:0] iq_2_4_op;
+    logic [`FUNC_WIDTH-1:0] iq_2_4_func;
+    logic [31:0] iq_2_4_imm;
+    logic iq_2_4_rdVld;
+    logic [13:0] iq_2_4_robIdx_offset;
+    logic [2:0] iq_2_4_robIdx_qidx;
+    logic iq_2_4_robIdx_high;
+    // logic [5:0] iq_2_4_bdbIdx_offset;
+    // logic [2:0] iq_2_4_bdbIdx_qidx;
+    logic iq_2_4_rjVld;
+    logic iq_2_4_rjRdy;
+    logic iq_2_4_rkVld;
+    logic iq_2_4_rkRdy;
+    logic [2:0] iq_2_4_prjlpv;
+    logic [2:0] iq_2_4_prklpv;
+
 
     assign iq_0_rjRdy_enable = alu_enq_0_rjRdy |
                                  wakebus_0_prd == alu_enq_0_prj |
@@ -276,27 +618,7 @@ module IssueQueue(
     assign iq_enq_valid_1 = alu_enq_ready & alu_enq_1_valid;
     assign iq_enq_valid_2 = alu_enq_ready & alu_enq_2_valid;
 
-    logic iq_0_0_instexi;     //Does the instruction in iq_0_0 exist? 指令是否等待发射
-    logic iq_0_0_valid;     //Is the entry iq_0_0 valid?      指令是否有效
-    logic [`Preg_FL_Width-1:0] iq_0_0_prd;   
-    logic [`Preg_FL_Width-1:0] iq_0_0_prj;
-    logic [`Preg_FL_Width-1:0] iq_0_0_prk;
-    logic [31:0] iq_0_0_pc;
-    logic [21:0] iq_0_0_op;
-    logic [`FUNC_WIDTH-1:0] iq_0_0_func;
-    logic [31:0] iq_0_0_imm;
-    logic iq_0_0_rdVld;
-    logic [13:0] iq_0_0_robIdx_offset;
-    logic [2:0] iq_0_0_robIdx_qidx;
-    logic iq_0_0_robIdx_high;
-    // logic [5:0] iq_0_0_bdbIdx_offset;
-    // logic [2:0] iq_0_0_bdbIdx_qidx;
-    logic iq_0_0_rjVld;
-    logic iq_0_0_rjRdy;
-    logic iq_0_0_rkVld;
-    logic iq_0_0_rkRdy;
-    logic [2:0] iq_0_0_prjlpv;
-    logic [2:0] iq_0_0_prklpv;
+
 
     always @ (posedge clock)  begin
       if(reset) begin
@@ -470,27 +792,7 @@ module IssueQueue(
       end
     end
 
-    logic iq_0_1_instexi;     //Does the instruction in iq_0_1 exist? 指令是否等待发射
-    logic iq_0_1_valid;     //Is the entry iq_0_1 valid?      指令是否有效
-    logic [`Preg_FL_Width-1:0] iq_0_1_prd;   
-    logic [`Preg_FL_Width-1:0] iq_0_1_prj;
-    logic [`Preg_FL_Width-1:0] iq_0_1_prk;
-    logic [31:0] iq_0_1_pc;
-    logic [21:0] iq_0_1_op;
-    logic [`FUNC_WIDTH-1:0] iq_0_1_func;
-    logic [31:0] iq_0_1_imm;
-    logic iq_0_1_rdVld;
-    logic [13:0] iq_0_1_robIdx_offset;
-    logic [2:0] iq_0_1_robIdx_qidx;
-    logic iq_0_1_robIdx_high;
-    // logic [5:0] iq_0_1_bdbIdx_offset;
-    // logic [2:0] iq_0_1_bdbIdx_qidx;
-    logic iq_0_1_rjVld;
-    logic iq_0_1_rjRdy;
-    logic iq_0_1_rkVld;
-    logic iq_0_1_rkRdy;
-    logic [2:0] iq_0_1_prjlpv;
-    logic [2:0] iq_0_1_prklpv;
+
 
     always @ (posedge clock)  begin
       if(reset) begin
@@ -665,27 +967,7 @@ module IssueQueue(
       end
     end
 
-    logic iq_0_2_instexi;     //Does the instruction in iq_0_2 exist? 指令是否等待发射
-    logic iq_0_2_valid;     //Is the entry iq_0_2 valid?      指令是否有效
-    logic [`Preg_FL_Width-1:0] iq_0_2_prd;   
-    logic [`Preg_FL_Width-1:0] iq_0_2_prj;
-    logic [`Preg_FL_Width-1:0] iq_0_2_prk;
-    logic [31:0] iq_0_2_pc;
-    logic [21:0] iq_0_2_op;
-    logic [`FUNC_WIDTH-1:0] iq_0_2_func;
-    logic [31:0] iq_0_2_imm;
-    logic iq_0_2_rdVld;
-    logic [13:0] iq_0_2_robIdx_offset;
-    logic [2:0] iq_0_2_robIdx_qidx;
-    logic iq_0_2_robIdx_high;
-    // logic [5:0] iq_0_2_bdbIdx_offset;
-    // logic [2:0] iq_0_2_bdbIdx_qidx;
-    logic iq_0_2_rjVld;
-    logic iq_0_2_rjRdy;
-    logic iq_0_2_rkVld;
-    logic iq_0_2_rkRdy;
-    logic [2:0] iq_0_2_prjlpv;
-    logic [2:0] iq_0_2_prklpv;
+
 
     always @ (posedge clock)  begin
       if(reset)   begin
@@ -860,30 +1142,7 @@ module IssueQueue(
       end
     end
 
-    logic iq_0_3_instexi;     //Does the instruction in iq_0_3 exist? 指令是否等待发射
-    logic iq_0_3_valid;     //Is the entry iq_0_3 valid?      指令是否有效
-    logic [`Preg_FL_Width-1:0] iq_0_3_prd;   
-    logic [`Preg_FL_Width-1:0] iq_0_3_prj;
-    logic [`Preg_FL_Width-1:0] iq_0_3_prk;
-    logic [31:0] iq_0_3_pc;
-    logic [21:0] iq_0_3_op;
-    logic [`FUNC_WIDTH-1:0] iq_0_3_func;
-    logic [31:0] iq_0_3_imm;
-    logic iq_0_3_rdVld;
-    logic [13:0] iq_0_3_robIdx_offset;
-    logic [2:0] iq_0_3_robIdx_qidx;
-    logic iq_0_3_robIdx_high;
-    // logic [5:0] iq_0_3_bdbIdx_offset;
-    // logic [2:0] iq_0_3_bdbIdx_qidx;
-    logic iq_0_3_rjVld;
-    logic iq_0_3_rjRdy;
-    logic iq_0_3_rkVld;
-    logic iq_0_3_rkRdy;
-    logic [2:0] iq_0_3_prjlpv;
-    logic [2:0] iq_0_3_prklpv;
-    logic [4:0] grant_0;
-    logic [4:0] grant_1;
-    logic [4:0] grant_2;
+
 
     always @ (posedge clock) begin
       if(reset)   begin
@@ -1058,27 +1317,7 @@ module IssueQueue(
       end
     end
 
-    logic iq_0_4_instexi;     //Does the instruction in iq_0_4 exist? 指令是否等待发射
-    logic iq_0_4_valid;     //Is the entry iq_0_4
-    logic [`Preg_FL_Width-1:0] iq_0_4_prd;
-    logic [`Preg_FL_Width-1:0] iq_0_4_prj;
-    logic [`Preg_FL_Width-1:0] iq_0_4_prk;
-    logic [31:0] iq_0_4_pc;
-    logic [21:0] iq_0_4_op;
-    logic [`FUNC_WIDTH-1:0] iq_0_4_func;
-    logic [31:0] iq_0_4_imm;
-    logic iq_0_4_rdVld;
-    logic [13:0] iq_0_4_robIdx_offset;
-    logic [2:0] iq_0_4_robIdx_qidx;
-    logic iq_0_4_robIdx_high;
-    // logic [5:0] iq_0_4_bdbIdx_offset;
-    // logic [2:0] iq_0_4_bdbIdx_qidx;
-    logic iq_0_4_rjVld;
-    logic iq_0_4_rjRdy;
-    logic iq_0_4_rkVld;
-    logic iq_0_4_rkRdy;
-    logic [2:0] iq_0_4_prjlpv;
-    logic [2:0] iq_0_4_prklpv;
+
 
     always @ (posedge clock)  begin
       if(reset)   begin
@@ -1254,27 +1493,7 @@ module IssueQueue(
       end
     end
 
-    logic iq_1_0_instexi;     //Does the instruction in iq_1_0 exist? 指令是否等待发射
-    logic iq_1_0_valid;     //Is the entry iq_1_0 valid?      指令是否有效
-    logic [`Preg_FL_Width-1:0] iq_1_0_prd;   
-    logic [`Preg_FL_Width-1:0] iq_1_0_prj;
-    logic [`Preg_FL_Width-1:0] iq_1_0_prk;
-    logic [31:0] iq_1_0_pc;
-    logic [21:0] iq_1_0_op;
-    logic [`FUNC_WIDTH-1:0] iq_1_0_func;
-    logic [31:0] iq_1_0_imm;
-    logic iq_1_0_rdVld;
-    logic [13:0] iq_1_0_robIdx_offset;
-    logic [2:0] iq_1_0_robIdx_qidx;
-    logic iq_1_0_robIdx_high;
-    // logic [5:0] iq_1_0_bdbIdx_offset;
-    // logic [2:0] iq_1_0_bdbIdx_qidx;
-    logic iq_1_0_rjVld;
-    logic iq_1_0_rjRdy;
-    logic iq_1_0_rkVld;
-    logic iq_1_0_rkRdy;
-    logic [2:0] iq_1_0_prjlpv;
-    logic [2:0] iq_1_0_prklpv;
+
 
     always @ (posedge clock)  begin
       if(reset) begin
@@ -1448,27 +1667,7 @@ module IssueQueue(
       end
     end
 
-    logic iq_1_1_instexi;     //Does the instruction in iq_1_1 exist? 指令是否等待发射
-    logic iq_1_1_valid;     //Is the entry iq_1_1 valid?      指令是否有效
-    logic [`Preg_FL_Width-1:0] iq_1_1_prd;   
-    logic [`Preg_FL_Width-1:0] iq_1_1_prj;
-    logic [`Preg_FL_Width-1:0] iq_1_1_prk;
-    logic [31:0] iq_1_1_pc;
-    logic [21:0] iq_1_1_op;
-    logic [`FUNC_WIDTH-1:0] iq_1_1_func;
-    logic [31:0] iq_1_1_imm;
-    logic iq_1_1_rdVld;
-    logic [13:0] iq_1_1_robIdx_offset;
-    logic [2:0] iq_1_1_robIdx_qidx;
-    logic iq_1_1_robIdx_high;
-    // logic [5:0] iq_1_1_bdbIdx_offset;
-    // logic [2:0] iq_1_1_bdbIdx_qidx;
-    logic iq_1_1_rjVld;
-    logic iq_1_1_rjRdy;
-    logic iq_1_1_rkVld;
-    logic iq_1_1_rkRdy;
-    logic [2:0] iq_1_1_prjlpv;
-    logic [2:0] iq_1_1_prklpv;
+    
 
     always @ (posedge clock)  begin
       if(reset) begin
@@ -1644,27 +1843,7 @@ module IssueQueue(
 
 
 
-    logic iq_1_2_instexi;     //Does the instruction in iq_1_2 exist? 指令是否等待发射
-    logic iq_1_2_valid;     //Is the entry iq_1_2 valid?      指令是否有效
-    logic [`Preg_FL_Width-1:0] iq_1_2_prd;   
-    logic [`Preg_FL_Width-1:0] iq_1_2_prj;
-    logic [`Preg_FL_Width-1:0] iq_1_2_prk;
-    logic [31:0] iq_1_2_pc;
-    logic [21:0] iq_1_2_op;
-    logic [`FUNC_WIDTH-1:0] iq_1_2_func;
-    logic [31:0] iq_1_2_imm;
-    logic iq_1_2_rdVld;
-    logic [13:0] iq_1_2_robIdx_offset;
-    logic [2:0] iq_1_2_robIdx_qidx;
-    logic iq_1_2_robIdx_high;
-    // logic [5:0] iq_1_2_bdbIdx_offset;
-    // logic [2:0] iq_1_2_bdbIdx_qidx;
-    logic iq_1_2_rjVld;
-    logic iq_1_2_rjRdy;
-    logic iq_1_2_rkVld;
-    logic iq_1_2_rkRdy;
-    logic [2:0] iq_1_2_prjlpv;
-    logic [2:0] iq_1_2_prklpv;
+
 
     always @ (posedge clock)  begin
       if(reset) begin
@@ -1839,27 +2018,6 @@ module IssueQueue(
       end
     end
 
-    logic iq_1_3_instexi;     //Does the instruction in iq_1_3 exist? 指令是否等待发射
-    logic iq_1_3_valid;     //Is the entry iq_1_3 valid?      指令是否有效
-    logic [`Preg_FL_Width-1:0] iq_1_3_prd;   
-    logic [`Preg_FL_Width-1:0] iq_1_3_prj;
-    logic [`Preg_FL_Width-1:0] iq_1_3_prk;
-    logic [31:0] iq_1_3_pc;
-    logic [21:0] iq_1_3_op;
-    logic [`FUNC_WIDTH-1:0] iq_1_3_func;
-    logic [31:0] iq_1_3_imm;
-    logic iq_1_3_rdVld;
-    logic [13:0] iq_1_3_robIdx_offset;
-    logic [2:0] iq_1_3_robIdx_qidx;
-    logic iq_1_3_robIdx_high;
-    // logic [5:0] iq_1_3_bdbIdx_offset;
-    // logic [2:0] iq_1_3_bdbIdx_qidx;
-    logic iq_1_3_rjVld;
-    logic iq_1_3_rjRdy;
-    logic iq_1_3_rkVld;
-    logic iq_1_3_rkRdy;
-    logic [2:0] iq_1_3_prjlpv;
-    logic [2:0] iq_1_3_prklpv;  
 
     always @ (posedge clock)  begin
       if(reset) begin
@@ -2034,27 +2192,7 @@ module IssueQueue(
       end
     end
 
-    logic iq_1_4_instexi;     //Does the instruction in iq_1_4 exist? 指令是否等待发射
-    logic iq_1_4_valid;     //Is the entry iq_1_4 valid?      指令是否有效
-    logic [`Preg_FL_Width-1:0] iq_1_4_prd;   
-    logic [`Preg_FL_Width-1:0] iq_1_4_prj;
-    logic [`Preg_FL_Width-1:0] iq_1_4_prk;
-    logic [31:0] iq_1_4_pc;
-    logic [21:0] iq_1_4_op;
-    logic [`FUNC_WIDTH-1:0] iq_1_4_func;
-    logic [31:0] iq_1_4_imm;
-    logic iq_1_4_rdVld;
-    logic [13:0] iq_1_4_robIdx_offset;
-    logic [2:0] iq_1_4_robIdx_qidx;
-    logic iq_1_4_robIdx_high;
-    // logic [5:0] iq_1_4_bdbIdx_offset;
-    // logic [2:0] iq_1_4_bdbIdx_qidx;
-    logic iq_1_4_rjVld;
-    logic iq_1_4_rjRdy;
-    logic iq_1_4_rkVld;
-    logic iq_1_4_rkRdy;
-    logic [2:0] iq_1_4_prjlpv;
-    logic [2:0] iq_1_4_prklpv;
+
 
 
     always @ (posedge clock) begin
@@ -2231,27 +2369,7 @@ module IssueQueue(
     end
 
 
-    logic iq_2_0_instexi;     //Does the instruction in iq_2_0 exist? 指令是否等待发射
-    logic iq_2_0_valid;     //Is the entry iq_2_0 valid?      指令是否有效
-    logic [`Preg_FL_Width-1:0] iq_2_0_prd;   
-    logic [`Preg_FL_Width-1:0] iq_2_0_prj;
-    logic [`Preg_FL_Width-1:0] iq_2_0_prk;
-    logic [31:0] iq_2_0_pc;
-    logic [21:0] iq_2_0_op;
-    logic [`FUNC_WIDTH-1:0] iq_2_0_func;
-    logic [31:0] iq_2_0_imm;
-    logic iq_2_0_rdVld;
-    logic [13:0] iq_2_0_robIdx_offset;
-    logic [2:0] iq_2_0_robIdx_qidx;
-    logic iq_2_0_robIdx_high;
-    // logic [5:0] iq_2_0_bdbIdx_offset;
-    // logic [2:0] iq_2_0_bdbIdx_qidx;
-    logic iq_2_0_rjVld;
-    logic iq_2_0_rjRdy;
-    logic iq_2_0_rkVld;
-    logic iq_2_0_rkRdy;
-    logic [2:0] iq_2_0_prjlpv;
-    logic [2:0] iq_2_0_prklpv;
+
 
     always @ (posedge clock) begin
       if(reset) begin
@@ -2426,27 +2544,7 @@ module IssueQueue(
       end
     end
 
-    logic iq_2_1_instexi;     //Does the instruction in iq_2_1 exist? 指令是否等待发射
-    logic iq_2_1_valid;     //Is the entry iq_2_1 valid?      指令是否有效
-    logic [`Preg_FL_Width-1:0] iq_2_1_prd;   
-    logic [`Preg_FL_Width-1:0] iq_2_1_prj;
-    logic [`Preg_FL_Width-1:0] iq_2_1_prk;
-    logic [31:0] iq_2_1_pc;
-    logic [21:0] iq_2_1_op;
-    logic [`FUNC_WIDTH-1:0] iq_2_1_func;
-    logic [31:0] iq_2_1_imm;
-    logic iq_2_1_rdVld;
-    logic [13:0] iq_2_1_robIdx_offset;
-    logic [2:0] iq_2_1_robIdx_qidx;
-    logic iq_2_1_robIdx_high;
-    // logic [5:0] iq_2_1_bdbIdx_offset;
-    // logic [2:0] iq_2_1_bdbIdx_qidx;
-    logic iq_2_1_rjVld;
-    logic iq_2_1_rjRdy;
-    logic iq_2_1_rkVld;
-    logic iq_2_1_rkRdy;
-    logic [2:0] iq_2_1_prjlpv;  
-    logic [2:0] iq_2_1_prklpv;
+
 
     always @ (posedge clock) begin
       if(reset) begin
@@ -2621,27 +2719,7 @@ module IssueQueue(
       end
     end
 
-    logic iq_2_2_instexi;     //Does the instruction in iq_2_2 exist? 指令是否等待发射
-    logic iq_2_2_valid;     //Is the entry iq_2_2 valid?      指令是否有效
-    logic [`Preg_FL_Width-1:0] iq_2_2_prd;   
-    logic [`Preg_FL_Width-1:0] iq_2_2_prj;
-    logic [`Preg_FL_Width-1:0] iq_2_2_prk;
-    logic [31:0] iq_2_2_pc;
-    logic [21:0] iq_2_2_op;
-    logic [`FUNC_WIDTH-1:0] iq_2_2_func;
-    logic [31:0] iq_2_2_imm;
-    logic iq_2_2_rdVld;
-    logic [13:0] iq_2_2_robIdx_offset;
-    logic [2:0] iq_2_2_robIdx_qidx;
-    logic iq_2_2_robIdx_high;
-    // logic [5:0] iq_2_2_bdbIdx_offset;
-    // logic [2:0] iq_2_2_bdbIdx_qidx;
-    logic iq_2_2_rjVld;
-    logic iq_2_2_rjRdy;
-    logic iq_2_2_rkVld;
-    logic iq_2_2_rkRdy;
-    logic [2:0] iq_2_2_prjlpv;
-    logic [2:0] iq_2_2_prklpv;
+   
 
     always @ (posedge clock) begin
       if(reset) begin
@@ -2817,27 +2895,7 @@ module IssueQueue(
     end
 
 
-    logic iq_2_3_instexi;     //Does the instruction in iq_2_3 exist? 指令是否等待发射
-    logic iq_2_3_valid;     //Is the entry iq_2_3 valid?      指令是否有效
-    logic [`Preg_FL_Width-1:0] iq_2_3_prd;   
-    logic [`Preg_FL_Width-1:0] iq_2_3_prj;
-    logic [`Preg_FL_Width-1:0] iq_2_3_prk;
-    logic [31:0] iq_2_3_pc;
-    logic [21:0] iq_2_3_op;
-    logic [`FUNC_WIDTH-1:0] iq_2_3_func;
-    logic [31:0] iq_2_3_imm;
-    logic iq_2_3_rdVld;
-    logic [13:0] iq_2_3_robIdx_offset;
-    logic [2:0] iq_2_3_robIdx_qidx;
-    logic iq_2_3_robIdx_high;
-    // logic [5:0] iq_2_3_bdbIdx_offset;
-    // logic [2:0] iq_2_3_bdbIdx_qidx;
-    logic iq_2_3_rjVld;
-    logic iq_2_3_rjRdy;
-    logic iq_2_3_rkVld;
-    logic iq_2_3_rkRdy;
-    logic [2:0] iq_2_3_prjlpv;
-    logic [2:0] iq_2_3_prklpv;
+
 
     always @ (posedge clock) begin
       if(reset) begin
@@ -3013,27 +3071,7 @@ module IssueQueue(
       end
     end
 
-    logic iq_2_4_instexi;     //Does the instruction in iq_2_4 exist? 指令是否等待发射
-    logic iq_2_4_valid;     //Is the entry iq_2_4 valid?      指令是否有效
-    logic [`Preg_FL_Width-1:0] iq_2_4_prd;   
-    logic [`Preg_FL_Width-1:0] iq_2_4_prj;
-    logic [`Preg_FL_Width-1:0] iq_2_4_prk;
-    logic [31:0] iq_2_4_pc;
-    logic [21:0] iq_2_4_op;
-    logic [`FUNC_WIDTH-1:0] iq_2_4_func;
-    logic [31:0] iq_2_4_imm;
-    logic iq_2_4_rdVld;
-    logic [13:0] iq_2_4_robIdx_offset;
-    logic [2:0] iq_2_4_robIdx_qidx;
-    logic iq_2_4_robIdx_high;
-    // logic [5:0] iq_2_4_bdbIdx_offset;
-    // logic [2:0] iq_2_4_bdbIdx_qidx;
-    logic iq_2_4_rjVld;
-    logic iq_2_4_rjRdy;
-    logic iq_2_4_rkVld;
-    logic iq_2_4_rkRdy;
-    logic [2:0] iq_2_4_prjlpv;
-    logic [2:0] iq_2_4_prklpv;
+    
 
     always @ (posedge clock) begin
       if(reset) begin
