@@ -346,9 +346,9 @@ module fronted_back(
   logic [4:0] rd_select_1;
   logic [4:0] rd_select_2;
 
-  logic [61:0] inst_select_0;
-  logic [61:0] inst_select_1;
-  logic [61:0] inst_select_2;
+  logic [62:0] inst_select_0;
+  logic [62:0] inst_select_1;
+  logic [62:0] inst_select_2;
   logic [31:0] pc_select_0;
   logic [31:0] pc_select_1; 
   logic [31:0] pc_select_2;

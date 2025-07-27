@@ -2,12 +2,12 @@
 
 
 `define Fetch_Queue_Depth 8
-`define Fetch_Queue_Width 112
+`define Fetch_Queue_Width 113
 
 `define Preg_FL_Depth 12
 `define Preg_FL_Width 7
 `define PKG_WIDTH 230
-
+`define cpucfg_op 14'b10_0000_0000_0000
 `define TIME_TID 5'b00000
 `define TIME_TVL 5'b00001
 `define TIME_TVH 5'b00010
