@@ -96,7 +96,7 @@ module dcache #(
   logic valid_buf2_infer, valid_buf2_commit, cacop_en_buf2_commit;
   logic have_flushed;
 
-  assign rdata_valid = valid_buf2_infer & ~miss_infer & ~have_flushed & ~exception_ALE_buf2 & ~handling_index_s2_infer & ~handling_full_s2_infer;
+  assign rdata_valid = valid_buf2_infer & ~miss_infer & ~have_flushed & ~handling_index_s2_infer & ~handling_full_s2_infer;
   assign finish_sb = valid_buf2_commit & ~miss_commit & ~handling_index_s2_commit;
   assign cacop_finish = finish_sb & cacop_en_buf2_commit;
 

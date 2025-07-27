@@ -20,9 +20,9 @@ module icache #(
   output logic [31:0] instr4,
   output logic instr_valid,
   output logic read_willing,
-  output logic [31:0] axi_write_addr,
+  //output logic [31:0] axi_write_addr,
   output logic [31:0] axi_read_addr,
-  output logic [511:0] axi_wdata,
+  //output logic [511:0] axi_wdata,
   //output logic exception_ADEF_buf2,
   output logic handling_cacop,
   output logic miss0,
@@ -45,7 +45,7 @@ module icache #(
   logic [25-$clog2(I_CACHE_LINE_NUM):0] vtag, ptag_buf2;
   logic exception_ADEF, exception_ADEF_buf1;
   logic [127:0] read_data_way0, read_data_way1, chosen_read_data, chosen_read_data_buf2, chosen_read_data_buf2_backup, chosen_read_data_buf2_backup_temp;
-  logic [511:0] line_data_way0, line_data_way1, victim_line_data, victim_line_data_buf2;
+  logic [511:0] line_data_way0, line_data_way1;
   logic [25-$clog2(I_CACHE_LINE_NUM):0] douta_tag_way0, douta_tag_way1;
   logic [1:0] cacop_code_buf1;
   logic cacop_code0_buf1, cacop_code1_buf1, cacop_code2_buf1;
@@ -82,7 +82,7 @@ module icache #(
 
   logic cacop_operate_only_tag, v_table_write_data;
   logic [1:0] data_table_write_en, use_table_write_en, tag_table_write_en, v_table_write_en;
-  logic [25-$clog2(I_CACHE_LINE_NUM):0] tag_table_write_data, victim_tag, victim_tag_buf2;
+  logic [25-$clog2(I_CACHE_LINE_NUM):0] tag_table_write_data;
 
   assign real_hit = index_sel[0] ? (hit_buf2_backup || (ptag_buf1 == ptag_buf2 && index_buf1 == index_buf2)) : hit;
 
@@ -151,14 +151,14 @@ module icache #(
   );
 
   register #(
-    .WIDTH(26+1+128+2+2+512+1+26-$clog2(I_CACHE_LINE_NUM)+1)
+    .WIDTH(26+1+128+2+2+1+1)
   )
   register_2 (
     .clk(clk),
     .rstn(rstn & (~flush | miss)),
     .we(~miss & ~stall),
-    .din({ptag_buf1, index_buf1, exception_ADEF_buf1, index_sel[0] ? chosen_read_data_buf2_backup : chosen_read_data, use_info, offset_buf1, victim_line_data, valid_buf1, victim_tag, uncache}),
-    .dout({ptag_buf2, index_buf2, exception_ADEF_buf2, chosen_read_data_buf2, use_info_buf2, offset_buf2, victim_line_data_buf2, valid_buf2, victim_tag_buf2, uncache_buf2})
+    .din({ptag_buf1, index_buf1, exception_ADEF_buf1, index_sel[0] ? chosen_read_data_buf2_backup : chosen_read_data, use_info, offset_buf1, valid_buf1, uncache}),
+    .dout({ptag_buf2, index_buf2, exception_ADEF_buf2, chosen_read_data_buf2, use_info_buf2, offset_buf2, valid_buf2, uncache_buf2})
   );
 
   register #(
@@ -245,9 +245,7 @@ module icache #(
   assign hit[1] = v[1] && (douta_tag_way1 == ptag_buf1); 
 
   assign chosen_read_data = real_hit[0] ? read_data_way0 : read_data_way1;
-  assign victim_line_data = use_info[0] ? line_data_way1 : line_data_way0;
-  assign victim_tag = use_info[1] ? line_data_way0 : line_data_way1;
-
+  
   logic [127:0] instr_temp, instr_temp_backup;
   logic [511:0] axi_rdata_buf;
 
@@ -277,9 +275,6 @@ module icache #(
   assign instr = index_sel[0] ? instr_temp : chosen_read_data_buf2;
 
   assign axi_read_addr = {ptag_buf2, index_buf2, 6'b0};
-  assign axi_write_addr = {victim_tag_buf2, index_buf2, 6'b0};
-
-  assign axi_wdata = victim_line_data_buf2;
 
   assign instr_valid = valid_buf2 & ~miss & ~have_flushed;
 
