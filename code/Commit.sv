@@ -174,6 +174,8 @@
   input  logic [31:0] dsp_rob_enq_2_bits_imm, //connected
   input  logic [`Preg_FL_Width-1:0] dsp_rob_enq_2_bits_prj, //connected
   input  logic [`Preg_FL_Width-1:0] dsp_rob_enq_2_bits_prk, //connected
+  input logic [31:0] dsp_rob_enq_2_bits_badv, //connected
+  input logic [31:0] dsp_rob_enq_2_bits_inst, //connected
 
   output  logic [13:0]  dsp_rob_enqIdx_0_offset,     //connected
   output  logic  [2:0]  dsp_rob_enqIdx_0_qidx,      //connected

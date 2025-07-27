@@ -401,8 +401,8 @@ Clusterrob  Clusterrob_inst (
     .io_deq_0_hptr(deq_0_hptr),
     .io_deq_0_qidx(deq_0_qidx),
     .io_eptyn(io_eptyn),
-    .io_deq_0_badv(deq_0_bits_badv),
-    .io_deq_0_inst(deq_0_bits_inst),
+    .io_deq_0_bits_badv(deq_0_bits_badv),
+    .io_deq_0_bits_inst(deq_0_bits_inst),
 
     .io_deq_1_ready(deq_1_valid),   //input : allowed to retire
     .io_deq_1_valid(rob_deq_1_valid),
@@ -423,7 +423,7 @@ Clusterrob  Clusterrob_inst (
     // .io_wdata_cmt_1_nxtCmtEn(wen_1_cmt_nxtCmtEn),
     .io_deq_1_hptr(deq_1_hptr),
     .io_deq_1_qidx(deq_1_qidx),
-    .io_deq_1_inst(deq_1_bits_inst),
+    .io_deq_1_bits_inst(deq_1_bits_inst),
     
     .io_widx_0_offset(widx_0_offset),
     .io_widx_0_qidx(widx_0_qidx),
@@ -458,7 +458,7 @@ Clusterrob  Clusterrob_inst (
     .io_wdata_5_complete(wdata_5_complete),
     .io_wdata_5_nxtCmtEn(wdata_5_nxtCmtEn),
     .io_wdata_5_badv(wdata_5_badv),
-    .io_bke_rob_wen_badv(bke_rob_wen_badv)
+    .bke_rob_wen_badv(bke_rob_wen_badv)
   );
 
 endmodule

@@ -169,6 +169,8 @@ module backend(
     output logic cmt_wdata_nxtCmtEn_4,
     output logic cmt_wdata_nxtCmtEn_5,
     output logic [`EXCEPT_WIDTH-1:0] cmt_except_5,
+    output logic [31:0] cmt_badv_5,
+    output logic cmt_badv_wen,
     input logic [`Preg_FL_Width-1:0] cmt_rf_prj_6,
     input logic [`Preg_FL_Width-1:0] cmt_rf_prk_6,
     input logic [`Preg_FL_Width-1:0] cmt_rf_prd_6,
@@ -205,7 +207,9 @@ module backend(
     output logic mem_valid,
     input logic [`EXCEPT_WIDTH-1:0] mem_except,
     input logic st_finish,
-
+    input logic [31:0] badv_in,
+    input logic badv_enable,
+    
     // debug signals
     input logic [`Preg_FL_Width-1:0] debug0_rf_num,
     input logic [`Preg_FL_Width-1:0] debug1_rf_num,
@@ -1993,7 +1997,11 @@ module backend(
     .mem_robIdx_offset(mem_robIdx_offset),
     .mem_robIdx_qidx(mem_robIdx_qidx),
     .mem_islatest(mem_islatest),
-    .fulln(fulln)
+    .fulln(fulln),
+    .cmt_badv_5(cmt_badv_5),
+    .cmt_badv_wen(cmt_badv_wen),
+    .badv_in(badv_in),
+    .badv_enable(badv_enable)
   );
 
   regfile  regfile_inst (

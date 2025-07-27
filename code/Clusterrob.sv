@@ -109,8 +109,8 @@ module Clusterrob(
     output logic [13:0] io_deq_0_hptr,
     output logic [2:0] io_deq_0_qidx,
     output logic io_eptyn,
-    output logic [31:0] io_deq_0_badv,
-    output logic [31:0] io_deq_0_inst,
+    output logic [31:0] io_deq_0_bits_badv,
+    output logic [31:0] io_deq_0_bits_inst,
 
     // rob number 1 signals
     
@@ -133,7 +133,7 @@ module Clusterrob(
     // input logic io_wdata_cmt_1_nxtCmtEn,
     output logic [13:0] io_deq_1_hptr,
     output logic [2:0] io_deq_1_qidx,
-    output logic [31:0] io_deq_1_inst,
+    output logic [31:0] io_deq_1_bits_inst,
 
 
 

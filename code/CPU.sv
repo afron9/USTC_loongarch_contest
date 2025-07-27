@@ -420,6 +420,8 @@ module CPU(
     logic dsp_bke_robIdx_high_1;
     logic dsp_bke_robIdx_high_2;
 
+    logic cmt_badv_wen;
+
     logic [5:0] dsp_bke_bdbIdx_offset_0;
     logic [5:0] dsp_bke_bdbIdx_offset_1;
     logic [5:0] dsp_bke_bdbIdx_offset_2;
@@ -497,6 +499,8 @@ module CPU(
     logic bke_sb_stCmt;
     logic [13:0] bke_deq_st_offset;
     logic [2:0] bke_deq_st_qidx;
+    logic [31:0] badv_in;
+    logic badv_enable;
 
 
     // csr signals
@@ -504,6 +508,8 @@ module CPU(
     logic [31:0] csr_wdata;
     logic csr_wen;
     logic [31:0] csr_rdata;
+    logic badv_wen;
+    logic [31:0] badv_wdata;
 
     // flush signals
     logic dsp_flush;
@@ -587,8 +593,8 @@ module CPU(
     .esubcode_in(esubcode_cmt),
     .era_in(era_cmt),
 
-    .badv_error_in(badv_error_in),
-    .badv_addr_in(badv_addr_in),
+    .badv_error_in(badv_wen),
+    .badv_addr_in(badv_wdata),
     .llbit_set_in(llbit_set),
     
     // .tlbsrch_in(tlbsrch_in),
@@ -1127,6 +1133,8 @@ module CPU(
     .cmt_wdata_nxtCmtEn_4(cmt_wdata_nxtCmtEn_4),
     .cmt_wdata_nxtCmtEn_5(cmt_wdata_nxtCmtEn_5),
     .cmt_except_5(cmt_wdata_except_5),
+    .cmt_badv_5(cmt_badv_5),
+    .cmt_badv_wen(cmt_badv_wen),
     .cmt_rf_prj_6(cmt_rf_prj_6),
     .cmt_rf_prk_6(cmt_rf_prk_6),
     .cmt_rf_prd_6(cmt_rf_prd_6),
@@ -1163,6 +1171,8 @@ module CPU(
     .mem_valid(mem_valid),
     .mem_except(mem_except),
     .st_finish(st_finish),
+    .badv_in(badv_in),
+    .badv_enable(badv_enable),
 
     .debug0_rf_num(fte_rnm_srat_prd_0),
     .debug1_rf_num(fte_rnm_srat_prd_1),
@@ -1248,6 +1258,8 @@ module CPU(
     .bke_rob_wdata_5_complete(cmt_wdata_complete_5),
     .bke_rob_wdata_5_nxtCmtEn(cmt_wdata_nxtCmtEn_5),
     .bke_rob_wdata_5_excep(cmt_wdata_except_5),
+    .bke_rob_wdata_5_badv(cmt_badv_5),
+    .bke_rob_wen_badv(cmt_badv_wen),
 
     // branch signals
     .bke_bdb_ridx_0_offset(rf_bdb_ridx_offset),
@@ -1362,6 +1374,8 @@ module CPU(
     .csr_rdata(csr_rdata),
     .csr_wdata(csr_wdata),
     .csr_wen(csr_wen),
+    .badv_wen(badv_wen),
+    .badv_wdata(badv_wdata),
 
     .deq_0_bits_pc(debug0_wb_pc),
     .deq_1_bits_pc(debug1_wb_pc),
@@ -1377,8 +1391,8 @@ module CPU(
 
   logic refill_enable_d, replace_enable_d, refill_enable_i;
   logic [127:0] axi_rdata_d, axi_wdata_d;
-  logic [511:0] axi_rdata_i, axi_wdata_i;
-  logic [31:0] axi_read_addr_d, axi_write_addr_d, axi_read_addr_i, axi_write_addr_i;
+  logic [511:0] axi_rdata_i;
+  logic [31:0] axi_read_addr_d, axi_write_addr_d, axi_read_addr_i;
   logic read_willing_d, write_willing_d, read_willing_i;
   logic i_arready, d_arready;
   logic [2:0] d_rsize, d_wsize;
@@ -1438,7 +1452,9 @@ module CPU(
     .d_wsize(d_wsize),
     .d_wlen(d_wlen),
     .d_wstrb(d_wstrb),
-    .tag_buf1_infer(vaddr_d)
+    .tag_buf1_infer(vaddr_d),
+    .error_badv_addr(badv_in),
+    .exception_ALE_buf2(badv_enable)
   );
 
   icache # (
@@ -1462,10 +1478,8 @@ icache_inst (
   .instr4(inst_3),
   .instr_valid(r_cache_valid),
   .read_willing(read_willing_i),
-  .axi_write_addr(axi_write_addr_i),
+  //.axi_write_addr(axi_write_addr_i),
   .axi_read_addr(axi_read_addr_i),
-  .axi_wdata(axi_wdata_i),
-  //.exception_ADEF_buf2(),
   .handling_cacop(handling_cacop_i),
   .miss0(icache_miss_0),
   .miss1(icache_miss_1),
