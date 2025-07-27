@@ -219,9 +219,9 @@ module Clusterpredecode(
 
 
 
-    assign r_cache_valid_0 = r_cache_valid && !miss && !flush &&((pc[3:0] == 4'b0000));
-    assign r_cache_valid_1 = r_cache_valid && !miss && !flush &&((pc[3:0] == 4'b0000) || (pc[3:0] == 4'b0100) ); 
-    assign r_cache_valid_2 = r_cache_valid && !miss && !flush &&((pc[3:0] == 4'b0000) || (pc[3:0] == 4'b0100) || (pc[3:0] == 4'b1000));
+    assign r_cache_valid_0 = r_cache_valid && !miss && !flush &&((pc[3:2] == 4'b00));
+    assign r_cache_valid_1 = r_cache_valid && !miss && !flush &&((pc[3:2] == 4'b00) || (pc[3:2] == 4'b01)); 
+    assign r_cache_valid_2 = r_cache_valid && !miss && !flush &&((pc[3:2] == 4'b00) || (pc[3:2] == 4'b01) || (pc[3:2] == 4'b10));
     assign r_cache_valid_3 = r_cache_valid && !miss && !flush;
 
     assign enq_valid_pre_0 = inst_valid_0 ;
@@ -240,8 +240,18 @@ module Clusterpredecode(
 
     assign stall_fq = !enq_ready && (enq_valid_0 | enq_valid_1 | enq_valid_2 | enq_valid_3);
 
+    logic [31:0] pc_0_T;
+    logic [31:0] pc_1_T;
+    logic [31:0] pc_2_T;
+    logic [31:0] pc_3_T;
+
+    assign pc_0_T = {pc[31:4], 2'b00, pc[1:0]};
+    assign pc_1_T = {pc[31:4], 2'b01, pc[1:0]};
+    assign pc_2_T = {pc[31:4], 2'b10, pc[1:0]};
+    assign pc_3_T = {pc[31:4], 2'b11, pc[1:0]};
+
     predecode  predecode_inst_0 (
-        .pc({pc[31:4], 4'b0000}), // pc
+        .pc(pc_0_T), // pc
         .inst(inst_0),
         .r_cache_valid(r_cache_valid_0),
         .msg(pre_data_0),
@@ -251,7 +261,7 @@ module Clusterpredecode(
       );
 
       predecode  predecode_inst_1 (
-        .pc({pc[31:4], 4'b0100}), // pc + 4
+        .pc(pc_1_T), // pc + 4
         .inst(inst_1),
         .r_cache_valid(r_cache_valid_1),
         .msg(pre_data_1),
@@ -261,7 +271,7 @@ module Clusterpredecode(
       );
 
       predecode  predecode_inst_2 (
-    .pc({pc[31:4],4'b1000}),      //pc + 8
+    .pc(pc_2_T),      //pc + 8
     .inst(inst_2),
     .r_cache_valid(r_cache_valid_2),
     .msg(pre_data_2),
@@ -271,7 +281,7 @@ module Clusterpredecode(
   );
 
   predecode  predecode_inst_3 (
-    .pc({pc[31:4],4'b1100}),  //pc + 12
+    .pc(pc_3_T),  //pc + 12
     .inst(inst_3),
     .r_cache_valid(r_cache_valid_3),
     .msg(pre_data_3),

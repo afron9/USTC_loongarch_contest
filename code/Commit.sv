@@ -568,9 +568,9 @@ end
 
 // free List signals
 assign fte_rnm_fList_enq_0_valid = deq_0_valid & deq_0_bits_rdVld;
-assign fte_rnm_fList_enq_0_bits = deq_0_bits_pprd;
+assign fte_rnm_fList_enq_0_bits = deq_0_bits_pprd & {`Preg_FL_Width{~fault_jumpEn_0}} | deq_0_bits_prd & {`Preg_FL_Width{fault_jumpEn_0}}; // if fault_jumpEn_0, then the pprd is not valid, so we set it to 0
 assign fte_rnm_fList_enq_1_valid = deq_1_valid & deq_1_bits_rdVld;
-assign fte_rnm_fList_enq_1_bits = deq_1_bits_pprd;
+assign fte_rnm_fList_enq_1_bits = deq_1_bits_pprd & {`Preg_FL_Width{~fault_jumpEn_1}} | deq_1_bits_prd & {`Preg_FL_Width{fault_jumpEn_1}}; // if fault_jumpEn_1, then the pprd is not valid, so we set it to 0
 
 // signals related to RAT
 assign fte_rnm_srat_rdVld_0 = deq_0_valid & deq_0_bits_rdVld & ~fault_jumpEn_0;

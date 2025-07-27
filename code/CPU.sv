@@ -501,6 +501,7 @@ module CPU(
     logic [2:0] bke_deq_st_qidx;
     logic [31:0] badv_in;
     logic badv_enable;
+    logic [31:0] cmt_badv_5;
 
 
     // csr signals

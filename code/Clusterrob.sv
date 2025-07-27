@@ -459,6 +459,9 @@ module Clusterrob(
     logic [31:0] fifo_2_ptr_0_enq_inst;
     logic [31:0] fifo_2_ptr_1_enq_inst;
     logic [31:0] fifo_2_ptr_2_enq_inst;
+    logic [31:0] fifo_2_ptr_0_enq_badv;
+    logic [31:0] fifo_2_ptr_1_enq_badv;
+    logic [31:0] fifo_2_ptr_2_enq_badv;
 
     logic [13:0] enqIdx_0_offset_0;
     logic [13:0] enqIdx_0_offset_1;
