@@ -71,6 +71,7 @@ module Clusterarbitration_mul(
     input logic [2:0] robIdx_qidx_8,
     input logic robIdx_high_8,
     input logic div_ready,
+    input logic fulln,
 
     output logic [8:0] select_item_idxOH,
     output logic [8:0] grant,
@@ -128,13 +129,14 @@ module Clusterarbitration_mul(
         ? {robIdx_high_0, robIdx_offset_0, robIdx_qidx_0}
         : {robIdx_high_1, robIdx_offset_1, robIdx_qidx_1};
  
-    assign temp_2_3 = req_2 & (~vld_0_1 | robIdx_high_2 ^ robIdx_high_3
+    assign temp_2_3 = req_2 & (~req_3 | robIdx_high_2 ^ robIdx_high_3
                               ^ {robIdx_offset_2, robIdx_qidx_2} < {robIdx_offset_3, robIdx_qidx_3});
     assign vld_2_3 = temp_2_3 ? req_2 : req_3;
     assign select_2_3 = temp_2_3 ? {6'h0, req_2, 2'h0} : {5'h0, req_3, 3'h0};
     assign age_2_3 = temp_2_3
         ? {robIdx_high_2, robIdx_offset_2, robIdx_qidx_2}
         : {robIdx_high_3, robIdx_offset_3, robIdx_qidx_3};
+
     assign temp_4_5 = req_4 & (~req_5 | robIdx_high_5 ^ robIdx_high_4
                               ^ {robIdx_offset_4, robIdx_qidx_4} < {robIdx_offset_5, robIdx_qidx_5});
     assign vld_4_5 = temp_4_5 ? req_4 : req_5;
@@ -142,6 +144,7 @@ module Clusterarbitration_mul(
     assign age_4_5 = temp_4_5 
         ? {robIdx_high_4, robIdx_offset_4, robIdx_qidx_4}
         : {robIdx_high_5, robIdx_offset_5, robIdx_qidx_5};
+        
     assign temp_6_7_8 = req_6 & (~vld_7_8 | robIdx_high_6 ^ age_7_8[17]
                               ^ {robIdx_offset_6, robIdx_qidx_6} < age_7_8[16:0]);
     assign vld_6_7_8 = temp_6_7_8 ? req_6 : vld_7_8;
@@ -189,7 +192,7 @@ module Clusterarbitration_mul(
     always @(posedge clock) begin
         if (reset || flush) begin
             grant <= 9'h0;
-        end else begin
+        end else if(fulln) begin
             grant <= select_item_idxOH;
         end
     end
@@ -201,7 +204,7 @@ module Clusterarbitration_mul(
         else if(div_ready) begin
             grant_div <= 1'b0;
         end
-        else begin
+        else if(fulln) begin
             grant_div <= grant_isdiv_next | grant_div;
         end
     end

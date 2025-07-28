@@ -78,14 +78,15 @@ module dcache #(
 );
 
   logic miss_infer, miss_commit;
-  logic fake_miss_infer, fake_miss_commit;
+  logic fake_miss1_infer, fake_miss1_commit;
   logic surface_miss_infer;
+  logic handling_index_s2_infer, handling_index_s2_commit, former_handling_index_s2_infer, former_handling_index_s2_commit;
 
   assign surface_miss_infer0 = surface_miss_infer;
   assign surface_miss_infer1 = surface_miss_infer;
 
-  assign surface_miss_infer = miss_infer | fake_miss_infer;
-  assign surface_miss_commit = miss_commit | fake_miss_commit;
+  assign surface_miss_infer = miss_infer | fake_miss1_infer;
+  assign surface_miss_commit = miss_commit | fake_miss1_commit;
 
   logic uncache_load_is_latest_buf1, uncache_load_is_latest_buf2;
   logic [2:0] rob_idx_buf1_in, rob_idx_buf2_in;
@@ -224,7 +225,6 @@ module dcache #(
   logic former_miss_commit;
   logic able_complement_uncache_load;
   logic able_complement_cacop;
-  logic handling_index_s2_infer, handling_index_s2_commit, former_handling_index_s2_infer, former_handling_index_s2_commit;
 
   assign able_complement_cacop = empty_of_not_finish;
 
@@ -245,7 +245,7 @@ module dcache #(
     .index_sel(index_sel_infer),
     .index_sel_for_read(index_sel_for_read_infer),
     .bram_enable(bram_enable_infer),
-    .fake_miss(fake_miss_infer),
+    .fake_miss1(fake_miss1_infer),
     .clear_dirty(clear_dirty_infer),
     .handling_index_s2(handling_index_s2_infer),
     .former_handling_index_s2(former_handling_index_s2_infer)
@@ -269,7 +269,7 @@ module dcache #(
     .index_sel(index_sel_commit),
     .index_sel_for_read(index_sel_for_read_commit),
     .bram_enable(bram_enable_commit),
-    .fake_miss(fake_miss_commit),
+    .fake_miss1(fake_miss1_commit),
     .clear_dirty(clear_dirty_commit),
     .handling_index_s2(handling_index_s2_commit),
     .former_handling_index_s2(former_handling_index_s2_commit)
@@ -283,8 +283,8 @@ module dcache #(
 
   assign replay_uncache_load = valid_buf2_infer & ~uncache_load_is_latest_buf2 & uncache_buf2_infer;
 
-  assign miss_next_infer = (~(|hit_infer) | (uncache_buf1_infer & ~uncache_load_is_latest_buf1)) & valid_buf1_infer & ~exception_ALE_buf1;
-  assign miss_next_commit = (~(|hit_commit) | uncache_buf1_commit | (cacop_en_buf1_commit & (cacop_code1_buf1 & cacop_code1_dirty | (cacop_code2_buf1 & cacop_code2_dirty)))) & valid_buf1_commit & ~invalid_sc_w_buf1_commit;
+  assign miss_next_infer = (~(|hit_infer) | (uncache_buf1_infer & ~uncache_load_is_latest_buf1)) & valid_buf1_infer & ~exception_ALE_buf1 & ~fake_miss1_infer;
+  assign miss_next_commit = (~(|hit_commit) | uncache_buf1_commit | (cacop_en_buf1_commit & (cacop_code1_buf1 & cacop_code1_dirty | (cacop_code2_buf1 & cacop_code2_dirty)))) & valid_buf1_commit & ~invalid_sc_w_buf1_commit & ~fake_miss1_commit;
 
   always @(posedge clk) begin
     if (! rstn | flush) able_complement_uncache_load <= empty_of_commit;
@@ -312,7 +312,7 @@ module dcache #(
   request_buffer_1_infer (
     .clk(clk),
     .rstn(rstn & ~flush),
-    .we(~surface_miss_infer),
+    .we(~(miss_infer | fake_miss1_infer)),
     .din({valid_infer, index_infer, offset_infer, tag_infer, byte_offset_infer, load_type_infer, 
           wdata_sb, sign_extend_infer, valid_sb, strb_sb, cacop_en_sb, cacop_code_sb, invalid_sc_w_infer,
           uncache_load_is_latest, rob_idx_in, rob_offset_in, exception_ALE}),
@@ -328,7 +328,7 @@ module dcache #(
   request_buffer_1_commit (
     .clk(clk),
     .rstn(rstn & ~flush),
-    .we(~surface_miss_commit),
+    .we(~(miss_commit | fake_miss1_commit)),
     .din({invalid_sc_w_commit, valid_commit, index_commit, offset_commit, tag_commit, wdata, strb_commit, cacop_en_commit, byte_offset_commit, cacop_code, uncache_commit}),
     .dout({invalid_sc_w_buf1_commit, valid_buf1_commit, index_buf1_commit, offset_buf1_commit, tag_buf1_commit, wdata_buf1_commit, strb_buf1_commit, cacop_en_buf1_commit, byte_offset_buf1_commit, cacop_code_buf1, uncache_buf1_commit})
   );
@@ -340,7 +340,7 @@ module dcache #(
   request_buffer_2_infer (
     .clk(clk),
     .rstn(rstn & (~flush | miss_infer)),
-    .we(~surface_miss_infer),
+    .we(~(miss_infer | fake_miss1_infer)),
     .din({ptag_buf1_infer, index_buf1_infer, offset_buf1_infer, uncache_buf1_infer, use_table_data_infer, wdata_buf1_sb,
           byte_offset_buf1_infer, load_type_buf1_infer, sign_extend_buf1_infer, dirty_table_read_data_infer, valid_buf1_infer, 
           valid_buf1_sb, strb_buf1_sb, cacop_en_buf1_sb, cacop_code_buf1_sb, invalid_sc_w_buf1_infer, uncache_load_is_latest_buf1, 
@@ -357,12 +357,23 @@ module dcache #(
   request_buffer_2_commit (
     .clk(clk),
     .rstn(rstn & (~flush | (miss_commit))),
-    .we(~surface_miss_commit),
-    .din({tag_buf1_commit, index_buf1_commit, wdata_buf1_commit, strb_buf1_commit, uncache_buf1_commit, byte_offset_buf1_commit,
+    .we(~(miss_commit | fake_miss1_commit)),
+    .din({tag_buf1_commit, index_buf1_commit, wdata_buf1_commit, strb_buf1_commit, uncache_buf1_commit ,byte_offset_buf1_commit,
           use_table_data_commit, valid_buf1_commit, cacop_en_buf1_commit, offset_buf1_commit, dirty_table_read_data_commit}),
-    .dout({tag_buf2_commit, index_buf2_commit, wdata_buf2_commit, strb_buf2_commit, uncache_buf2_commit, byte_offset_buf2_commit,
+    .dout({tag_buf2_commit, index_buf2_commit, wdata_buf2_commit, strb_buf2_commit, uncache_buf2_commit ,byte_offset_buf2_commit,
           use_table_data_buf2_commit, valid_buf2_commit, cacop_en_buf2_commit, offset_buf2_commit, dirty_table_read_data_buf2_commit})
   );
+
+  // register # (
+  //   .WIDTH(1)
+  // )
+  // request_buffer_2_commit_1 (
+  //   .clk(clk),
+  //   .rstn(rstn & (~flush | (miss_commit))),
+  //   .we(~miss_commit),
+  //   .din(uncache_buf1_commit),
+  //   .dout(uncache_buf2_commit)
+  // );
 
   logic [$clog2(D_CACHE_LINE_NUM)-1:0] index_sel_value_tag_commit_temp;
 
@@ -448,9 +459,9 @@ module dcache #(
   end
 
   always @(posedge clk) begin
-    if (~former_miss_commit) victim_data_commit <= use_table_data_buf2_commit[0] ? read_data_way1_buf2_commit : read_data_way0_buf2_commit;
+    if (~former_miss_commit) victim_data_commit <= uncache_buf2_commit ? wdata_buf2_commit : (use_table_data_buf2_commit[0] ? read_data_way1_buf2_commit : read_data_way0_buf2_commit);
 
-    if (~miss_commit) victim_tag_commit <= use_table_data_buf2_commit[1] ? read_tag_way0_buf2_commit : read_tag_way1_buf2_commit;
+    if (~miss_commit) victim_tag_commit <= uncache_buf2_commit ? tag_buf2_commit : (use_table_data_buf2_commit[1] ? read_tag_way0_buf2_commit : read_tag_way1_buf2_commit);
 
     if (~miss_infer) begin
       victim_data_infer <= use_table_data_buf2_infer[0] ? read_data_way0_buf2_infer : read_data_way1_buf2_infer;

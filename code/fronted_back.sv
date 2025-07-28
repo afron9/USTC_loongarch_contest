@@ -34,8 +34,8 @@ module fronted_back(
   input logic [31:0] inst_1,    //input 2nd instruction
   input logic [31:0] inst_2,    //input 3rd instruction
   input logic [31:0] inst_3,    //input 4th instruction
-  output logic flush_pre,       //output flush instructions before Icache
-  output logic [31:0] pre_dest, //output branch destination found in predecode
+  output logic flush_pre,        //output flush instructions before Icache
+  output logic [31:0] pre_dest,  //output branch destination found in predecode
   output logic stall_fq,         //output fetch instructions again
 
   // signals related to dispatch
@@ -100,6 +100,10 @@ module fronted_back(
   output logic [31:0] io_badv_1,
   output logic [31:0] io_badv_2,
 
+  output logic [31:0] io_inst_0,
+  output logic [31:0] io_inst_1,
+  output logic [31:0] io_inst_2,
+
   output logic io_deq_valid_0,
   output logic io_deq_valid_1,
   output logic io_deq_valid_2,
@@ -124,6 +128,11 @@ module fronted_back(
   input logic cmt_srat_flush,          //input flush signal
   input logic cmt_fl_flush,
   input logic cmt_fq_flush            //input flush signal for fetch queue
+
+      `ifdef DIFFTEST_EN
+    ,
+    output logic [6:0]reg_logic[0:31]
+    `endif
     );
 
     // predecode
@@ -174,18 +183,16 @@ module fronted_back(
     logic [`Preg_FL_Width-1:0] fl_deq_bits_0;   //output Preg 0
     logic [`Preg_FL_Width-1:0] fl_deq_bits_1;   //output Preg 1
     logic [`Preg_FL_Width-1:0] fl_deq_bits_2;   //output Preg 2
-    logic fl_deq_valid_0;     //output free list 0 not empty
-    logic fl_deq_valid_1;     //output free list 1 not empty
-    logic fl_deq_valid_2;     //output free list 2 not empty
+    logic fl_deq_valid;     //output free list not empty
     logic fl_0_ok;
     logic fl_1_ok;
     logic fl_2_ok;
     logic fl_deq_ready_0;
     logic fl_deq_ready_1;
     logic fl_deq_ready_2;
-    logic fl_enq_ready_0;
-    logic fl_enq_ready_1;
-    logic fl_enq_ready_2;
+    // logic fl_enq_ready_0;
+    // logic fl_enq_ready_1;
+    // logic fl_enq_ready_2;
     logic freelist_enq_valid_0;
     logic freelist_enq_valid_1;
     logic freelist_enq_valid_2;
@@ -195,6 +202,15 @@ module fronted_back(
     logic [1:0] counter;
     logic [2:0] enq_Ptr_0;
     logic [2:0] enq_Ptr_1;
+    logic [2:0] commit_Ptr_0;
+    logic [2:0] commit_Ptr_1;
+    logic [2:0] commit_Ptr_2;
+    logic [2:0] casez_tmp;
+    logic [2:0] casez_tmp_0;
+   
+    logic [2:0] casez_tmp_1;
+    logic [2:0] casez_tmp_2;
+    logic [2:0] casez_tmp_3;
 
 
  
@@ -233,6 +249,8 @@ module fronted_back(
   logic [21:0] op_1;
   logic [21:0] op_2;
 
+  assign stall_fq = ~enq_ready;
+
     Clusterpredecode  Clusterpredecode_inst (
       .clock(clock),
       .reset(reset),
@@ -256,8 +274,7 @@ module fronted_back(
       .enq_valid_0(enq_valid_0),        //output 1st instruction valid yes
       .enq_valid_1(enq_valid_1),        //output 2nd instruction valid yes
       .enq_valid_2(enq_valid_2),        //output 3rd instruction valid yes
-      .enq_valid_3(enq_valid_3),        //output 4th instruction valid yes
-      .stall_fq(stall_fq)               //output fetch instructions again yes
+      .enq_valid_3(enq_valid_3)        //output 4th instruction valid yes
     );
 
     // fq_data 
@@ -329,9 +346,9 @@ module fronted_back(
   logic [4:0] rd_select_1;
   logic [4:0] rd_select_2;
 
-  logic [61:0] inst_select_0;
-  logic [61:0] inst_select_1;
-  logic [61:0] inst_select_2;
+  logic [62:0] inst_select_0;
+  logic [62:0] inst_select_1;
+  logic [62:0] inst_select_2;
   logic [31:0] pc_select_0;
   logic [31:0] pc_select_1; 
   logic [31:0] pc_select_2;
@@ -417,13 +434,13 @@ module fronted_back(
   assign rj_select_1 = deq_bits_1[17:13];
   assign rj_select_2 = deq_bits_2[17:13];
 
-  assign inst_select_0 = deq_bits_0[79:18];
-  assign inst_select_1 = deq_bits_1[79:18];
-  assign inst_select_2 = deq_bits_2[79:18];
+  assign inst_select_0 = deq_bits_0[80:18];
+  assign inst_select_1 = deq_bits_1[80:18];
+  assign inst_select_2 = deq_bits_2[80:18];
 
-  assign pc_select_0 = deq_bits_0[111:80];
-  assign pc_select_1 = deq_bits_1[111:80];
-  assign pc_select_2 = deq_bits_2[111:80];
+  assign pc_select_0 = deq_bits_0[112:81];
+  assign pc_select_1 = deq_bits_1[112:81];
+  assign pc_select_2 = deq_bits_2[112:81];
 
   assign io_pc_0 = pc_select_0;
   assign io_pc_1 = pc_select_1;
@@ -518,9 +535,9 @@ module fronted_back(
 
  
 
- assign fl_0_ok = (fl_rdVld_select_0 & fl_deq_valid_0) | ~fl_rdVld_select_0;
- assign fl_1_ok = (fl_rdVld_select_1 & fl_deq_valid_1) | ~fl_rdVld_select_1;
- assign fl_2_ok = (fl_rdVld_select_2 & fl_deq_valid_2) | ~fl_rdVld_select_2;
+ assign fl_0_ok = (fl_rdVld_select_0 & fl_deq_valid) | ~fl_rdVld_select_0;
+ assign fl_1_ok = (fl_rdVld_select_1 & fl_deq_valid) | ~fl_rdVld_select_1;
+ assign fl_2_ok = (fl_rdVld_select_2 & fl_deq_valid) | ~fl_rdVld_select_2;
  assign fl_ok = fl_0_ok & fl_1_ok & fl_2_ok;
  assign deq_ready = fl_ok & ~dis_stall;
 
@@ -545,20 +562,24 @@ module fronted_back(
     .fl_enq_bits_0(freelist_enq_bits_0),    //input: Old Preg 0     yes
     .fl_enq_bits_1(freelist_enq_bits_1),    //input: Old Preg 1     yes
     .fl_enq_bits_2(freelist_enq_bits_2),    //input: Old Preg 2     yes
-    .fl_enq_ready_0(fl_enq_ready_0),  //output not full       yes
-    .fl_enq_ready_1(fl_enq_ready_1),  //output not full       yes
-    .fl_enq_ready_2(fl_enq_ready_2),  //output not full       yes
+    // .fl_enq_ready_0(fl_enq_ready_0),  //output not full       yes
+    // .fl_enq_ready_1(fl_enq_ready_1),  //output not full       yes
+    // .fl_enq_ready_2(fl_enq_ready_2),  //output not full       yes
     
     // deq signals
     .fl_deq_bits_0(fl_deq_bits_0),    //output New Preg 0
     .fl_deq_bits_1(fl_deq_bits_1),    //output New Preg 1
     .fl_deq_bits_2(fl_deq_bits_2),    //output New Preg 2
-    .fl_deq_valid_0(fl_deq_valid_0),  //output free list 0 not empty  
-    .fl_deq_valid_1(fl_deq_valid_1),  //output free list 1 not empty  
-    .fl_deq_valid_2(fl_deq_valid_2),   // output free list 2 not empty 
+    // .fl_deq_valid_0(fl_deq_valid_0),  //output free list 0 not empty  
+    // .fl_deq_valid_1(fl_deq_valid_1),  //output free list 1 not empty  
+    // .fl_deq_valid_2(fl_deq_valid_2),   // output free list 2 not empty 
+    .fl_deq_valid(fl_deq_valid),
     .fl_deq_ready_0(fl_deq_ready_0),   // input apply for new preg 0 yes
     .fl_deq_ready_1(fl_deq_ready_1),   // input apply for new preg 1 yes
-    .fl_deq_ready_2(fl_deq_ready_2)    // input apply for new preg 2 yes
+    .fl_deq_ready_2(fl_deq_ready_2),    // input apply for new preg 2 yes
+    .commit_Ptr_0(commit_Ptr_0),  //input commit pointer 0
+    .commit_Ptr_1(commit_Ptr_1),  //input commit pointer 1
+    .commit_Ptr_2(commit_Ptr_2)   //input commit pointer 2
   );
 
 
@@ -608,6 +629,11 @@ module fronted_back(
     .cmt_prd_0(cmt_prd_0),    //yes
     .cmt_prd_1(cmt_prd_1),    //yes
     .cmt_flush(cmt_srat_flush) //yes
+
+    `ifdef DIFFTEST_EN
+    ,
+    .reg_logic(reg_logic)
+    `endif
   );
 
   
@@ -655,8 +681,7 @@ module fronted_back(
   assign counter = {fl_enq_valid_0  & fl_enq_valid_1 ,
                     fl_enq_valid_0 | fl_enq_valid_1 }; 
 
- logic [2:0] casez_tmp;
- logic [2:0] casez_tmp_0;
+
 
 
  always @ (*) begin
@@ -668,7 +693,7 @@ module fronted_back(
     casez_tmp = {enq_Ptr_0[1],enq_Ptr_0[0],enq_Ptr_0[2]};
   end
   2'b11: begin
-    casez_tmp = {enq_Ptr_0[2],enq_Ptr_0[1:0]};
+    casez_tmp = {enq_Ptr_0[0],enq_Ptr_0[2:1]};
   end
   default: begin
     casez_tmp = enq_Ptr_0;
@@ -685,7 +710,7 @@ module fronted_back(
     casez_tmp_0 = {enq_Ptr_1[1],enq_Ptr_1[0],enq_Ptr_1[2]};
   end
   2'b11: begin
-    casez_tmp_0 = {enq_Ptr_1[2],enq_Ptr_1[1:0]};
+    casez_tmp_0 = {enq_Ptr_1[0],enq_Ptr_1[2:1]};
   end
   default: begin
     casez_tmp_0 = enq_Ptr_1;
@@ -693,29 +718,78 @@ module fronted_back(
   endcase
  end
 
-  
+ always @ (*) begin
+  casez(counter)
+  2'b00: begin
+    casez_tmp_1 = commit_Ptr_0;
+  end
+  2'b01:begin
+    casez_tmp_1 = {commit_Ptr_0[1],commit_Ptr_0[0],commit_Ptr_0[2]};
+  end
+  2'b11: begin
+    casez_tmp_1 = {commit_Ptr_0[0],commit_Ptr_0[2:1]};
+  end
+  default: begin
+    casez_tmp_1 = commit_Ptr_0;
+  end
+  endcase
+ end
+
+ always @ (*) begin
+  casez(counter)
+  2'b00: begin
+    casez_tmp_2 = commit_Ptr_1;
+  end
+  2'b01: begin
+    casez_tmp_2 = {commit_Ptr_1[1],commit_Ptr_1[0],commit_Ptr_1[2]};
+  end
+  2'b11: begin
+    casez_tmp_2 = {commit_Ptr_1[0],commit_Ptr_1[2:1]};
+  end
+  default: begin
+    casez_tmp_2 = commit_Ptr_1;
+  end
+  endcase
+ end
+
+  always @ (*) begin
+  casez(counter)
+  2'b00: begin
+    casez_tmp_3 = commit_Ptr_2;
+  end
+  2'b01: begin
+    casez_tmp_3 = {commit_Ptr_2[1],commit_Ptr_2[0],commit_Ptr_2[2]};
+  end
+  2'b11: begin
+    casez_tmp_3 = {commit_Ptr_2[0],commit_Ptr_2[2:1]};
+  end
+  default: begin
+    casez_tmp_3 = commit_Ptr_2;
+  end
+  endcase
+  end
+
 
   always @ (posedge clock) begin
     if(reset) begin
       enq_Ptr_0 <= 3'b001;
       enq_Ptr_1 <= 3'b010;
-
-    end
-    else if(cmt_fl_flush) begin
-      enq_Ptr_0 <= 3'b001;
-      enq_Ptr_1 <= 3'b010;
-
+      commit_Ptr_0 <= 3'b001;
+      commit_Ptr_1 <= 3'b010;
+      commit_Ptr_2 <= 3'b100;
     end
     else begin
       enq_Ptr_0 <= casez_tmp;
       enq_Ptr_1 <= casez_tmp_0;
-
+      commit_Ptr_0 <= casez_tmp_1;
+      commit_Ptr_1 <= casez_tmp_2;
+      commit_Ptr_2 <= casez_tmp_3;
     end  
   end
 
-  assign freelist_enq_valid_0 = fl_enq_valid_0 & enq_Ptr_0[0] | fl_enq_valid_0 & enq_Ptr_1[0];
-  assign freelist_enq_valid_1 = fl_enq_valid_1 & enq_Ptr_0[1] | fl_enq_valid_1 & enq_Ptr_1[1];
-  assign freelist_enq_valid_2 = fl_enq_valid_1 & enq_Ptr_0[2] | fl_enq_valid_1 & enq_Ptr_1[2];
+  assign freelist_enq_valid_0 = fl_enq_valid_0 & enq_Ptr_0[0] | fl_enq_valid_1 & enq_Ptr_1[0];
+  assign freelist_enq_valid_1 = fl_enq_valid_0 & enq_Ptr_0[1] | fl_enq_valid_1 & enq_Ptr_1[1];
+  assign freelist_enq_valid_2 = fl_enq_valid_0 & enq_Ptr_0[2] | fl_enq_valid_1 & enq_Ptr_1[2];
 
   assign freelist_enq_bits_0 = fl_enq_bits_0 & {`Preg_FL_Width{enq_Ptr_0[0]}} |
                                fl_enq_bits_1 & {`Preg_FL_Width{enq_Ptr_1[0]}};
@@ -727,4 +801,8 @@ module fronted_back(
   assign io_badv_0 = badv_0;
   assign io_badv_1 = badv_1;
   assign io_badv_2 = badv_2;
+
+  assign io_inst_0 = inst_select_0;
+  assign io_inst_1 = inst_select_1;
+  assign io_inst_2 = inst_select_2;
 endmodule

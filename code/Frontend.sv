@@ -111,6 +111,10 @@ output logic [31:0] io_badv_0,
 output logic [31:0] io_badv_1,
 output logic [31:0] io_badv_2,
 
+output logic [31:0] io_inst_0,
+output logic [31:0] io_inst_1,
+output logic [31:0] io_inst_2,
+
 output logic io_deq_valid_0_select,
 output logic io_deq_valid_1_select,
 output logic io_deq_valid_2_select,
@@ -131,6 +135,11 @@ input logic [`Preg_FL_Width-1:0] cmt_prd_1,
 input logic cmt_srat_flush,
 input logic cmt_fl_flush,
 input logic cmt_fq_flush
+
+    `ifdef DIFFTEST_EN
+    ,
+    output logic [6:0]reg_logic[0:31]
+    `endif
 
 
     );
@@ -243,6 +252,10 @@ input logic cmt_fq_flush
     .io_badv_1(io_badv_1),
     .io_badv_2(io_badv_2),
 
+    .io_inst_0(io_inst_0),
+    .io_inst_1(io_inst_1),
+    .io_inst_2(io_inst_2),
+
 
     .io_deq_valid_0(io_deq_valid_0_select),
     .io_deq_valid_1(io_deq_valid_1_select),
@@ -266,6 +279,11 @@ input logic cmt_fq_flush
     .cmt_srat_flush(cmt_srat_flush),              //input
     .cmt_fl_flush(cmt_fl_flush),
     .cmt_fq_flush(cmt_fq_flush)
+
+    `ifdef DIFFTEST_EN
+    ,
+    .reg_logic(reg_logic)
+    `endif
   );
 
   npc # (

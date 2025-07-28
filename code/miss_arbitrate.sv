@@ -52,8 +52,8 @@ always @(posedge clk) begin
   else write_cs <= write_ns;
 end
 
-assign read_willing = read_willing_infer | read_willing_commit;
-assign write_willing = write_willing_infer | write_willing_commit;
+assign read_willing = (read_cs == READ_INFER) ? read_willing_infer : read_willing_commit;
+assign write_willing = (write_cs == WRITE_INFER) ? write_willing_infer : write_willing_commit;
 
 assign refill_enable_infer = (read_cs == READ_INFER) && refill_enable;
 assign refill_enable_commit = (read_cs == READ_COMMIT) && refill_enable;

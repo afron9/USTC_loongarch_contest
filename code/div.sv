@@ -310,7 +310,7 @@ end
 always @(*) begin
     case (state)
         IDLE: begin
-            if (en_S1 & (src1LeadingZeros_S1<src2LeadingZeros_S1)&(src2Abs_S1!=32'b0)) begin
+            if (en_S1 & (src1LeadingZeros_S1<=src2LeadingZeros_S1)&(src2Abs_S1!=32'b0)) begin
                 next_state = BUSY;
             end else begin
                 next_state = IDLE;
@@ -348,7 +348,7 @@ always @(posedge clock ) begin
       count <= 7'd127; // 初始化计数器为63
     end
     if(state == IDLE) begin
-      if(en_S1&(src2LeadingZeros_S1 > src1LeadingZeros_S1)) begin
+      if(en_S1&(src2LeadingZeros_S1 >= src1LeadingZeros_S1)) begin
         if(src2Abs_S1 == 32'b0) begin
           count <= 7'd0; // 除数为0，初始化计数器为127
           rmdReg <= {src1Abs_S1, 33'b0}; // 初始化余数寄存器

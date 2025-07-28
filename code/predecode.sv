@@ -54,7 +54,7 @@ module predecode(
     logic [31:0] op_9_5_d;
     logic [31:0] op_4_0_d;
 
-    logic [29:0] op_pre;
+    logic [30:0] op_pre;
     logic time_tid;
     logic time_tvl;
     logic time_tvh;
@@ -105,6 +105,7 @@ module predecode(
     logic mulh_maybe;
     logic mulhsu_maybe;
     logic isn_alu_mul;
+    logic cpucfg;
 
     logic [4:0] rd;
     logic [4:0] rj;
@@ -171,6 +172,7 @@ module predecode(
 
 
 // predecode
+  assign cpucfg = op_31_26_d[0] & op_25_22_d[0] & op_21_20_d[0] & op_19_15_d[0] & op_14_10_d[27]; // 一定是cpucfg指令
   assign add_maybe = op_19_15_d[0];
   assign sub_maybe = op_19_15_d[2];
   assign slt_maybe = op_19_15_d[4];
@@ -207,7 +209,7 @@ module predecode(
   assign idle = op_31_26_d[1] & op_25_22_d[9] & op_21_20_d[0] & op_19_15_d[17]; // 一定是idle指令
   assign invtlb = op_31_26_d[1] & op_25_22_d[9] & op_21_20_d[0] & op_19_15_d[19]; // 一定是invtlb指令
   assign lu12i = op_31_26_d[5] & ~inst[25];  // 一定是lu12i指令
-  assign pcadd = op_31_26_d[7] & inst[25]; // 一定是pcadd指令
+  assign pcadd = op_31_26_d[7] & ~inst[25]; // 一定是pcadd指令
   assign ll = op_31_26_d[8] & op_25_24_d[0];  // 一定是ll指令
   assign sc = op_31_26_d[8] & op_25_24_d[1];  // 一定是sc指令
   assign st = op_31_26_d[10] & (op_25_22_d[4] | op_25_22_d[5] | op_25_22_d[6]);  // 一定是st指令
@@ -260,6 +262,7 @@ assign op_pre[26] = bge;
 assign op_pre[27] = bltu;
 assign op_pre[28] = bgeu;
 assign op_pre[29] = ibar | dbar | preld;
+assign op_pre[30] = cpucfg; // cpucfg指令
 
 // 纠正指令
 assign is_b = b | bl;

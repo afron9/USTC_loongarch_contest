@@ -55,13 +55,18 @@ module RAT(
                        pprd_1,
                        pprd_2,
     // commit signals
-    input [4:0] cmt_rdVld_0,
+    input       cmt_rdVld_0,
                 cmt_rdVld_1,
     input [4:0] cmt_rd_0,
                 cmt_rd_1,
     input [6:0] cmt_prd_0,
                 cmt_prd_1,
     input       cmt_flush
+
+    `ifdef DIFFTEST_EN
+    ,
+    output logic [6:0]reg_logic[0:31]
+    `endif
     );
     // PRAT
     reg [6:0] ratRnm_0;
@@ -1337,4 +1342,39 @@ module RAT(
   assign pprd_1 = casez_tmp_6;
   assign pprd_2 = casez_tmp_7;
 
+
+  `ifdef DIFFTEST_EN
+  assign reg_logic[0] = ratCmt_0;
+  assign reg_logic[1] = ratCmt_1;
+  assign reg_logic[2] = ratCmt_2;
+  assign reg_logic[3] = ratCmt_3;
+  assign reg_logic[4] = ratCmt_4;
+  assign reg_logic[5] = ratCmt_5;
+  assign reg_logic[6] = ratCmt_6;
+  assign reg_logic[7] = ratCmt_7;
+  assign reg_logic[8] = ratCmt_8;
+  assign reg_logic[9] = ratCmt_9;
+  assign reg_logic[10] = ratCmt_10;
+  assign reg_logic[11] = ratCmt_11;
+  assign reg_logic[12] = ratCmt_12;
+  assign reg_logic[13] = ratCmt_13;
+  assign reg_logic[14] = ratCmt_14;
+  assign reg_logic[15] = ratCmt_15;
+  assign reg_logic[16] = ratCmt_16;
+  assign reg_logic[17] = ratCmt_17;
+  assign reg_logic[18] = ratCmt_18;
+  assign reg_logic[19] = ratCmt_19;
+  assign reg_logic[20] = ratCmt_20;
+  assign reg_logic[21] = ratCmt_21;
+  assign reg_logic[22] = ratCmt_22;
+  assign reg_logic[23] = ratCmt_23;
+  assign reg_logic[24] = ratCmt_24;
+  assign reg_logic[25] = ratCmt_25;
+  assign reg_logic[26] = ratCmt_26;
+  assign reg_logic[27] = ratCmt_27;
+  assign reg_logic[28] = ratCmt_28;
+  assign reg_logic[29] = ratCmt_29;
+  assign reg_logic[30] = ratCmt_30;
+  assign reg_logic[31] = ratCmt_31;
+  `endif
 endmodule

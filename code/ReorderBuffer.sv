@@ -68,6 +68,8 @@ module ReorderBuffer(
     input logic wdata_5_complete,
     input logic wdata_5_nxtCmtEn,
     input logic [`EXCEPT_WIDTH-1:0] io_wdata_5_excep,
+    input logic [31:0] wdata_5_badv,
+    input logic bke_rob_wen_badv, // badv write enable
 
     // commit deq output signals
     // deq msg is valid
@@ -86,6 +88,9 @@ module ReorderBuffer(
     output logic deq_0_bits_complete,
     output logic [13:0] deq_0_hptr,
     output logic [2:0] deq_0_qidx,
+    output logic io_eptyn,
+    output logic [31:0] deq_0_bits_inst,
+    output logic [31:0] deq_0_bits_badv, // badv for commit 0
 
     output logic deq_1_valid,
     output logic deq_1_bits_rdVld,
@@ -102,6 +107,7 @@ module ReorderBuffer(
     output logic deq_1_bits_complete,
     output logic [13:0] deq_1_hptr,
     output logic [2:0] deq_1_qidx,
+    output logic [31:0] deq_1_bits_inst,
 
     input logic flush,
 
@@ -119,6 +125,8 @@ module ReorderBuffer(
     input logic [31:0] enq_bits_imm_0,
     input logic [`Preg_FL_Width-1:0] enq_bits_prj_0,
     input logic [`Preg_FL_Width-1:0] enq_bits_prk_0,
+    input logic [31:0] enq_bits_inst_0,
+    input logic [31:0] enq_bits_badv_0,
 
     input logic enq_valid_1,
     input logic [`EXCEPT_WIDTH-1:0] enq_bits_excep_1,
@@ -132,6 +140,8 @@ module ReorderBuffer(
     input logic [31:0] enq_bits_imm_1,
     input logic [`Preg_FL_Width-1:0] enq_bits_prj_1,
     input logic [`Preg_FL_Width-1:0] enq_bits_prk_1,
+    input logic [31:0] enq_bits_inst_1,
+    input logic [31:0] enq_bits_badv_1,
 
 
     input logic enq_valid_2,
@@ -146,6 +156,8 @@ module ReorderBuffer(
     input logic [31:0] enq_bits_imm_2,
     input logic [`Preg_FL_Width-1:0] enq_bits_prj_2,
     input logic [`Preg_FL_Width-1:0] enq_bits_prk_2,
+    input logic [31:0] enq_bits_inst_2,
+    input logic [31:0] enq_bits_badv_2,
 
     // enqueue index signals
     output logic [13:0] enqIdx_0_offset,
@@ -201,6 +213,29 @@ logic [`Preg_FL_Width-1:0] prj_2;
 logic [`Preg_FL_Width-1:0] prk_0;
 logic [`Preg_FL_Width-1:0] prk_1;
 logic [`Preg_FL_Width-1:0] prk_2;
+
+logic [31:0] inst_0;
+logic [31:0] inst_1;
+logic [31:0] inst_2;
+
+logic [31:0] badv_0;
+logic [31:0] badv_1;
+logic [31:0] badv_2;
+
+assign badv_0 = enq_valid_0 ? enq_bits_badv_0 :
+                enq_valid_1 ? enq_bits_badv_1 :
+                enq_valid_2 ? enq_bits_badv_2 : 32'b0;
+assign badv_1 = (enq_valid_0 & enq_valid_1) ? enq_bits_badv_1 :
+                (enq_valid_2 & (enq_valid_1 | enq_valid_0)) ? enq_bits_badv_2 : 32'b0;
+assign badv_2 = (enq_valid_0 & enq_valid_1 & enq_valid_2) ? enq_bits_badv_2 : 32'b0;
+
+
+assign inst_0 = enq_valid_0 ? enq_bits_inst_0 :
+                enq_valid_1 ? enq_bits_inst_1 :
+                enq_valid_2 ? enq_bits_inst_2 : 32'b0;
+assign inst_1 = (enq_valid_0 & enq_valid_1) ? enq_bits_inst_1 :
+                (enq_valid_2 & (enq_valid_1 | enq_valid_0)) ? enq_bits_inst_2 : 32'b0;
+assign inst_2 = (enq_valid_0 & enq_valid_1 & enq_valid_2) ? enq_bits_inst_2 : 32'b0;
 
 
 assign excep_0 = enq_valid_0 ? enq_bits_excep_0 :
@@ -280,8 +315,8 @@ logic deq_0_bits_nxtCmtEn;
 logic rob_deq_0_valid;
 logic rob_deq_1_valid;
 
-assign deq_0_valid = deq_0_bits_complete & rob_deq_0_valid & ~idle_reg;     //完成+能够出队
-assign deq_1_valid = ~has_int_or_excp_0 & rob_deq_1_valid & deq_1_bits_complete & deq_0_bits_complete & deq_0_bits_nxtCmtEn & ~idle_reg;   //完成+能够出队+上一条允许
+assign deq_0_valid = deq_0_bits_complete & rob_deq_0_valid & ~idle_reg & ~flush;     //完成+能够出队
+assign deq_1_valid = ~has_int_or_excp_0 & rob_deq_1_valid & deq_1_bits_complete & deq_0_bits_complete & deq_0_bits_nxtCmtEn & ~idle_reg & ~flush;   //完成+能够出队+上一条允许
 
 
 
@@ -328,6 +363,12 @@ Clusterrob  Clusterrob_inst (
     .io_enq_bits_prk_0(prk_0),
     .io_enq_bits_prk_1(prk_1),
     .io_enq_bits_prk_2(prk_2),
+    .io_enq_bits_inst_0(inst_0),
+    .io_enq_bits_inst_1(inst_1),
+    .io_enq_bits_inst_2(inst_2),
+    .io_enq_bits_badv_0(badv_0),
+    .io_enq_bits_badv_1(badv_1),
+    .io_enq_bits_badv_2(badv_2),
     .io_enqIdx_0_offset(enqIdx_0_offset),
     .io_enqIdx_0_qidx(enqIdx_0_qidx),
     .io_enqIdx_0_high(enqIdx_0_high),
@@ -359,6 +400,9 @@ Clusterrob  Clusterrob_inst (
     .io_wdata_cmt_0_nxtCmtEn(wen_0_cmt_nxtCmtEn),
     .io_deq_0_hptr(deq_0_hptr),
     .io_deq_0_qidx(deq_0_qidx),
+    .io_eptyn(io_eptyn),
+    .io_deq_0_bits_badv(deq_0_bits_badv),
+    .io_deq_0_bits_inst(deq_0_bits_inst),
 
     .io_deq_1_ready(deq_1_valid),   //input : allowed to retire
     .io_deq_1_valid(rob_deq_1_valid),
@@ -379,6 +423,7 @@ Clusterrob  Clusterrob_inst (
     // .io_wdata_cmt_1_nxtCmtEn(wen_1_cmt_nxtCmtEn),
     .io_deq_1_hptr(deq_1_hptr),
     .io_deq_1_qidx(deq_1_qidx),
+    .io_deq_1_bits_inst(deq_1_bits_inst),
     
     .io_widx_0_offset(widx_0_offset),
     .io_widx_0_qidx(widx_0_qidx),
@@ -411,7 +456,9 @@ Clusterrob  Clusterrob_inst (
     .io_wdata_4_nxtCmtEn(wdata_4_nxtCmtEn),
     .io_wdata_5_excep(io_wdata_5_excep),
     .io_wdata_5_complete(wdata_5_complete),
-    .io_wdata_5_nxtCmtEn(wdata_5_nxtCmtEn)
+    .io_wdata_5_nxtCmtEn(wdata_5_nxtCmtEn),
+    .io_wdata_5_badv(wdata_5_badv),
+    .bke_rob_wen_badv(bke_rob_wen_badv)
   );
 
 endmodule

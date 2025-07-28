@@ -48,29 +48,6 @@ module mul_div_top(
   // output busy
   );
 
-div  div_inst (
-  .clock(clk),
-  .reset(rst),
-  .src1(src1),
-  .src2(src2),
-  .op(op_div),
-  .res(res_div),
-  .busy(busy),
-  .ready(ready1)
-);
-
-mul  mul_inst (
-  .clk(clk),
-  .rstn(~rst),
-  .src1(src1),
-  .src2(src2),
-  .sign(sign),
-  .h_l(h_l),
-  .ready(ready2),
-  .use_mul(use_mul),
-  .res(res_mul)
-);
-
   wire [2:0] op_div;
   wire sign;
   wire h_l;
@@ -84,6 +61,31 @@ mul  mul_inst (
   wire ready0_T;
   reg ready0_T_1;
 
+div  div_inst (
+  .clock(clk),
+  .reset(rst),
+  .src1(src1),
+  .src2(src2),
+  .op(op_div),
+  .res(res_div),
+  .busy(busy),
+  .ready(ready1)
+);
+
+wire use_mul;
+
+mul  mul_inst (
+  .clk(clk),
+  .rstn(~rst),
+  .src1(src1),
+  .src2(src2),
+  .sign(sign),
+  .h_l(h_l),
+  .ready(ready2),
+  .use_mul(use_mul),
+  .res(res_mul)
+);
+
   //assign ertn = use_ertn & is_privileged; //
 
   assign ready0_T = use_csr|use_tlb|use_ertn|use_idle|use_time;
@@ -94,7 +96,7 @@ mul  mul_inst (
   end
   wire use_div;
   assign use_div = op[3] | op[4] | op[5] | op[6];
-  wire use_mul;
+  
   assign use_mul = op[0] | op[1] | op[2];
   wire use_csr;
   assign use_csr = op[7] | op[8] | op[9];

@@ -135,6 +135,8 @@ module BranchPipeline(
     assign fwd_prj = prj_ex;
     assign fwd_prk = prk_ex;
 
+    wire [31:0] src1;
+    wire [31:0] src2;
     assign src1 = {32{rf_prjData_valid_ex}} & rf_prjData_ex | 
                   {32{~rf_prjData_valid_ex}} & fwd_prjData;
     assign src2 = {32{rf_prkData_valid_ex}} & rf_prkData_ex | 
@@ -291,7 +293,7 @@ module BranchPipeline(
     .src2(src2),
     .imm(imm_ex),
     .pc(pc_ex),
-    .op(op_ex),
+    .op(op_ex[13:0]),
     .nextpc(cmt_bdb_wdata_offset),
     .wdata(wdata),
     .predPc(rf_bdb_rdata_offset_ex),

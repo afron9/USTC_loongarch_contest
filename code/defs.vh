@@ -1,10 +1,13 @@
+// `define DIFFTEST_EN
+
+
 `define Fetch_Queue_Depth 8
-`define Fetch_Queue_Width 112
+`define Fetch_Queue_Width 113
 
 `define Preg_FL_Depth 12
 `define Preg_FL_Width 7
-`define PKG_WIDTH 166
-
+`define PKG_WIDTH 230
+`define cpucfg_op 14'b10_0000_0000_0000
 `define TIME_TID 5'b00000
 `define TIME_TVL 5'b00001
 `define TIME_TVH 5'b00010
@@ -15,7 +18,7 @@
 `define ALU_SI12 5'b00111
 `define ALU_UI12 5'b01000
 `define CSR 5'b01001
-`define CACOP 5'b01010
+//`define CACOP 5'b01010
 `define IDLE 5'b01011
 `define INVTLB 5'b01100
 `define REG_SI20 5'b01101

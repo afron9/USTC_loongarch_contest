@@ -30,7 +30,7 @@ module axi_write_fsm (
   logic [2:0] cs, ns;
   logic [1:0] counter;
 
-  assign awvalid = (cs == AW);
+  assign awvalid = d_write_willing & ~wvalid;
   assign wvalid = (cs == W);
   assign wlast = (counter == d_wlen[1:0] && cs == W);
   assign bready = (cs == B);

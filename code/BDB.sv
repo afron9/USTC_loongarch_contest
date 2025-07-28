@@ -92,6 +92,13 @@ module BDB(
     logic [1:0] predType_1;
     logic [1:0] predType_2;
 
+    logic [5:0] enq_Idx_0_offset;
+    logic [5:0] enq_Idx_1_offset;
+    logic [5:0] enq_Idx_2_offset;
+    logic [2:0] enq_Idx_0_qidx;
+    logic [2:0] enq_Idx_1_qidx;
+    logic [2:0] enq_Idx_2_qidx;
+
     assign counter_bit_0 = dsp_enq_0_valid | dsp_enq_1_valid | dsp_enq_2_valid;
     assign counter_bit_1 = (dsp_enq_2_valid & dsp_enq_1_valid) | (dsp_enq_2_valid & dsp_enq_0_valid) | (dsp_enq_1_valid & dsp_enq_0_valid);
     assign counter_bit_2 = dsp_enq_0_valid & dsp_enq_1_valid & dsp_enq_2_valid;
@@ -100,10 +107,10 @@ module BDB(
                       dsp_enq_1_valid ? dsp_enq_1_bits_offset :
                       dsp_enq_2_valid ? dsp_enq_2_bits_offset : 32'b0;
 
-    assign offset_1 = (dsp_enq_0_valid & dsp_enq_1_valid) ? dsp_enq_0_bits_offset :
+    assign offset_1 = (dsp_enq_0_valid & dsp_enq_1_valid) ? dsp_enq_1_bits_offset :
                       (dsp_enq_2_valid & (dsp_enq_1_valid | dsp_enq_0_valid)) ? dsp_enq_2_bits_offset : 32'b0;
 
-    assign offset_2 = (dsp_enq_0_valid & dsp_enq_1_valid & dsp_enq_2_valid) ? dsp_enq_0_bits_offset : 32'b0;
+    assign offset_2 = (dsp_enq_0_valid & dsp_enq_1_valid & dsp_enq_2_valid) ? dsp_enq_2_bits_offset : 32'b0;
 
     assign predType_0 = dsp_enq_0_valid ? dsp_enq_0_bits_predType :
                         dsp_enq_1_valid ? dsp_enq_1_bits_predType :
@@ -112,7 +119,23 @@ module BDB(
                         (dsp_enq_2_valid & (dsp_enq_1_valid | dsp_enq_0_valid)) ? dsp_enq_2_bits_predType : 2'b0;
     assign predType_2 = (dsp_enq_0_valid & dsp_enq_1_valid & dsp_enq_2_valid) ? dsp_enq_0_bits_predType : 2'b0;
 
+    // enqIdx mapping
 
+    assign dsp_enqIdx_0_offset = {6{dsp_enq_0_valid}} & enq_Idx_0_offset;
+    assign dsp_enqIdx_1_offset = {6{dsp_enq_1_valid & ~dsp_enq_0_valid}} & enq_Idx_0_offset |
+                                  {6{dsp_enq_1_valid & dsp_enq_0_valid}} & enq_Idx_1_offset;  
+                                  
+    assign dsp_enqIdx_2_offset = {6{dsp_enq_2_valid & ~dsp_enq_0_valid & ~dsp_enq_1_valid}} & enq_Idx_0_offset |
+                                  {6{dsp_enq_2_valid & ((dsp_enq_0_valid & ~dsp_enq_1_valid) | (~dsp_enq_0_valid & dsp_enq_1_valid))}} & enq_Idx_1_offset |
+                                  {6{dsp_enq_2_valid & dsp_enq_0_valid & dsp_enq_1_valid}} & enq_Idx_2_offset;
+
+    assign dsp_enqIdx_0_qidx = {3{dsp_enq_0_valid}} & enq_Idx_0_qidx;
+    assign dsp_enqIdx_1_qidx = {3{dsp_enq_1_valid & ~dsp_enq_0_valid}} & enq_Idx_0_qidx |
+                                {3{dsp_enq_1_valid & dsp_enq_0_valid}} & enq_Idx_1_qidx;
+    assign dsp_enqIdx_2_qidx = {3{dsp_enq_2_valid & ~dsp_enq_0_valid & ~dsp_enq_1_valid}} & enq_Idx_0_qidx |
+                                {3{dsp_enq_2_valid & ((dsp_enq_0_valid & ~dsp_enq_1_valid) | (~dsp_enq_0_valid & dsp_enq_1_valid))}} & enq_Idx_1_qidx |
+                                {3{dsp_enq_2_valid & dsp_enq_0_valid & dsp_enq_1_valid}} & enq_Idx_2_qidx;
+    
     ClusterIndexFIFO_BDB  ClusterIndexFIFO_BDB_inst (
     .clk(clk),
     .rst(rst),
@@ -133,12 +156,13 @@ module BDB(
     .enq_2_bits_offset(offset_2),
     .enq_2_bits_predType(predType_2),
 
-    .enqIdx_0_offset(dsp_enqIdx_0_offset),
-    .enqIdx_1_offset(dsp_enqIdx_1_offset),
-    .enqIdx_2_offset(dsp_enqIdx_2_offset),
-    .enqIdx_0_qidx(dsp_enqIdx_0_qidx),
-    .enqIdx_1_qidx(dsp_enqIdx_1_qidx),
-    .enqIdx_2_qidx(dsp_enqIdx_2_qidx),
+    .enqIdx_0_offset(enq_Idx_0_offset),
+    .enqIdx_1_offset(enq_Idx_1_offset),
+    .enqIdx_2_offset(enq_Idx_2_offset),
+    .enqIdx_0_qidx(enq_Idx_0_qidx),
+    .enqIdx_1_qidx(enq_Idx_1_qidx),
+    .enqIdx_2_qidx(enq_Idx_2_qidx),
+
     .deq_0_ready(cmt_deq_ready),
     .deq_0_bits_offset(cmt_deq_bits_offset),
     // .deq_0_bits_predType(cmt_deq_bits_predType),

@@ -134,13 +134,14 @@ module Clusterarbitration(
         ? {robIdx_high_0, robIdx_offset_0, robIdx_qidx_0}
         : {robIdx_high_1, robIdx_offset_1, robIdx_qidx_1};
  
-    assign temp_2_3 = req_2 & (~vld_0_1 | robIdx_high_2 ^ robIdx_high_3
+    assign temp_2_3 = req_2 & (~req_3 | robIdx_high_2 ^ robIdx_high_3
                               ^ {robIdx_offset_2, robIdx_qidx_2} < {robIdx_offset_3, robIdx_qidx_3});
     assign vld_2_3 = temp_2_3 ? req_2 : req_3;
     assign select_2_3 = temp_2_3 ? {6'h0, req_2, 2'h0} : {5'h0, req_3, 3'h0};
     assign age_2_3 = temp_2_3
         ? {robIdx_high_2, robIdx_offset_2, robIdx_qidx_2}
         : {robIdx_high_3, robIdx_offset_3, robIdx_qidx_3};
+        
     assign temp_4_5 = req_4 & (~req_5 | robIdx_high_5 ^ robIdx_high_4
                               ^ {robIdx_offset_4, robIdx_qidx_4} < {robIdx_offset_5, robIdx_qidx_5});
     assign vld_4_5 = temp_4_5 ? req_4 : req_5;
@@ -178,15 +179,15 @@ module Clusterarbitration(
         ? select_0_1_2_3
         : select_4_5_6_7_8;
 
-    assign wakeup_3_prd = {select_item_idxOH[0] & rdVld_0} & prd_0
-                             | {select_item_idxOH[1] & rdVld_1} & prd_1
-                             | {select_item_idxOH[2] & rdVld_2} & prd_2
-                             | {select_item_idxOH[3] & rdVld_3} & prd_3
-                             | {select_item_idxOH[4] & rdVld_4} & prd_4
-                             | {select_item_idxOH[5] & rdVld_5} & prd_5
-                             | {select_item_idxOH[6] & rdVld_6} & prd_6
-                             | {select_item_idxOH[7] & rdVld_7} & prd_7
-                             | {select_item_idxOH[8] & rdVld_8} & prd_8;
+    assign wakeup_3_prd = {`Preg_FL_Width{select_item_idxOH[0] & rdVld_0}} & prd_0
+                             | {`Preg_FL_Width{select_item_idxOH[1] & rdVld_1}} & prd_1
+                             | {`Preg_FL_Width{select_item_idxOH[2] & rdVld_2}} & prd_2
+                             | {`Preg_FL_Width{select_item_idxOH[3] & rdVld_3}} & prd_3
+                             | {`Preg_FL_Width{select_item_idxOH[4] & rdVld_4}} & prd_4
+                             | {`Preg_FL_Width{select_item_idxOH[5] & rdVld_5}} & prd_5
+                             | {`Preg_FL_Width{select_item_idxOH[6] & rdVld_6}} & prd_6
+                             | {`Preg_FL_Width{select_item_idxOH[7] & rdVld_7}} & prd_7
+                             | {`Preg_FL_Width{select_item_idxOH[8] & rdVld_8}} & prd_8;
     assign wakeup_3_lpv = {2'h0, |select_item_idxOH};
 
     always @(posedge clock) begin

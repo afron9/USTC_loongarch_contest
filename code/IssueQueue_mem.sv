@@ -152,90 +152,90 @@ module IssueQueue_mem(
 
     assign iq_0_rjRdy_enable = io_enq_0_rjRdy |
                                 (wakebus_0_prd == io_enq_0_prj) |
-                                (wakebus_1_prd == io_enq_1_prj) |
-                                (wakebus_2_prd == io_enq_2_prj) |
+                                (wakebus_1_prd == io_enq_0_prj) |
+                                (wakebus_2_prd == io_enq_0_prj) |
                                 (wakebus_3_prd == io_enq_0_prj) |   
                                 (wakebus_4_prd == io_enq_0_prj) |
                                 (wakebus_5_prd == io_enq_0_prj);
 
     assign iq_0_rkRdy_enable = io_enq_0_rkRdy |
                                 (wakebus_0_prd == io_enq_0_prk) |
-                                (wakebus_1_prd == io_enq_1_prk) |
-                                (wakebus_2_prd == io_enq_2_prk) |
+                                (wakebus_1_prd == io_enq_0_prk) |
+                                (wakebus_2_prd == io_enq_0_prk) |
                                 (wakebus_3_prd == io_enq_0_prk) |   
                                 (wakebus_4_prd == io_enq_0_prk) |
                                 (wakebus_5_prd == io_enq_0_prk);
 
     assign iq_1_rjRdy_enable = io_enq_1_rjRdy |
                                 (wakebus_0_prd == io_enq_1_prj) |
-                                (wakebus_1_prd == io_enq_2_prj) |
-                                (wakebus_2_prd == io_enq_0_prj) |
+                                (wakebus_1_prd == io_enq_1_prj) |
+                                (wakebus_2_prd == io_enq_1_prj) |
                                 (wakebus_3_prd == io_enq_1_prj) |   
                                 (wakebus_4_prd == io_enq_1_prj) |
                                 (wakebus_5_prd == io_enq_1_prj);
 
     assign iq_1_rkRdy_enable = io_enq_1_rkRdy |
                                 (wakebus_0_prd == io_enq_1_prk) |
-                                (wakebus_1_prd == io_enq_2_prk) |
-                                (wakebus_2_prd == io_enq_0_prk) |
+                                (wakebus_1_prd == io_enq_1_prk) |
+                                (wakebus_2_prd == io_enq_1_prk) |
                                 (wakebus_3_prd == io_enq_1_prk) |   
                                 (wakebus_4_prd == io_enq_1_prk) |
                                 (wakebus_5_prd == io_enq_1_prk);
 
     assign iq_2_rjRdy_enable = io_enq_2_rjRdy |
                                 (wakebus_0_prd == io_enq_2_prj) |
-                                (wakebus_1_prd == io_enq_0_prj) |
-                                (wakebus_2_prd == io_enq_1_prj) |
+                                (wakebus_1_prd == io_enq_2_prj) |
+                                (wakebus_2_prd == io_enq_2_prj) |
                                 (wakebus_3_prd == io_enq_2_prj) |   
                                 (wakebus_4_prd == io_enq_2_prj) |
                                 (wakebus_5_prd == io_enq_2_prj);
     assign iq_2_rkRdy_enable = io_enq_2_rkRdy |
                                 (wakebus_0_prd == io_enq_2_prk) |
-                                (wakebus_1_prd == io_enq_0_prk) |
-                                (wakebus_2_prd == io_enq_1_prk) |
+                                (wakebus_1_prd == io_enq_2_prk) |
+                                (wakebus_2_prd == io_enq_2_prk) |
                                 (wakebus_3_prd == io_enq_2_prk) |   
                                 (wakebus_4_prd == io_enq_2_prk) |
                                 (wakebus_5_prd == io_enq_2_prk);
 
     assign iq_0_rjlpv_enable = {io_enq_0_prjlpv[1:0],1'h0} |
                                 {2'h0, wakebus_0_prd == io_enq_0_prj} |
-                                {2'h0, wakebus_1_prd == io_enq_1_prj} |
-                                {2'h0, wakebus_2_prd == io_enq_2_prj} |
+                                {2'h0, wakebus_1_prd == io_enq_0_prj} |
+                                {2'h0, wakebus_2_prd == io_enq_0_prj} |
                                 {2'h0, wakebus_3_prd == io_enq_0_prj} |   
                                 {2'h0, wakebus_4_prd == io_enq_0_prj} |
                                 {2'h0, wakebus_5_prd == io_enq_0_prj};
     assign iq_0_rklpv_enable = {io_enq_0_prklpv[1:0],1'h0} |
                                 {2'h0, wakebus_0_prd == io_enq_0_prk} |
-                                {2'h0, wakebus_1_prd == io_enq_1_prk} |
-                                {2'h0, wakebus_2_prd == io_enq_2_prk} |
+                                {2'h0, wakebus_1_prd == io_enq_0_prk} |
+                                {2'h0, wakebus_2_prd == io_enq_0_prk} |
                                 {2'h0, wakebus_3_prd == io_enq_0_prk} |   
                                 {2'h0, wakebus_4_prd == io_enq_0_prk} |
                                 {2'h0, wakebus_5_prd == io_enq_0_prk};
     assign iq_1_rjlpv_enable = {io_enq_1_prjlpv[1:0],1'h0} |
                                 {2'h0, wakebus_0_prd == io_enq_1_prj} |
-                                {2'h0, wakebus_1_prd == io_enq_2_prj} |
-                                {2'h0, wakebus_2_prd == io_enq_0_prj} |
+                                {2'h0, wakebus_1_prd == io_enq_1_prj} |
+                                {2'h0, wakebus_2_prd == io_enq_1_prj} |
                                 {2'h0, wakebus_3_prd == io_enq_1_prj} |   
                                 {2'h0, wakebus_4_prd == io_enq_1_prj} |
                                 {2'h0, wakebus_5_prd == io_enq_1_prj};
     assign iq_1_rklpv_enable = {io_enq_1_prklpv[1:0],1'h0} |
                                 {2'h0, wakebus_0_prd == io_enq_1_prk} |
-                                {2'h0, wakebus_1_prd == io_enq_2_prk} |
-                                {2'h0, wakebus_2_prd == io_enq_0_prk} |
+                                {2'h0, wakebus_1_prd == io_enq_1_prk} |
+                                {2'h0, wakebus_2_prd == io_enq_1_prk} |
                                 {2'h0, wakebus_3_prd == io_enq_1_prk} |   
                                 {2'h0, wakebus_4_prd == io_enq_1_prk} |
                                 {2'h0, wakebus_5_prd == io_enq_1_prk};
     assign iq_2_rjlpv_enable = {io_enq_2_prjlpv[1:0],1'h0} |
                                 {2'h0, wakebus_0_prd == io_enq_2_prj} |
-                                {2'h0, wakebus_1_prd == io_enq_0_prj} |
-                                {2'h0, wakebus_2_prd == io_enq_1_prj} |
+                                {2'h0, wakebus_1_prd == io_enq_2_prj} |
+                                {2'h0, wakebus_2_prd == io_enq_2_prj} |
                                 {2'h0, wakebus_3_prd == io_enq_2_prj} |   
                                 {2'h0, wakebus_4_prd == io_enq_2_prj} |
                                 {2'h0, wakebus_5_prd == io_enq_2_prj};
     assign iq_2_rklpv_enable = {io_enq_2_prklpv[1:0],1'h0} |
                                 {2'h0, wakebus_0_prd == io_enq_2_prk} |
-                                {2'h0, wakebus_1_prd == io_enq_0_prk} |
-                                {2'h0, wakebus_2_prd == io_enq_1_prk} |
+                                {2'h0, wakebus_1_prd == io_enq_2_prk} |
+                                {2'h0, wakebus_2_prd == io_enq_2_prk} |
                                 {2'h0, wakebus_3_prd == io_enq_2_prk} |   
                                 {2'h0, wakebus_4_prd == io_enq_2_prk} |
                                 {2'h0, wakebus_5_prd == io_enq_2_prk};
@@ -471,8 +471,8 @@ module IssueQueue_mem(
             else if(iq_enq_valid_2 & free_entry_2[0]) begin
               iq_0_0_rjRdy <= iq_2_rjRdy_enable;
             end
-           else if(~rply & rply_valid & rply_id[0]) begin
-            iq_0_0_rjRdy <= 1'b0;
+           else if(rply_valid & rply_id[0]) begin
+            iq_0_0_rjRdy <= rply;
            end
            else begin
             iq_0_0_rjRdy <= iq_0_0_instExi &   ((wakebus_0_prd == iq_0_0_prj | 
@@ -499,8 +499,8 @@ module IssueQueue_mem(
             else if(iq_enq_valid_2 & free_entry_2[0]) begin
               iq_0_0_rkRdy <= iq_2_rkRdy_enable;
             end
-           else if(~rply & rply_valid & rply_id[0]) begin
-            iq_0_0_rkRdy <= 1'b0;
+           else if(rply_valid & rply_id[0]) begin
+            iq_0_0_rkRdy <= rply;
            end
            else begin
             iq_0_0_rkRdy <= iq_0_0_instExi & ((wakebus_0_prd == iq_0_0_prk | 
@@ -544,7 +544,7 @@ module IssueQueue_mem(
             iq_0_0_robIdx_qidx <= 3'b0;
             iq_0_0_high <= 1'b0;
         end 
-        else if(io_enq_0_valid & free_entry_0[0]) begin
+        else if(iq_enq_valid_0 & free_entry_0[0]) begin
             iq_0_0_prj <= io_enq_0_prj;
             iq_0_0_prk <= io_enq_0_prk;
             iq_0_0_prd <= io_enq_0_prd;
@@ -559,7 +559,7 @@ module IssueQueue_mem(
             iq_0_0_robIdx_qidx <= io_enq_0_robIdx_qidx;
             iq_0_0_high <= io_enq_0_high;
         end
-        else if(io_enq_1_valid & free_entry_1[0]) begin
+        else if(iq_enq_valid_1 & free_entry_1[0]) begin
             iq_0_0_prj <= io_enq_1_prj;
             iq_0_0_prk <= io_enq_1_prk;
             iq_0_0_prd <= io_enq_1_prd;
@@ -574,7 +574,7 @@ module IssueQueue_mem(
             iq_0_0_robIdx_qidx <= io_enq_1_robIdx_qidx;
             iq_0_0_high <= io_enq_1_high;
         end
-        else if(io_enq_2_valid & free_entry_2[0]) begin
+        else if(iq_enq_valid_2 & free_entry_2[0]) begin
             iq_0_0_prj <= io_enq_2_prj;
             iq_0_0_prk <= io_enq_2_prk;
             iq_0_0_prd <= io_enq_2_prd;
@@ -597,16 +597,16 @@ module IssueQueue_mem(
             iq_0_0_stBefore <= 4'h0;
         end
         else if(iq_enq_valid_2 & free_entry_2[0]) begin
-            iq_0_0_stBefore <= iq_2_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_0_op[19]} - {3'h0, ~fulln |miss | iq_0_0_op[20] & ~stfulln};
+            iq_0_0_stBefore <= iq_2_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_0_op[19]};
         end 
         else if(iq_enq_valid_1 & free_entry_1[0]) begin
-            iq_0_0_stBefore <= iq_1_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_0_op[19]} - {3'h0, ~fulln | miss | iq_0_0_op[20] & ~stfulln};
+            iq_0_0_stBefore <= iq_1_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_0_op[19]};
         end 
         else if(iq_enq_valid_0 & free_entry_0[0]) begin
-            iq_0_0_stBefore <= iq_0_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_0_op[19]} - {3'h0, ~fulln | miss | iq_0_0_op[20] & ~stfulln};
+            iq_0_0_stBefore <= iq_0_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_0_op[19]};
         end 
         else begin
-            iq_0_0_stBefore <= 4'(iq_0_0_stBefore - {3'h0, deq_valid & (deq_op[20] | iq_0_0_op[20])}) + {3'h0, rply_valid & rply & iq_0_0_op[19]} - {3'h0, ~fulln | miss | iq_0_0_op[20] & ~stfulln};
+            iq_0_0_stBefore <= 4'(iq_0_0_stBefore - {3'h0, deq_valid & (deq_op[20] | iq_0_0_op[20])}) + {3'h0, rply_valid & rply & iq_0_0_op[19]};
         end
     end
 
@@ -786,8 +786,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[1]) begin
           iq_0_1_rjRdy <= iq_2_rjRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[1]) begin
-        iq_0_1_rjRdy <= 1'b0;
+       else if(rply_valid & rply_id[1]) begin
+        iq_0_1_rjRdy <= rply;
        end
        else begin
         iq_0_1_rjRdy <= iq_0_1_instExi & ((wakebus_0_prd == iq_0_1_prj | 
@@ -815,8 +815,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[1]) begin
           iq_0_1_rkRdy <= iq_2_rkRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[1]) begin
-        iq_0_1_rkRdy <= 1'b0;
+       else if(rply_valid & rply_id[1]) begin
+        iq_0_1_rkRdy <= rply;
        end
        else begin
         iq_0_1_rkRdy <= iq_0_1_instExi & ((wakebus_0_prd == iq_0_1_prk | 
@@ -859,7 +859,7 @@ module IssueQueue_mem(
             iq_0_1_robIdx_qidx <= 3'b0;
             iq_0_1_high <= 1'b0;
         end 
-        else if(io_enq_0_valid & free_entry_0[1]) begin
+        else if(iq_enq_valid_0 & free_entry_0[1]) begin
             iq_0_1_prj <= io_enq_0_prj;
             iq_0_1_prk <= io_enq_0_prk;
             iq_0_1_prd <= io_enq_0_prd;
@@ -874,7 +874,7 @@ module IssueQueue_mem(
             iq_0_1_robIdx_qidx <= io_enq_0_robIdx_qidx;
             iq_0_1_high <= io_enq_0_high;
         end
-        else if(io_enq_1_valid & free_entry_1[1]) begin
+        else if(iq_enq_valid_1 & free_entry_1[1]) begin
             iq_0_1_prj <= io_enq_1_prj;
             iq_0_1_prk <= io_enq_1_prk;
             iq_0_1_prd <= io_enq_1_prd;
@@ -888,8 +888,8 @@ module IssueQueue_mem(
             iq_0_1_robIdx_offset <= io_enq_1_robIdx_offset;
             iq_0_1_robIdx_qidx <= io_enq_1_robIdx_qidx;
             iq_0_1_high <= io_enq_1_high;
-    end
-    else if(io_enq_2_valid & free_entry_2[1]) begin
+        end
+        else if(iq_enq_valid_2 & free_entry_2[1]) begin
             iq_0_1_prj <= io_enq_2_prj;
             iq_0_1_prk <= io_enq_2_prk;
             iq_0_1_prd <= io_enq_2_prd;
@@ -911,16 +911,16 @@ module IssueQueue_mem(
             iq_0_1_stBefore <= 4'h0;
         end
         else if(iq_enq_valid_2 & free_entry_2[1]) begin
-            iq_0_1_stBefore <= iq_2_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_1_op[19]} - {3'h0,~fulln | miss | iq_0_1_op[20] & ~stfulln};
+            iq_0_1_stBefore <= iq_2_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_1_op[19]};
         end 
         else if(iq_enq_valid_1 & free_entry_1[1]) begin
-            iq_0_1_stBefore <= iq_1_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_1_op[19]} - {3'h0, ~fulln | miss | iq_0_1_op[20] & ~stfulln};
+            iq_0_1_stBefore <= iq_1_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_1_op[19]};
         end 
         else if(iq_enq_valid_0 & free_entry_0[1]) begin
-            iq_0_1_stBefore <= iq_0_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_1_op[19]} - {3'h0, ~fulln | miss | iq_0_1_op[20] & ~stfulln};
+            iq_0_1_stBefore <= iq_0_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_1_op[19]};
         end 
         else begin
-            iq_0_1_stBefore <= 4'(iq_0_1_stBefore - {3'h0, deq_valid & (deq_op[20] | iq_0_1_op[20])}) + {3'h0, rply_valid & rply & iq_0_1_op[19]} - {3'h0,~fulln |  miss | iq_0_1_op[20] & ~stfulln};
+            iq_0_1_stBefore <= 4'(iq_0_1_stBefore - {3'h0, deq_valid & (deq_op[20] | iq_0_1_op[20])}) + {3'h0, rply_valid & rply & iq_0_1_op[19]};
         end
     end
 
@@ -1100,8 +1100,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[2]) begin
           iq_0_2_rjRdy <= iq_2_rjRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[2]) begin
-        iq_0_2_rjRdy <= 1'b0;
+       else if(rply_valid & rply_id[2]) begin
+        iq_0_2_rjRdy <= rply;
        end
        else begin
         iq_0_2_rjRdy <= iq_0_2_instExi & ((wakebus_0_prd == iq_0_2_prj | 
@@ -1129,8 +1129,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[2]) begin
           iq_0_2_rkRdy <= iq_2_rkRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[2]) begin
-        iq_0_2_rkRdy <= 1'b0;
+       else if(rply_valid & rply_id[2]) begin
+        iq_0_2_rkRdy <= rply;
        end
        else begin
         iq_0_2_rkRdy <= iq_0_2_instExi & ((wakebus_0_prd == iq_0_2_prk | 
@@ -1173,7 +1173,7 @@ module IssueQueue_mem(
             iq_0_2_robIdx_qidx <= 3'b0;
             iq_0_2_high <= 1'b0;
         end
-        else if(io_enq_0_valid & free_entry_0[2]) begin
+        else if(iq_enq_valid_0 & free_entry_0[2]) begin
             iq_0_2_prj <= io_enq_0_prj;
             iq_0_2_prk <= io_enq_0_prk;
             iq_0_2_prd <= io_enq_0_prd;
@@ -1188,7 +1188,7 @@ module IssueQueue_mem(
             iq_0_2_robIdx_qidx <= io_enq_0_robIdx_qidx;
             iq_0_2_high <= io_enq_0_high;
         end
-        else if(io_enq_1_valid & free_entry_1[2]) begin
+        else if(iq_enq_valid_1 & free_entry_1[2]) begin
             iq_0_2_prj <= io_enq_1_prj;
             iq_0_2_prk <= io_enq_1_prk;
             iq_0_2_prd <= io_enq_1_prd;
@@ -1203,7 +1203,7 @@ module IssueQueue_mem(
             iq_0_2_robIdx_qidx <= io_enq_1_robIdx_qidx;
             iq_0_2_high <= io_enq_1_high;
         end
-        else if(io_enq_2_valid & free_entry_2[2]) begin
+        else if(iq_enq_valid_2 & free_entry_2[2]) begin
             iq_0_2_prj <= io_enq_2_prj;
             iq_0_2_prk <= io_enq_2_prk;
             iq_0_2_prd <= io_enq_2_prd;
@@ -1226,16 +1226,16 @@ module IssueQueue_mem(
                 iq_0_2_stBefore <= 4'h0;
             end
             else if(iq_enq_valid_2 & free_entry_2[2]) begin
-                iq_0_2_stBefore <= iq_2_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_2_op[19]} - {3'h0, ~fulln | miss | iq_0_2_op[20] & ~stfulln};
+                iq_0_2_stBefore <= iq_2_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_2_op[19]};
             end 
             else if(iq_enq_valid_1 & free_entry_1[2]) begin
-                iq_0_2_stBefore <= iq_1_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_2_op[19]} - {3'h0, ~fulln | miss | iq_0_2_op[20] & ~stfulln};
+                iq_0_2_stBefore <= iq_1_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_2_op[19]};
             end 
             else if(iq_enq_valid_0 & free_entry_0[2]) begin
-                iq_0_2_stBefore <= iq_0_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_2_op[19]} - {3'h0, ~fulln | miss | iq_0_2_op[20] & ~stfulln};
+                iq_0_2_stBefore <= iq_0_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_2_op[19]};
             end 
             else begin
-                iq_0_2_stBefore <= 4'(iq_0_2_stBefore - {3'h0, deq_valid & (deq_op[20] | iq_0_2_op[20])}) + {3'h0, rply_valid & rply & iq_0_2_op[19]} - {3'h0, ~fulln | miss | iq_0_2_op[20] & ~stfulln};
+                iq_0_2_stBefore <= 4'(iq_0_2_stBefore - {3'h0, deq_valid & (deq_op[20] | iq_0_2_op[20])}) + {3'h0, rply_valid & rply & iq_0_2_op[19]};
             end
         end
 
@@ -1409,8 +1409,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[3]) begin
           iq_0_3_rjRdy <= iq_2_rjRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[3]) begin
-        iq_0_3_rjRdy <= 1'b0;
+       else if(rply_valid & rply_id[3]) begin
+        iq_0_3_rjRdy <= rply;
        end
        else begin
         iq_0_3_rjRdy <= iq_0_3_instExi & ((wakebus_0_prd == iq_0_3_prj | 
@@ -1438,8 +1438,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[3]) begin
           iq_0_3_rkRdy <= iq_2_rkRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[3]) begin
-        iq_0_3_rkRdy <= 1'b0;
+       else if(rply_valid & rply_id[3]) begin
+        iq_0_3_rkRdy <= rply;
        end
        else begin
         iq_0_3_rkRdy <= iq_0_3_instExi & ((wakebus_0_prd == iq_0_3_prk | 
@@ -1483,7 +1483,7 @@ module IssueQueue_mem(
             iq_0_3_robIdx_qidx <= 3'b0;
             iq_0_3_high <= 1'b0;
         end 
-        else if(io_enq_0_valid & free_entry_0[3]) begin
+        else if(iq_enq_valid_0 & free_entry_0[3]) begin
             iq_0_3_prj <= io_enq_0_prj;
             iq_0_3_prk <= io_enq_0_prk;
             iq_0_3_prd <= io_enq_0_prd;
@@ -1498,7 +1498,7 @@ module IssueQueue_mem(
             iq_0_3_robIdx_qidx <= io_enq_0_robIdx_qidx;
             iq_0_3_high <= io_enq_0_high;
         end
-        else if(io_enq_1_valid & free_entry_1[3]) begin
+        else if(iq_enq_valid_1 & free_entry_1[3]) begin
             iq_0_3_prj <= io_enq_1_prj;
             iq_0_3_prk <= io_enq_1_prk;
             iq_0_3_prd <= io_enq_1_prd;
@@ -1513,7 +1513,7 @@ module IssueQueue_mem(
             iq_0_3_robIdx_qidx <= io_enq_1_robIdx_qidx;
             iq_0_3_high <= io_enq_1_high;
         end
-        else if(io_enq_2_valid & free_entry_2[3]) begin
+        else if(iq_enq_valid_2 & free_entry_2[3]) begin
             iq_0_3_prj <= io_enq_2_prj;
             iq_0_3_prk <= io_enq_2_prk;
             iq_0_3_prd <= io_enq_2_prd;
@@ -1535,16 +1535,16 @@ module IssueQueue_mem(
             iq_0_3_stBefore <= 4'h0;
         end
         else if(iq_enq_valid_2 & free_entry_2[3]) begin
-            iq_0_3_stBefore <= iq_2_stBefore_prepare + {3'h0,rply_valid & rply & iq_0_3_op[19]} - {3'h0,~fulln | miss | iq_0_3_op[20] & ~stfulln};
+            iq_0_3_stBefore <= iq_2_stBefore_prepare + {3'h0,rply_valid & rply & iq_0_3_op[19]};
         end 
         else if(iq_enq_valid_1 & free_entry_1[3]) begin
-            iq_0_3_stBefore <= iq_1_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_3_op[19]} - {3'h0, ~fulln | miss | iq_0_3_op[20] & ~stfulln};
+            iq_0_3_stBefore <= iq_1_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_3_op[19]};
         end 
         else if(iq_enq_valid_0 & free_entry_0[3]) begin
-            iq_0_3_stBefore <= iq_0_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_3_op[19]} - {3'h0, ~fulln | miss | iq_0_3_op[20] & ~stfulln};
+            iq_0_3_stBefore <= iq_0_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_3_op[19]};
         end 
         else begin
-            iq_0_3_stBefore <= 4'(iq_0_3_stBefore - {3'h0, deq_valid & (deq_op[20] | iq_0_3_op[20])}) + {3'h0, rply_valid & rply & iq_0_3_op[19]} - {3'h0, ~fulln | miss | iq_0_3_op[20] & ~stfulln};
+            iq_0_3_stBefore <= 4'(iq_0_3_stBefore - {3'h0, deq_valid & (deq_op[20] | iq_0_3_op[20])});
         end
     end
 
@@ -1718,8 +1718,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[4]) begin
           iq_0_4_rjRdy <= iq_2_rjRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[4]) begin
-        iq_0_4_rjRdy <= 1'b0;
+       else if(rply_valid & rply_id[4]) begin
+        iq_0_4_rjRdy <= rply;
        end
        else begin
         iq_0_4_rjRdy <= iq_0_4_instExi & ((wakebus_0_prd == iq_0_4_prj | 
@@ -1747,8 +1747,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[4]) begin
           iq_0_4_rkRdy <= iq_2_rkRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[4]) begin
-        iq_0_4_rkRdy <= 1'b0;
+       else if(rply_valid & rply_id[4]) begin
+        iq_0_4_rkRdy <= rply;
        end
        else begin
         iq_0_4_rkRdy <= iq_0_4_instExi & ((wakebus_0_prd == iq_0_4_prk | 
@@ -1791,7 +1791,7 @@ module IssueQueue_mem(
             iq_0_4_robIdx_offset <= 3'b0;
             iq_0_4_high <= 1'b0;
         end
-        else if(io_enq_0_valid & free_entry_0[4]) begin
+        else if(iq_enq_valid_0 & free_entry_0[4]) begin
             iq_0_4_prj <= io_enq_0_prj;
             iq_0_4_prk <= io_enq_0_prk;
             iq_0_4_prd <= io_enq_0_prd;
@@ -1806,7 +1806,7 @@ module IssueQueue_mem(
             iq_0_4_robIdx_qidx <= io_enq_0_robIdx_qidx;
             iq_0_4_high <= io_enq_0_high;
         end
-        else if(io_enq_1_valid & free_entry_1[4]) begin
+        else if(iq_enq_valid_1 & free_entry_1[4]) begin
             iq_0_4_prj <= io_enq_1_prj;
             iq_0_4_prk <= io_enq_1_prk;
             iq_0_4_prd <= io_enq_1_prd;
@@ -1821,7 +1821,7 @@ module IssueQueue_mem(
             iq_0_4_robIdx_qidx <= io_enq_1_robIdx_qidx;
             iq_0_4_high <= io_enq_1_high;
         end
-        else if(io_enq_2_valid & free_entry_2[4]) begin
+        else if(iq_enq_valid_2 & free_entry_2[4]) begin
             iq_0_4_prj <= io_enq_2_prj;
             iq_0_4_prk <= io_enq_2_prk;
             iq_0_4_prd <= io_enq_2_prd;
@@ -1843,16 +1843,16 @@ module IssueQueue_mem(
             iq_0_4_stBefore <= 4'h0;
         end
         else if(iq_enq_valid_2 & free_entry_2[4]) begin
-            iq_0_4_stBefore <= iq_2_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_4_op[19]} - {3'h0, ~fulln | miss | iq_0_4_op[20] & ~stfulln};
+            iq_0_4_stBefore <= iq_2_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_4_op[19]};
         end 
         else if(iq_enq_valid_1 & free_entry_1[4]) begin
-            iq_0_4_stBefore <= iq_1_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_4_op[19]} - {3'h0, ~fulln | miss | iq_0_4_op[20] & ~stfulln};
+            iq_0_4_stBefore <= iq_1_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_4_op[19]};
         end 
         else if(iq_enq_valid_0 & free_entry_0[4]) begin
-            iq_0_4_stBefore <= iq_0_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_4_op[19]} - {3'h0, ~fulln | miss | iq_0_4_op[20] & ~stfulln};
+            iq_0_4_stBefore <= iq_0_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_4_op[19]};
         end 
         else begin
-            iq_0_4_stBefore <= 4'(iq_0_4_stBefore - {3'h0, deq_valid & (deq_op[20] | iq_0_4_op[20])}) + {3'h0, rply_valid & rply & iq_0_4_op[19]} - {3'h0, ~fulln | miss | iq_0_4_op[20] & ~stfulln};
+            iq_0_4_stBefore <= 4'(iq_0_4_stBefore - {3'h0, deq_valid & (deq_op[20] | iq_0_4_op[20])}) + {3'h0, rply_valid & rply & iq_0_4_op[19]};
         end
     end
 
@@ -2026,8 +2026,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[5]) begin
           iq_0_5_rjRdy <= iq_2_rjRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[5]) begin
-        iq_0_5_rjRdy <= 1'b0;
+       else if(rply_valid & rply_id[5]) begin
+        iq_0_5_rjRdy <= rply;
        end
        else begin
         iq_0_5_rjRdy <= iq_0_5_instExi & ((wakebus_0_prd == iq_0_5_prj | 
@@ -2055,8 +2055,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[5]) begin
           iq_0_5_rkRdy <= iq_2_rkRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[5]) begin
-        iq_0_5_rkRdy <= 1'b0;
+       else if(rply_valid & rply_id[5]) begin
+        iq_0_5_rkRdy <= rply;
        end
        else begin
         iq_0_5_rkRdy <= iq_0_5_instExi & ((wakebus_0_prd == iq_0_5_prk | 
@@ -2100,7 +2100,7 @@ module IssueQueue_mem(
         iq_0_5_robIdx_qidx <= 3'b0;
         iq_0_5_high <= 1'b0;
     end 
-    else if(io_enq_0_valid & free_entry_0[5]) begin
+    else if(iq_enq_valid_0 & free_entry_0[5]) begin
         iq_0_5_prj <= io_enq_0_prj;
         iq_0_5_prk <= io_enq_0_prk;
         iq_0_5_prd <= io_enq_0_prd;
@@ -2113,10 +2113,10 @@ module IssueQueue_mem(
         iq_0_5_rkVld <= io_enq_0_rkVld;
         iq_0_5_robIdx_offset <= io_enq_0_robIdx_offset;
         iq_0_5_robIdx_qidx <= io_enq_0_robIdx_qidx;
-        iq_0_5_high <= io_enq_1_high;
+        iq_0_5_high <= io_enq_0_high;
 
     end
-    else if(io_enq_1_valid & free_entry_1[5]) begin
+    else if(iq_enq_valid_1 & free_entry_1[5]) begin
             iq_0_5_prj <= io_enq_1_prj;
             iq_0_5_prk <= io_enq_1_prk;
             iq_0_5_prd <= io_enq_1_prd;
@@ -2131,7 +2131,7 @@ module IssueQueue_mem(
             iq_0_5_robIdx_qidx <= io_enq_1_robIdx_qidx;
             iq_0_5_high <= io_enq_1_high;
     end
-    else if(io_enq_2_valid & free_entry_2[5]) begin
+    else if(iq_enq_valid_2 & free_entry_2[5]) begin
             iq_0_5_prj <= io_enq_2_prj;
             iq_0_5_prk <= io_enq_2_prk;
             iq_0_5_prd <= io_enq_2_prd;
@@ -2153,16 +2153,16 @@ module IssueQueue_mem(
             iq_0_5_stBefore <= 4'h0;
         end
         else if(iq_enq_valid_2 & free_entry_2[5]) begin
-            iq_0_5_stBefore <= iq_2_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_5_op[19]} - {3'h0, ~fulln | miss | iq_0_5_op[20] & ~stfulln};
+            iq_0_5_stBefore <= iq_2_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_5_op[19]};
         end 
         else if(iq_enq_valid_1 & free_entry_1[5]) begin
-            iq_0_5_stBefore <= iq_1_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_5_op[19]} - {3'h0, ~fulln | miss | iq_0_5_op[20] & ~stfulln};
-        end 
+              iq_0_5_stBefore <= iq_1_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_5_op[19]};
+          end 
         else if(iq_enq_valid_0 & free_entry_0[5]) begin
-            iq_0_5_stBefore <= iq_0_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_5_op[19]} - {3'h0, ~fulln | miss | iq_0_5_op[20] & ~stfulln};
+            iq_0_5_stBefore <= iq_0_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_5_op[19]};
         end 
         else begin
-            iq_0_5_stBefore <= 4'(iq_0_5_stBefore - {3'h0, deq_valid & (deq_op[20] | iq_0_5_op[20])}) + {3'h0, rply_valid & rply & iq_0_5_op[19]} - {3'h0, ~fulln | miss | iq_0_5_op[20] & ~stfulln};
+            iq_0_5_stBefore <= 4'(iq_0_5_stBefore - {3'h0, deq_valid & (deq_op[20] | iq_0_5_op[20])}) + {3'h0, rply_valid & rply & iq_0_5_op[19]};
         end
     end
 
@@ -2336,8 +2336,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[6]) begin
           iq_0_6_rjRdy <= iq_2_rjRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[6]) begin
-        iq_0_6_rjRdy <= 1'b0;
+       else if(rply_valid & rply_id[6]) begin
+        iq_0_6_rjRdy <= rply;
        end
        else begin
         iq_0_6_rjRdy <= iq_0_6_instExi & ((wakebus_0_prd == iq_0_6_prj | 
@@ -2365,8 +2365,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[6]) begin
           iq_0_6_rkRdy <= iq_2_rkRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[6]) begin
-        iq_0_6_rkRdy <= 1'b0;
+       else if(rply_valid & rply_id[6]) begin
+        iq_0_6_rkRdy <= rply;
        end
        else begin
         iq_0_6_rkRdy <= iq_0_6_instExi & ((wakebus_0_prd == iq_0_6_prk | 
@@ -2409,7 +2409,7 @@ module IssueQueue_mem(
             iq_0_6_robIdx_qidx <= 3'b0;
             iq_0_6_high <= 1'b0;
         end 
-        else if(io_enq_0_valid & free_entry_0[6]) begin
+        else if(iq_enq_valid_0 & free_entry_0[6]) begin
             iq_0_6_prj <= io_enq_0_prj;
             iq_0_6_prk <= io_enq_0_prk;
             iq_0_6_prd <= io_enq_0_prd;
@@ -2422,10 +2422,10 @@ module IssueQueue_mem(
             iq_0_6_rkVld <= io_enq_0_rkVld;
             iq_0_6_robIdx_offset <= io_enq_0_robIdx_offset;
             iq_0_6_robIdx_qidx <= io_enq_0_robIdx_qidx;
-            iq_0_6_high <= io_enq_1_high;
+            iq_0_6_high <= io_enq_0_high;
 
         end
-        else if(io_enq_1_valid & free_entry_1[6]) begin
+        else if(iq_enq_valid_1 & free_entry_1[6]) begin
             iq_0_6_prj <= io_enq_1_prj;
             iq_0_6_prk <= io_enq_1_prk;
             iq_0_6_prd <= io_enq_1_prd;
@@ -2440,7 +2440,7 @@ module IssueQueue_mem(
             iq_0_6_robIdx_qidx <= io_enq_1_robIdx_qidx;
             iq_0_6_high <= io_enq_1_high;
         end
-        else if(io_enq_2_valid & free_entry_2[6]) begin
+        else if(iq_enq_valid_2 & free_entry_2[6]) begin
             iq_0_6_prj <= io_enq_2_prj;
             iq_0_6_prk <= io_enq_2_prk;
             iq_0_6_prd <= io_enq_2_prd;
@@ -2462,16 +2462,16 @@ module IssueQueue_mem(
             iq_0_6_stBefore <= 4'h0;
         end
         else if(iq_enq_valid_2 & free_entry_2[6]) begin
-            iq_0_6_stBefore <= iq_2_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_6_op[19]} - {3'h0, ~fulln | miss | iq_0_6_op[20] & ~stfulln};
+            iq_0_6_stBefore <= iq_2_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_6_op[19]};
         end 
         else if(iq_enq_valid_1 & free_entry_1[6]) begin
-            iq_0_6_stBefore <= iq_1_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_6_op[19]} - {3'h0, ~fulln | miss | iq_0_5_op[20] & ~stfulln};
+            iq_0_6_stBefore <= iq_1_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_6_op[19]};
         end 
         else if(iq_enq_valid_0 & free_entry_0[6]) begin
-            iq_0_6_stBefore <= iq_0_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_6_op[19]} - {3'h0, ~fulln | miss | iq_0_6_op[20] & ~stfulln};
+            iq_0_6_stBefore <= iq_0_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_6_op[19]};
         end 
         else begin
-            iq_0_6_stBefore <= 4'(iq_0_6_stBefore - {3'h0, deq_valid & (deq_op[20] | iq_0_6_op[20])}) + {3'h0, rply_valid & rply & iq_0_6_op[19]} - {3'h0, ~fulln | miss | iq_0_6_op[20] & ~stfulln};
+            iq_0_6_stBefore <= 4'(iq_0_6_stBefore - {3'h0, deq_valid & (deq_op[20] | iq_0_6_op[20])}) + {3'h0, rply_valid & rply & iq_0_6_op[19]};
         end
     end
 
@@ -2645,8 +2645,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[7]) begin
           iq_0_7_rjRdy <= iq_2_rjRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[7]) begin
-        iq_0_7_rjRdy <= 1'b0;
+       else if(rply_valid & rply_id[7]) begin
+        iq_0_7_rjRdy <= rply;
        end
        else begin
         iq_0_7_rjRdy <= iq_0_7_instExi & ((wakebus_0_prd == iq_0_7_prj | 
@@ -2674,8 +2674,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[7]) begin
           iq_0_7_rkRdy <= iq_2_rkRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[7]) begin
-        iq_0_7_rkRdy <= 1'b0;
+       else if(rply_valid & rply_id[7]) begin
+        iq_0_7_rkRdy <= rply;
        end
        else begin
         iq_0_7_rkRdy <= iq_0_7_instExi & ((wakebus_0_prd == iq_0_7_prk | 
@@ -2719,7 +2719,7 @@ module IssueQueue_mem(
             iq_0_7_robIdx_qidx <= 3'b0;
             iq_0_7_high <= 1'b0;
         end 
-        else if(io_enq_2_valid & free_entry_2[7]) begin
+        else if(iq_enq_valid_2 & free_entry_2[7]) begin
             iq_0_7_prj <= io_enq_2_prj;
             iq_0_7_prk <= io_enq_2_prk;
             iq_0_7_prd <= io_enq_2_prd;
@@ -2734,7 +2734,7 @@ module IssueQueue_mem(
             iq_0_7_robIdx_qidx <= io_enq_2_robIdx_qidx;
             iq_0_7_high <= io_enq_2_high;
         end
-        else if(io_enq_0_valid & free_entry_0[7]) begin
+        else if(iq_enq_valid_0 & free_entry_0[7]) begin
             iq_0_7_prj <= io_enq_0_prj;
             iq_0_7_prk <= io_enq_0_prk;
             iq_0_7_prd <= io_enq_0_prd;
@@ -2749,7 +2749,7 @@ module IssueQueue_mem(
             iq_0_7_robIdx_qidx <= io_enq_0_robIdx_qidx;
             iq_0_7_high <= io_enq_0_high;
         end
-        else if(io_enq_1_valid & free_entry_1[7]) begin
+        else if(iq_enq_valid_1 & free_entry_1[7]) begin
             iq_0_7_prj <= io_enq_1_prj;
             iq_0_7_prk <= io_enq_1_prk;
             iq_0_7_prd <= io_enq_1_prd;
@@ -2771,16 +2771,16 @@ module IssueQueue_mem(
             iq_0_7_stBefore <= 4'h0;
         end
         else if(iq_enq_valid_2 & free_entry_2[7]) begin
-            iq_0_7_stBefore <= iq_2_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_7_op[19]} - {3'h0, ~fulln | miss | iq_0_7_op[20] & ~stfulln};
+            iq_0_7_stBefore <= iq_2_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_7_op[19]};
         end 
         else if(iq_enq_valid_1 & free_entry_1[7]) begin
-            iq_0_7_stBefore <= iq_1_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_7_op[19]} - {3'h0, ~fulln | miss | iq_0_7_op[20] & ~stfulln};
+            iq_0_7_stBefore <= iq_1_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_7_op[19]};
         end 
         else if(iq_enq_valid_0 & free_entry_0[7]) begin
-            iq_0_7_stBefore <= iq_0_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_7_op[19]} - {3'h0, ~fulln | miss | iq_0_7_op[20] & ~stfulln};
+            iq_0_7_stBefore <= iq_0_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_7_op[19]};
         end 
         else begin
-            iq_0_7_stBefore <= 4'(iq_0_7_stBefore - {3'h0, deq_valid & (deq_op[20] | iq_0_7_op[20])}) + {3'h0, rply_valid & rply & iq_0_7_op[19]} - {3'h0, ~fulln | miss | iq_0_7_op[20] & ~stfulln};
+            iq_0_7_stBefore <= 4'(iq_0_7_stBefore - {3'h0, deq_valid & (deq_op[20] | iq_0_7_op[20])}) + {3'h0, rply_valid & rply & iq_0_7_op[19]};
         end
     end
 
@@ -2954,8 +2954,8 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[8]) begin
           iq_0_8_rjRdy <= iq_2_rjRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[8]) begin
-        iq_0_8_rjRdy <= 1'b0;
+       else if(rply_valid & rply_id[8]) begin
+        iq_0_8_rjRdy <= rply;
        end
        else begin
         iq_0_8_rjRdy <= iq_0_8_instExi & ((wakebus_0_prd == iq_0_8_prj | 
@@ -2983,16 +2983,16 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[8]) begin
           iq_0_8_rkRdy <= iq_2_rkRdy_enable;
         end
-       else if(~rply & rply_valid & rply_id[8]) begin
-        iq_0_8_rkRdy <= 1'b0; 
+       else if(rply_valid & rply_id[8]) begin
+        iq_0_8_rkRdy <= rply; 
        end
        else begin
-        iq_0_8_rkRdy <= iq_0_8_instExi & ((wakebus_0_prd == iq_0_8_prj | 
-                                          wakebus_1_prd == iq_0_8_prj |
-                                          wakebus_2_prd == iq_0_8_prj |
-                                          wakebus_3_prd == iq_0_8_prj |
-                                          wakebus_4_prd == iq_0_8_prj |
-                                          wakebus_5_prd == iq_0_8_prj) | iq_0_8_rkRdy);
+        iq_0_8_rkRdy <= iq_0_8_instExi & ((wakebus_0_prd == iq_0_8_prk | 
+                                          wakebus_1_prd == iq_0_8_prk |
+                                          wakebus_2_prd == iq_0_8_prk |
+                                          wakebus_3_prd == iq_0_8_prk |
+                                          wakebus_4_prd == iq_0_8_prk |
+                                          wakebus_5_prd == iq_0_8_prk) | iq_0_8_rkRdy);
        end
     end
 
@@ -3027,7 +3027,7 @@ module IssueQueue_mem(
             iq_0_8_robIdx_qidx <= 3'b0;
             iq_0_8_high <= 1'b0;
         end 
-        else if(io_enq_2_valid & free_entry_2[8]) begin
+        else if(iq_enq_valid_2 & free_entry_2[8]) begin
             iq_0_8_prj <= io_enq_2_prj;
             iq_0_8_prk <= io_enq_2_prk;
             iq_0_8_prd <= io_enq_2_prd;
@@ -3042,7 +3042,7 @@ module IssueQueue_mem(
             iq_0_8_robIdx_qidx <= io_enq_2_robIdx_qidx;
             iq_0_8_high <= io_enq_2_high;
         end
-        else if(io_enq_0_valid & free_entry_0[8]) begin
+        else if(iq_enq_valid_0 & free_entry_0[8]) begin
             iq_0_8_prj <= io_enq_0_prj;
             iq_0_8_prk <= io_enq_0_prk;
             iq_0_8_prd <= io_enq_0_prd;
@@ -3057,7 +3057,7 @@ module IssueQueue_mem(
             iq_0_8_robIdx_qidx <= io_enq_0_robIdx_qidx;
             iq_0_8_high <= io_enq_0_high;
         end
-        else if(io_enq_1_valid & free_entry_1[8]) begin
+        else if(iq_enq_valid_1 & free_entry_1[8]) begin
             iq_0_8_prj <= io_enq_1_prj;
             iq_0_8_prk <= io_enq_1_prk;
             iq_0_8_prd <= io_enq_1_prd;
@@ -3079,16 +3079,16 @@ module IssueQueue_mem(
             iq_0_8_stBefore <= 4'h0;
         end
         else if(iq_enq_valid_2 & free_entry_2[8]) begin
-            iq_0_8_stBefore <= iq_2_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_8_op[19]} - {3'h0, ~fulln | miss | iq_0_8_op[20] & ~stfulln};
+            iq_0_8_stBefore <= iq_2_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_8_op[19]};
         end 
         else if(iq_enq_valid_1 & free_entry_1[8]) begin
-            iq_0_8_stBefore <= iq_1_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_8_op[19]} - {3'h0, ~fulln | miss | iq_0_8_op[20] & ~stfulln};
+            iq_0_8_stBefore <= iq_1_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_8_op[19]};
         end 
         else if(iq_enq_valid_0 & free_entry_0[8]) begin
-            iq_0_8_stBefore <= iq_0_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_8_op[19]} - {3'h0, ~fulln | miss | iq_0_8_op[20] & ~stfulln};
+            iq_0_8_stBefore <= iq_0_stBefore_prepare + {3'h0, rply_valid & rply & iq_0_8_op[19]};
         end 
         else begin
-            iq_0_8_stBefore <= 4'(iq_0_8_stBefore - {3'h0, deq_valid & (deq_op[20] | iq_0_8_op[20])}) + {3'h0, rply_valid & rply & iq_0_8_op[19]} - {3'h0, ~fulln | miss | iq_0_8_op[20] & ~stfulln};
+            iq_0_8_stBefore <= 4'(iq_0_8_stBefore - {3'h0, deq_valid & (deq_op[20] | iq_0_8_op[20])}) + {3'h0, rply_valid & rply & iq_0_8_op[19]};
         end
     end
 
@@ -3106,6 +3106,28 @@ module IssueQueue_mem(
     .req_6(iq_0_6_instExi),
     .req_7(iq_0_7_instExi),
     .req_8(iq_0_8_instExi),
+    .req_select_0(req_0),
+    .req_select_1(req_1),
+    .req_select_2(req_2),
+    .req_select_3(req_3),
+    .req_select_4(req_4),
+    .req_select_5(req_5),
+    .req_select_6(req_6),
+    .req_select_7(req_7),
+    .req_select_8(req_8),
+    .is_store_0(iq_0_0_op[20]),
+    .is_store_1(iq_0_1_op[20]),
+    .is_store_2(iq_0_2_op[20]),
+    .is_store_3(iq_0_3_op[20]),
+    .is_store_4(iq_0_4_op[20]),
+    .is_store_5(iq_0_5_op[20]),
+    .is_store_6(iq_0_6_op[20]),
+    .is_store_7(iq_0_7_op[20]),
+    .is_store_8(iq_0_8_op[20]),
+    .fulln(fulln),
+    .stfulln(stfulln),
+    .miss(miss),
+    .grant(grant),
 
 
     .robIdx_offset_0(iq_0_0_robIdx_offset),
@@ -3150,6 +3172,8 @@ module IssueQueue_mem(
     .valid_6(iq_0_6_valid),
     .valid_7(iq_0_7_valid),
     .valid_8(iq_0_8_valid),
+
+
     .instexi_0(iq_0_0_finishn),
     .instexi_1(iq_0_1_finishn),
     .instexi_2(iq_0_2_finishn),
@@ -3159,6 +3183,7 @@ module IssueQueue_mem(
     .instexi_6(iq_0_6_finishn),
     .instexi_7(iq_0_7_finishn),
     .instexi_8(iq_0_8_finishn),
+    
     .recycle_valid(recycle_valid),
     .recycle_bits(recycle_bits)
   );
@@ -3177,6 +3202,19 @@ module IssueQueue_mem(
     .req_6(req_6),
     .req_7(req_7),
     .req_8(req_8),
+
+    .is_store_0(iq_0_0_op[20]),
+    .is_store_1(iq_0_1_op[20]),
+    .is_store_2(iq_0_2_op[20]),
+    .is_store_3(iq_0_3_op[20]),
+    .is_store_4(iq_0_4_op[20]),
+    .is_store_5(iq_0_5_op[20]),
+    .is_store_6(iq_0_6_op[20]),
+    .is_store_7(iq_0_7_op[20]),
+    .is_store_8(iq_0_8_op[20]),
+    .fulln(fulln),
+    .stfulln(stfulln),
+    .miss(miss),
 
     .robIdx_offset_0(iq_0_0_robIdx_offset),
     .robIdx_qidx_0(iq_0_0_robIdx_qidx),
@@ -3223,7 +3261,8 @@ module IssueQueue_mem(
         .io_deq_1_ready(io_enq_1_valid),
         .io_deq_1_bits(free_entry_1),
         .io_deq_2_ready(io_enq_2_valid),
-        .io_deq_2_bits(free_entry_2)
+        .io_deq_2_bits(free_entry_2),
+        .flush(flush)
       );
 
 
@@ -3239,6 +3278,7 @@ module IssueQueue_mem(
                              + {1'h0,
                                 io_enq_2_op[20] & iq_enq_valid_2}))})
                - {3'h0, deq_op[20] & deq_valid});
+
             memLeft <=
                4'(4'(memLeft
                      + {2'h0,
@@ -3246,15 +3286,15 @@ module IssueQueue_mem(
                   - {3'h0, deq_valid} + {3'h0, rply & rply_valid});
         end
       end
-      assign req_0 = ~miss & iq_0_0_instExi & (~iq_0_0_rjVld | iq_0_0_rjRdy) & (~iq_0_0_rkVld | iq_0_0_rkRdy) & (iq_0_0_op[20] & stfulln | iq_0_0_op[19]);
-      assign req_1 = ~miss & iq_0_1_instExi & (~iq_0_1_rjVld | iq_0_1_rjRdy) & (~iq_0_1_rkVld | iq_0_1_rkRdy) & (iq_0_1_op[20] & stfulln | iq_0_1_op[19]);
-      assign req_2 = ~miss & iq_0_2_instExi & (~iq_0_2_rjVld | iq_0_2_rjRdy) & (~iq_0_2_rkVld | iq_0_2_rkRdy) & (iq_0_2_op[20] & stfulln | iq_0_2_op[19]);
-      assign req_3 = ~miss & iq_0_3_instExi & (~iq_0_3_rjVld | iq_0_3_rjRdy) & (~iq_0_3_rkVld | iq_0_3_rkRdy) & (iq_0_3_op[20] & stfulln | iq_0_3_op[19]);
-      assign req_4 = ~miss & iq_0_4_instExi & (~iq_0_4_rjVld | iq_0_4_rjRdy) & (~iq_0_4_rkVld | iq_0_4_rkRdy) & (iq_0_4_op[20] & stfulln | iq_0_4_op[19]);
-      assign req_5 = ~miss & iq_0_5_instExi & (~iq_0_5_rjVld | iq_0_5_rjRdy) & (~iq_0_5_rkVld | iq_0_5_rkRdy) & (iq_0_5_op[20] & stfulln | iq_0_5_op[19]);
-      assign req_6 = ~miss & iq_0_6_instExi & (~iq_0_6_rjVld | iq_0_6_rjRdy) & (~iq_0_6_rkVld | iq_0_6_rkRdy) & (iq_0_6_op[20] & stfulln | iq_0_6_op[19]);
-      assign req_7 = ~miss & iq_0_7_instExi & (~iq_0_7_rjVld | iq_0_7_rjRdy) & (~iq_0_7_rkVld | iq_0_7_rkRdy) & (iq_0_7_op[20] & stfulln | iq_0_7_op[19]);
-      assign req_8 = ~miss & iq_0_8_instExi & (~iq_0_8_rjVld | iq_0_8_rjRdy) & (~iq_0_8_rkVld | iq_0_8_rkRdy) & (iq_0_8_op[20] & stfulln | iq_0_8_op[19]);
+      assign req_0 = ~miss & iq_0_0_instExi & (~iq_0_0_rjVld | iq_0_0_rjRdy) & (~iq_0_0_rkVld | iq_0_0_rkRdy) & (iq_0_0_op[20] & stfulln | iq_0_0_op[19]) & ~(|iq_0_0_stBefore);
+      assign req_1 = ~miss & iq_0_1_instExi & (~iq_0_1_rjVld | iq_0_1_rjRdy) & (~iq_0_1_rkVld | iq_0_1_rkRdy) & (iq_0_1_op[20] & stfulln | iq_0_1_op[19]) & ~(|iq_0_1_stBefore);
+      assign req_2 = ~miss & iq_0_2_instExi & (~iq_0_2_rjVld | iq_0_2_rjRdy) & (~iq_0_2_rkVld | iq_0_2_rkRdy) & (iq_0_2_op[20] & stfulln | iq_0_2_op[19]) & ~(|iq_0_2_stBefore);
+      assign req_3 = ~miss & iq_0_3_instExi & (~iq_0_3_rjVld | iq_0_3_rjRdy) & (~iq_0_3_rkVld | iq_0_3_rkRdy) & (iq_0_3_op[20] & stfulln | iq_0_3_op[19]) & ~(|iq_0_3_stBefore);
+      assign req_4 = ~miss & iq_0_4_instExi & (~iq_0_4_rjVld | iq_0_4_rjRdy) & (~iq_0_4_rkVld | iq_0_4_rkRdy) & (iq_0_4_op[20] & stfulln | iq_0_4_op[19]) & ~(|iq_0_4_stBefore);
+      assign req_5 = ~miss & iq_0_5_instExi & (~iq_0_5_rjVld | iq_0_5_rjRdy) & (~iq_0_5_rkVld | iq_0_5_rkRdy) & (iq_0_5_op[20] & stfulln | iq_0_5_op[19]) & ~(|iq_0_5_stBefore);
+      assign req_6 = ~miss & iq_0_6_instExi & (~iq_0_6_rjVld | iq_0_6_rjRdy) & (~iq_0_6_rkVld | iq_0_6_rkRdy) & (iq_0_6_op[20] & stfulln | iq_0_6_op[19]) & ~(|iq_0_6_stBefore);
+      assign req_7 = ~miss & iq_0_7_instExi & (~iq_0_7_rjVld | iq_0_7_rjRdy) & (~iq_0_7_rkVld | iq_0_7_rkRdy) & (iq_0_7_op[20] & stfulln | iq_0_7_op[19]) & ~(|iq_0_7_stBefore);
+      assign req_8 = ~miss & iq_0_8_instExi & (~iq_0_8_rjVld | iq_0_8_rjRdy) & (~iq_0_8_rkVld | iq_0_8_rkRdy) & (iq_0_8_op[20] & stfulln | iq_0_8_op[19]) & ~(|iq_0_8_stBefore);
 
         assign iq_0_0_finishn = ~iq_0_0_finish;
         assign iq_0_1_finishn = ~iq_0_1_finish;
@@ -3266,7 +3306,7 @@ module IssueQueue_mem(
         assign iq_0_7_finishn = ~iq_0_7_finish;
         assign iq_0_8_finishn = ~iq_0_8_finish;
 
-        assign deq_valid = |grant;
+        assign deq_valid = |grant & ~miss & fulln & (stfulln | deq_op[20]);
         assign deq_prj = {`Preg_FL_Width{grant[0]}} & iq_0_0_prj |
                          {`Preg_FL_Width{grant[1]}} & iq_0_1_prj |
                          {`Preg_FL_Width{grant[2]}} & iq_0_2_prj |

@@ -169,6 +169,8 @@ module backend(
     output logic cmt_wdata_nxtCmtEn_4,
     output logic cmt_wdata_nxtCmtEn_5,
     output logic [`EXCEPT_WIDTH-1:0] cmt_except_5,
+    output logic [31:0] cmt_badv_5,
+    output logic cmt_badv_wen,
     input logic [`Preg_FL_Width-1:0] cmt_rf_prj_6,
     input logic [`Preg_FL_Width-1:0] cmt_rf_prk_6,
     input logic [`Preg_FL_Width-1:0] cmt_rf_prd_6,
@@ -205,6 +207,16 @@ module backend(
     output logic mem_valid,
     input logic [`EXCEPT_WIDTH-1:0] mem_except,
     input logic st_finish,
+    input logic [31:0] badv_in,
+    input logic badv_enable,
+
+    // cpucfg
+    output logic [13:0] cpucfg_addr0,
+    input logic [31:0] cpucfg_data0,
+    output logic [13:0] cpucfg_addr1,
+    input logic [31:0] cpucfg_data1,
+    output logic [13:0] cpucfg_addr2,
+    input logic [31:0] cpucfg_data2,
 
     // debug signals
     input logic [`Preg_FL_Width-1:0] debug0_rf_num,
@@ -212,8 +224,14 @@ module backend(
     output logic [31:0] debug0_rf_data,
     output logic [31:0] debug1_rf_data
 
+    `ifdef DIFFTEST_EN
+    ,
+    output logic[31:0] pregs[0:67]
+    `endif
+
     );
     logic fulln;
+    logic mul_fulln;
 
     logic alu_enq_0_valid;
     logic alu_enq_1_valid;
@@ -227,9 +245,9 @@ module backend(
     logic [21:0] alu_enq_1_op;
     logic [21:0] alu_enq_2_op;
 
-    logic [31:0] alu_enq_0_func;
-    logic [31:0] alu_enq_1_func;
-    logic [31:0] alu_enq_2_func;
+    logic [`FUNC_WIDTH-1:0] alu_enq_0_func;
+    logic [`FUNC_WIDTH-1:0] alu_enq_1_func;
+    logic [`FUNC_WIDTH-1:0] alu_enq_2_func;
 
     logic [31:0] alu_enq_0_imm;
     logic [31:0] alu_enq_1_imm;
@@ -533,6 +551,7 @@ module backend(
     logic [31:0] fwd_prddata_0;
     logic [31:0] fwd_prddata_1;
     logic [31:0] fwd_prddata_2;
+
     IssueQueue  IssueQueue_inst (
     .clock(clock),
     .reset(reset),
@@ -691,6 +710,9 @@ module backend(
     .rf_rdVld(rf_rdVld_0),
     .rf_prddata(rf_prddata_0),
 
+    .cpucfg_addr(cpucfg_addr0),
+    .cpucfg_data(cpucfg_data0),
+
 
     .cmt_robIdx_offset(cmt_robIdx_offset_0),
     .cmt_robIdx_qidx(cmt_robIdx_qidx_0),
@@ -734,6 +756,9 @@ module backend(
     .rf_rdVld(rf_rdVld_1),
     .rf_prddata(rf_prddata_1),
 
+    .cpucfg_addr(cpucfg_addr1),
+    .cpucfg_data(cpucfg_data1),
+
     .cmt_robIdx_offset(cmt_robIdx_offset_1),
     .cmt_robIdx_qidx(cmt_robIdx_qidx_1),
     .cmt_wen(cmt_wen_1),
@@ -775,6 +800,9 @@ module backend(
     .rf_prd(rf_prd_2),
     .rf_rdVld(rf_rdVld_2),
     .rf_prddata(rf_prddata_2),
+
+    .cpucfg_addr(cpucfg_addr2),
+    .cpucfg_data(cpucfg_data2),
   
     .cmt_robIdx_offset(cmt_robIdx_offset_2),
     .cmt_robIdx_qidx(cmt_robIdx_qidx_2),
@@ -1516,7 +1544,8 @@ module backend(
     .wakebus_3_prd(wakebus_3_prd),
     .wakebus_3_lpv(wakebus_3_lpv),
     .wakebus_4_prd(wakebus_4_prd),
-    .wakebus_5_prd(wakebus_5_prd)
+    .wakebus_5_prd(wakebus_5_prd),
+    .fulln(mul_fulln)
   );
 
   MuldivPipeline  MuldivPipeline_inst (
@@ -1528,6 +1557,7 @@ module backend(
     .prj(mul_deq_prj),
     .prk(mul_deq_prk),
     .prd(mul_deq_prd),
+    .pc(mul_deq_pc),
     .rdVld(mul_deq_rdVld),
     .rjVld(mul_deq_rjVld),
     .rkVld(mul_deq_rkVld),
@@ -1559,7 +1589,8 @@ module backend(
     .fwd_prjdata(fwd_prjdata_4),
     .fwd_prkdata(fwd_prkdata_4),
     .wakebus_4_prd(wakebus_4_prd),
-    .div_ready(div_ready)
+    .div_ready(div_ready),
+    .fulln(mul_fulln)
   );
 
   // ld_st enqueue signals 18
@@ -1983,7 +2014,11 @@ module backend(
     .mem_robIdx_offset(mem_robIdx_offset),
     .mem_robIdx_qidx(mem_robIdx_qidx),
     .mem_islatest(mem_islatest),
-    .fulln(fulln)
+    .fulln(fulln),
+    .cmt_badv_5(cmt_badv_5),
+    .cmt_badv_wen(cmt_badv_wen),
+    .badv_in(badv_in),
+    .badv_enable(badv_enable)
   );
 
   regfile  regfile_inst (

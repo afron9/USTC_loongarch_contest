@@ -32,7 +32,7 @@ module Recycle(
     input logic exi_3,
     input logic exi_4,
     output logic recycle_valid,
-    output logic [8:0] recycle_bits
+    output logic [4:0] recycle_bits
     );
 
     logic req_0;

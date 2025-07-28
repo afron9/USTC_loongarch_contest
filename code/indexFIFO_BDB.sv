@@ -27,7 +27,7 @@ module indexFIFO_BDB(
     input enq_valid,
     input [1:0] enq_bits_predType,
     input [31:0] enq_bits_offset,
-    output enqIdx,
+    output [5:0]enqIdx,
 
     input deq_ready,
     output deq_valid,

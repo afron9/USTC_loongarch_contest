@@ -92,7 +92,7 @@ module ClusterIndexFIFO_BDB(
     wire IndexFIFO_0_enq_ready;
     wire [31:0] IndexFIFO_0_enq_bits_offset;
     wire [1:0] IndexFIFO_0_enq_bits_predType;
-    wire IndexFIFO_0_enqIdx;
+    wire [5:0]IndexFIFO_0_enqIdx;
     wire IndexFIFO_0_deq_ready;
     wire [31:0] IndexFIFO_0_deq_bits_offset;
     wire [1:0] IndexFIFO_0_deq_bits_predType;
@@ -111,7 +111,7 @@ module ClusterIndexFIFO_BDB(
     wire IndexFIFO_1_enq_ready;
     wire [31:0] IndexFIFO_1_enq_bits_offset;
     wire [1:0] IndexFIFO_1_enq_bits_predType;
-    wire IndexFIFO_1_enqIdx;
+    wire [5:0]IndexFIFO_1_enqIdx;
     wire IndexFIFO_1_deq_ready;
     wire [31:0] IndexFIFO_1_deq_bits_offset;
     wire [1:0] IndexFIFO_1_deq_bits_predType;
@@ -129,7 +129,7 @@ module ClusterIndexFIFO_BDB(
     wire IndexFIFO_2_enq_ready;
     wire [31:0] IndexFIFO_2_enq_bits_offset;
     wire [1:0] IndexFIFO_2_enq_bits_predType;
-    wire IndexFIFO_2_enqIdx;
+    wire [5:0]IndexFIFO_2_enqIdx;
     wire IndexFIFO_2_deq_ready;
     wire [31:0] IndexFIFO_2_deq_bits_offset;
     wire [1:0] IndexFIFO_2_deq_bits_predType;
@@ -207,10 +207,10 @@ module ClusterIndexFIFO_BDB(
             deqPtr_0 <= 3'h1;
         end
         else if (flush) begin
-            enqPtr_0 <= 3'h1;
-            enqPtr_1 <= 3'h2;
-            enqPtr_2 <= 3'h4;
-            deqPtr_0 <= 3'h1;
+            enqPtr_0 <= deqPtr_0;
+            enqPtr_1 <= {deqPtr_0[1:0], deqPtr_0[2]};
+            enqPtr_2 <= {deqPtr_0[0], deqPtr_0[2:1]};
+            deqPtr_0 <= deqPtr_0;
         end
         else begin
         if (allEnqReady) begin
@@ -389,6 +389,7 @@ module ClusterIndexFIFO_BDB(
     assign enqIdx_2_offset = ({6{enqPtr_2[0]}} & IndexFIFO_0_enqIdx) | 
                             ({6{enqPtr_2[1]}} & IndexFIFO_1_enqIdx) | 
                             ({6{enqPtr_2[2]}} & IndexFIFO_2_enqIdx);
+                            
     assign enqIdx_0_qidx = enqPtr_0;
     assign enqIdx_1_qidx = enqPtr_1;
     assign enqIdx_2_qidx = enqPtr_2;

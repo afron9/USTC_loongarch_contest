@@ -50,6 +50,9 @@ module ArithPipeline(
     output logic rf_rdVld,
     output logic [31:0] rf_prddata,
 
+    output logic [13:0] cpucfg_addr, // connected
+    input logic [31:0] cpucfg_data, // connected
+
 // commit signals
     output logic [13:0] cmt_robIdx_offset,
     output logic [2:0] cmt_robIdx_qidx,
@@ -123,7 +126,7 @@ module ArithPipeline(
     assign cmt_robIdx_qidx = robIdx_qidx_ex;
     assign cmt_wen = inst_valid_ex;
     assign cmt_wdata_complete = 1'b1;
-    assign cmt_wdata_nxtCmtEn = 1'b1;
+    assign cmt_wdata_nxtCmtEn = ~op_ex[12];
 
     assign src_1 = {32{func_ex[3]}} & pc_ex | {32{prj_ex_vld & ~func_ex[3]}} & rf_prjdata_ex | {32{~prj_ex_vld & ~func_ex[3]} } & fwd_prjdata;
     assign src_2 = {32{op_ex[14] & prk_ex_vld}} & rf_prkdata_ex | {32{op_ex[14] & ~prk_ex_vld}} & fwd_prkdata | {32{op_ex[15]}} & imm_ex;
@@ -237,7 +240,9 @@ module ArithPipeline(
     alu  alu_inst (
     .src1(src_1),
     .src2(src_2),
-    .op(op_ex),
+    .op(op_ex[13:0]),
+    .cpucfg_addr(cpucfg_addr),
+    .cpucfg_data(cpucfg_data),
     .res(res)
   );
 

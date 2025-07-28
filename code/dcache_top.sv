@@ -22,6 +22,7 @@ module dcache_top (
   input  logic         uncache_load_is_latest,
   input  logic         lower_read_willing,
   input  logic         lower_write_willing,
+  output logic         enq_ready,
   output logic [127:0] axi_wdata,
   output logic [31:0]  axi_write_addr,
   output logic [31:0]  axi_read_addr,
@@ -32,7 +33,6 @@ module dcache_top (
   output logic         miss0,
   output logic         miss1,
   output logic [`EXCEPT_WIDTH-1:0]   mem_exception,
-  output logic         enq_ready,
   output logic         handling_cacop,
   output logic         replay_uncache_load,
   output logic         valid_buf2_sb,
@@ -41,7 +41,9 @@ module dcache_top (
   output logic [2:0]   d_wsize,
   output logic [7:0]   d_wlen,
   output logic [3:0]   d_wstrb,
-  output logic [19:0]  tag_buf1_infer
+  output logic [19:0]  tag_buf1_infer,
+  output logic [31:0]  error_badv_addr,
+  output logic         exception_ALE_buf2
 );
 
   logic finish_sb;
@@ -53,7 +55,7 @@ module dcache_top (
   logic [1:0] byte_offset_infer, byte_offset_commit;
   logic cacop_finish;
   logic [1:0] cacop_code_commit;
-  logic exception_ALE, exception_ALE_buf2;
+  logic exception_ALE;
 
   assign mem_exception = exception_ALE_buf2 ? `EXCEPT_WIDTH'b0010010 : `EXCEPT_WIDTH'h7c;
 
@@ -95,6 +97,7 @@ module dcache_top (
   logic [31:0] enq_addr;
   logic [31:0] enq_data;
 
+  assign error_badv_addr = enq_addr;
   assign exception_ALE = ((load_type_infer[1] | store_type_sb[1]) & (|byte_offset_infer)) | ((load_type_infer[0] | store_type_sb[0]) & byte_offset_infer[0]);
 
   decode_cache  decode_cache_inst (
@@ -170,6 +173,7 @@ module dcache_top (
     .lower_write_willing(lower_write_willing),
     .uncache_buf1_infer(uncache_buf1_infer),
     .ptag_buf1_infer(ptag_buf1_infer),
+    .enq_ready(enq_ready),
     .rdata(rdata),
     .rdata_valid(rdata_valid),
     .axi_wdata(axi_wdata),
