@@ -86,23 +86,18 @@ module ArithPipeline(
     logic prj_rf_vld;
     logic prk_rf_vld;
 
-    logic [`Preg_FL_Width-1:0] prj_ex;
-    logic [`Preg_FL_Width-1:0] prk_ex;
+
     logic [`Preg_FL_Width-1:0] prd_ex;
     logic rdVld_ex;
     logic [21:0] op_ex;
-    logic [31:0] imm_ex;
     logic [13:0] robIdx_offset_ex;
     logic [2:0] robIdx_qidx_ex;
     // logic [2:0] prjlpv_ex;
     // logic [2:0] prklpv_ex;
     logic [31:0] pc_ex;
-    logic [`FUNC_WIDTH-1:0] func_ex;
     logic inst_valid_ex;
     logic [31:0] rf_prjdata_ex;
     logic [31:0] rf_prkdata_ex;
-    logic prj_ex_vld;
-    logic prk_ex_vld;
     logic [31:0] src_1;
     logic [31:0] src_2;
     logic [31:0] res;
@@ -115,8 +110,8 @@ module ArithPipeline(
     assign prk_rf_vld = ~(|prklpv_rf);
     assign rf_prj = prj_rf;
     assign rf_prk = prk_rf;
-    assign fwd_prj = prj_ex;
-    assign fwd_prk = prk_ex;
+    assign fwd_prj = prj_rf;
+    assign fwd_prk = prk_rf;
     assign fwd_prd = prd_ex;
     assign fwd_prdVld = rdVld_ex & inst_valid_ex;
     assign fwd_prddata = res;
@@ -128,8 +123,8 @@ module ArithPipeline(
     assign cmt_wdata_complete = 1'b1;
     assign cmt_wdata_nxtCmtEn = ~op_ex[12];
 
-    assign src_1 = {32{func_ex[3]}} & pc_ex | {32{prj_ex_vld & ~func_ex[3]}} & rf_prjdata_ex | {32{~prj_ex_vld & ~func_ex[3]} } & fwd_prjdata;
-    assign src_2 = {32{op_ex[14] & prk_ex_vld}} & rf_prkdata_ex | {32{op_ex[14] & ~prk_ex_vld}} & fwd_prkdata | {32{op_ex[15]}} & imm_ex;
+    assign src_1 = rf_prjdata_ex;
+    assign src_2 = rf_prkdata_ex;
 
     always @ (posedge clock)    begin
         if(reset) begin
@@ -181,59 +176,41 @@ module ArithPipeline(
 
     always @ (posedge clock) begin
         if(reset) begin
-            prj_ex <= `Preg_FL_Width'b0;
-            prk_ex <= `Preg_FL_Width'b0;
             prd_ex <= `Preg_FL_Width'b0;
             rdVld_ex <= 1'b0;
             op_ex <= 22'b0;
-            imm_ex <= 32'b0;
             robIdx_offset_ex <= 14'b0;
             robIdx_qidx_ex <= 3'b0;
             // prjlpv_ex <= 3'b0;
             // prklpv_ex <= 3'b0;
             inst_valid_ex <= 1'b0;
             pc_ex <= 32'b0;
-            func_ex <= `FUNC_WIDTH'b0;
             rf_prjdata_ex <= 32'b0;
             rf_prkdata_ex <= 32'b0;
-            prj_ex_vld <= 1'b0;
-            prk_ex_vld <= 1'b0;
         end else if(flush) begin
-            prj_ex <= `Preg_FL_Width'b0;
-            prk_ex <= `Preg_FL_Width'b0;
             prd_ex <= `Preg_FL_Width'b0;
             rdVld_ex <= 1'b0;
             op_ex <= 22'b0;
-            imm_ex <= 32'b0;
             robIdx_offset_ex <= 14'b0;
             robIdx_qidx_ex <= 3'b0;
             // prjlpv_ex <= 3'b0;
             // prklpv_ex <= 3'b0;
             inst_valid_ex <= 1'b0;
             pc_ex <= 32'b0;
-            func_ex <= `FUNC_WIDTH'b0;
             rf_prjdata_ex <= 32'b0;
             rf_prkdata_ex <= 32'b0;
-            prj_ex_vld <= 1'b0;
-            prk_ex_vld <= 1'b0;
         end else begin
-            prj_ex <= prj_rf;
-            prk_ex <= prk_rf;
             prd_ex <= prd_rf;
             rdVld_ex <= rdVld_rf;
             op_ex <= op_rf;
-            imm_ex <= imm_rf;
             robIdx_offset_ex <= robIdx_offset_rf;
             robIdx_qidx_ex <= robIdx_qidx_rf;
             // prjlpv_ex <= {prjlpv_rf[1:0],1'b0};
             // prklpv_ex <= {prklpv_rf[1:0],1'b0};
             inst_valid_ex <= inst_valid_rf;
             pc_ex <= pc_rf;
-            func_ex <= func_rf;
-            rf_prjdata_ex <= rf_prjdata;
-            rf_prkdata_ex <= rf_prkdata;
-            prj_ex_vld <= prj_rf_vld;
-            prk_ex_vld <= prk_rf_vld;
+            rf_prjdata_ex <= {32{func_rf[3]}} & pc_rf | {32{prj_rf_vld & ~func_rf[3]}} & rf_prjdata | {32{~prj_rf_vld & ~func_rf[3]} } & fwd_prjdata;
+            rf_prkdata_ex <= {32{op_rf[14] & prk_rf_vld}} & rf_prkdata | {32{op_rf[14] & ~prk_rf_vld}} & fwd_prkdata | {32{op_rf[15]}} & imm_rf;
         end
     end
 
