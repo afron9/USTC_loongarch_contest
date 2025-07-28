@@ -423,7 +423,7 @@ module dcache #(
       end
       default: begin
         data_table_write_en_commit = {2{valid_buf1_commit & ~miss_commit & ~uncache_buf1_commit & ~cacop_en_buf1_commit & ~invalid_sc_w_buf1_commit}} & hit_commit;
-        use_table_write_en_commit = {2{valid_buf1_commit & ~miss_commit & ~uncache_buf1_commit & ~invalid_sc_w_buf1_commit}} & hit_commit & ~cacop_en_buf1_commit;
+        use_table_write_en_commit = {2{valid_buf1_commit & ~miss_commit & ~uncache_buf1_commit & ~invalid_sc_w_buf1_commit & ~cacop_en_buf1_commit}} & hit_commit;
         cacop_operate_only_tag = cacop_en_commit & cacop_code0 & valid_commit;
         cacop_tag_table_write_en = {byte_offset_commit[0], ~byte_offset_commit[0]};
       end
@@ -471,6 +471,8 @@ module dcache #(
       victim_tag_infer <= use_table_data_buf2_infer[1] ? read_tag_way1_buf2_infer : read_tag_way0_buf2_infer; 
     end 
   end
+
+  logic [1:0] cacop_v_table_write_en;
 
   assign index_sel_value_data_commit = index_sel_for_read_commit[1] ? index_buf2_commit : index_buf1_commit;
   assign index_sel_value_reg_infer = index_sel_for_read_infer[1] ? index_buf2_infer : index_buf1_infer;
