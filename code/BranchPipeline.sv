@@ -135,10 +135,8 @@ module BranchPipeline(
 
     wire [31:0] src1;
     wire [31:0] src2;
-    assign src1 = {32{rf_prjData_valid_ex}} & rf_prjData_ex | 
-                  {32{~rf_prjData_valid_ex}} & fwd_prjData;
-    assign src2 = {32{rf_prkData_valid_ex}} & rf_prkData_ex | 
-                  {32{~rf_prkData_valid_ex}} & fwd_prkData;
+    assign src1 = rf_prjData_ex;
+    assign src2 = rf_prkData_ex;
     
     // forwarding signals
     assign fwd_prd = prd_ex;
@@ -213,8 +211,8 @@ module BranchPipeline(
         robIdx_qidx_rf <= robIdx_qidx;
         bdbIdx_offset_rf <= bdbIdx_offset;
         bdbIdx_qidx_rf <= bdbIdx_qidx;
-        prjlpv_rf <= prjlpv;
-        prklpv_rf <= prklpv;     
+        prjlpv_rf <= {prjlpv[1:0],1'b0};
+        prklpv_rf <= {prklpv[1:0],1'b0};
       end
     end
 
