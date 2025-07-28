@@ -632,7 +632,7 @@ module fronted_back(
 
         `ifdef DIFFTEST_EN
     ,
-    .reg_logic[31:0](reg_logic[31:0])
+    .reg_logic(reg_logic)
     `endif
   );
 

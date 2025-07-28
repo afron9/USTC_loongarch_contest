@@ -391,8 +391,8 @@ assign regs[30] = pregs[reg_logic[30]]; // t5 register
 assign regs[31] = pregs[reg_logic[31]]; // t6 register
 
 
-wire 
-DifftestInstrCommit DifftestInstrCommit(
+ 
+DifftestInstrCommit DifftestInstrCommit_0(
     .clock              (aclk           ),
     .coreid             (0              ),
     .index              (0              ),
@@ -410,7 +410,7 @@ DifftestInstrCommit DifftestInstrCommit(
     .csr_rstat          (cmt_csr_rstat_en),
     .csr_data           (cmt_csr_data   )
 );
-DifftestInstrCommit DifftestInstrCommit(
+DifftestInstrCommit DifftestInstrCommit_1(
     .clock              (aclk           ),
     .coreid             (0              ),
     .index              (1              ),
