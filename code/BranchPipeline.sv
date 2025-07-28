@@ -103,8 +103,6 @@ module BranchPipeline(
 
     //19
     logic inst_valid_ex;
-    logic [`Preg_FL_Width-1:0] prj_ex;
-    logic [`Preg_FL_Width-1:0] prk_ex;
     logic [`Preg_FL_Width-1:0] prd_ex;
     logic rdVld_ex;
     logic rjVld_ex;
@@ -132,8 +130,8 @@ module BranchPipeline(
     assign rf_bdb_ridx_offset = bdbIdx_offset_rf;
     assign rf_bdb_ridx_qidx = bdbIdx_qidx_rf;
 
-    assign fwd_prj = prj_ex;
-    assign fwd_prk = prk_ex;
+    assign fwd_prj = prj_rf;
+    assign fwd_prk = prk_rf;
 
     wire [31:0] src1;
     wire [31:0] src2;
@@ -223,8 +221,6 @@ module BranchPipeline(
     always @ (posedge clock) begin
       if(reset) begin
         inst_valid_ex <= 1'b0;
-        prj_ex <= `Preg_FL_Width'b0;
-        prk_ex <= `Preg_FL_Width'b0;
         prd_ex <= `Preg_FL_Width'b0;
         rdVld_ex <= 1'b0;
         rjVld_ex <= 1'b0;
@@ -244,8 +240,6 @@ module BranchPipeline(
       end
       else if(flush) begin
         inst_valid_ex <= 1'b0;
-        prj_ex <= `Preg_FL_Width'b0;
-        prk_ex <= `Preg_FL_Width'b0;
         prd_ex <= `Preg_FL_Width'b0;
         rdVld_ex <= 1'b0;
         rjVld_ex <= 1'b0;
@@ -265,8 +259,6 @@ module BranchPipeline(
       end
       else begin
           inst_valid_ex <= inst_valid_rf; 
-          prj_ex <= prj_rf; 
-          prk_ex <= prk_rf; 
           prd_ex <= prd_rf; 
           rdVld_ex <= rdVld_rf; 
           rjVld_ex <= rjVld_rf; 
@@ -280,8 +272,10 @@ module BranchPipeline(
           bdbIdx_qidx_ex <= bdbIdx_qidx_rf;
           rf_prjData_valid_ex <= rf_prjData_valid;
           rf_prkData_valid_ex <= rf_prkData_valid;
-          rf_prjData_ex <= rf_prjData;
-          rf_prkData_ex <= rf_prkData;
+          rf_prjData_ex <=  {32{rf_prjData_valid}} & rf_prjData | 
+                            {32{~rf_prjData_valid}} & fwd_prjData;
+          rf_prkData_ex <= {32{rf_prkData_valid}} & rf_prkData | 
+                            {32{~rf_prkData_valid}} & fwd_prkData;
           rf_bdb_rdata_offset_ex <= rf_bdb_rdata_offset;
       end
     end

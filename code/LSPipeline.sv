@@ -276,8 +276,10 @@ module LSPipeline(
             cal_robIdx_qidx <= rf_robIdx_qidx;
             cal_islatest <= rf_islatest; 
             cal_id <= rf_id; 
-            cal_prjData <= io_rf_rd_prjData;
-            cal_prkData <= io_rf_rd_prkData;
+            cal_prjData <= {32{rf_prjVld}} & io_rf_rd_prjData |
+                           {32{~rf_prjVld}} & fwd_prjData;
+            cal_prkData <= {32{rf_prkVld}} & io_rf_rd_prkData |
+                            {32{~rf_prkVld}} & fwd_prkData;
             cal_pc <= rf_pc;
         end  
       
@@ -296,17 +298,15 @@ module LSPipeline(
     end
 
 
-    assign fwd_prj = cal_prj;
-    assign fwd_prk = cal_prk;
+    assign fwd_prj = rf_prj;
+    assign fwd_prk = rf_prk;
 
-    assign src1 = {32{cal_prjVld}} & cal_prjData |
-                  {32{~cal_prjVld}} & fwd_prjData;
+    assign src1 = cal_prjData;
 
     assign src2 = cal_imm;
     assign vaddr = res;
     assign mem_valid = cal_inst_valid & fulln & ~miss & (cal_op[19] | stfulln);
-    assign mem_wdata = {32{cal_prkVld}} & cal_prkData |
-                       {32{~cal_prkVld}} & fwd_prkData;
+    assign mem_wdata = cal_prkData;
 
     assign mem_op = cal_op;
     assign mem_func = cal_func;

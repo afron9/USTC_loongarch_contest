@@ -223,16 +223,16 @@ module MuldivPipeline(
             inst_valid_ex <= inst_valid_rf; 
             prj_ex_vld <= prj_rf_vld;
             prk_ex_vld <= prk_rf_vld;
-            rf_prjdata_ex <= rf_prjData;
-            rf_prkdata_ex <= rf_prkData;
+            rf_prjdata_ex <= {32{prj_rf_vld}} & rf_prjData | {32{~prj_rf_vld}} & fwd_prjdata;
+            rf_prkdata_ex <= {32{prj_rf_vld}} & rf_prkData | {32{~prj_rf_vld}} & fwd_prkdata;
         end
     end
 
-    assign fwd_prj = prj_ex;
-    assign fwd_prk = prk_ex;
+    assign fwd_prj = prj_rf;
+    assign fwd_prk = prk_rf;
 
-    assign src_1 = {32{prj_ex_vld}} & rf_prjdata_ex | {32{~prj_ex_vld}} & fwd_prjdata;
-    assign src_2 = {32{prk_ex_vld}} & rf_prkdata_ex | {32{~prk_ex_vld}} & fwd_prkdata;
+    assign src_1 = rf_prjdata_ex;
+    assign src_2 = rf_prkdata_ex;
 
     assign rf_prd = deq_prd_ex;
     assign rf_rdVld = deq_valid & deq_rdVld_ex & ready & ~deq_op_ex[17];
