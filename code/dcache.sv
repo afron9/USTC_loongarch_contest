@@ -462,7 +462,7 @@ module dcache #(
   end
 
   always @(posedge clk) begin
-    if (~former_miss_commit) victim_data_commit <= uncache_buf2_commit ? wdata_buf2_masked : (use_table_data_buf2_commit[0] ? read_data_way1_buf2_commit : read_data_way0_buf2_commit);
+    if (~former_miss_commit) victim_data_commit <= uncache_buf2_commit ? {96'b0, wdata_buf2_masked} : (use_table_data_buf2_commit[0] ? read_data_way1_buf2_commit : read_data_way0_buf2_commit);
 
     if (~miss_commit) victim_tag_commit <= uncache_buf2_commit ? tag_buf2_commit : (use_table_data_buf2_commit[1] ? read_tag_way0_buf2_commit : read_tag_way1_buf2_commit);
 
@@ -481,7 +481,7 @@ module dcache #(
   assign strb_sel_value_commit = real_index_sel_commit[1] ? strb_buf2_commit : strb_buf1_commit;
   assign offset_sel_value_commit = offset_buf1_commit;
   assign data_table_write_en_infer = {2{index_sel_infer[1] & ~uncache_buf2_infer}} & ~use_table_data_buf2_infer & ~dirty_table_read_data_infer;
-  assign data_table_write_data_commit = index_sel_commit[1] ? axi_rdata_processed : wdata_buf1_masked;
+  assign data_table_write_data_commit = wdata_buf1_masked;
   assign tag_table_write_en_infer = data_table_write_en_infer;
   assign v_table_write_en_infer = data_table_write_en_infer;
   assign v_table_write_data_infer = 1'b1;
@@ -701,11 +701,11 @@ module dcache #(
       4'b1100: rdata_temp3 = {store_buffer_found_data[31:16], rdata_temp2[15:0]};
       4'b0101: rdata_temp3 = {rdata_temp2[31:24], store_buffer_found_data[23:16], rdata_temp2[15:8], rdata_temp2[7:0]};
       4'b1010: rdata_temp3 = {store_buffer_found_data[31:24], rdata_temp2[23:16], store_buffer_found_data[15:8], rdata_temp2[7:0]};
-      4'b0110: rdata_temp3 = {rdata_temp2[31:8], store_buffer_found_data[23:16], rdata_temp2[15:0]};
+      4'b0110: rdata_temp3 = {rdata_temp2[31:24], store_buffer_found_data[23:16], rdata_temp2[15:0]};
       4'b1001: rdata_temp3 = {store_buffer_found_data[31:24], rdata_temp2[23:8], store_buffer_found_data[7:0]};
       4'b1011: rdata_temp3 = {store_buffer_found_data[31:24], rdata_temp2[23:16], store_buffer_found_data[15:0]};
       4'b1110: rdata_temp3 = {store_buffer_found_data[31:8], rdata_temp2[7:0]};
-      4'b1101: rdata_temp3 = {store_buffer_found_data[31:16], rdata_temp2[15:7], store_buffer_found_data[7:0]};
+      4'b1101: rdata_temp3 = {store_buffer_found_data[31:16], rdata_temp2[15:8], store_buffer_found_data[7:0]};
       4'b0111: rdata_temp3 = {rdata_temp2[31:24], store_buffer_found_data[23:0]};
       default: rdata_temp3 = store_buffer_found_data;
     endcase
