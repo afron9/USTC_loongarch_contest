@@ -2231,301 +2231,315 @@ module regfile(
         end
     end
 
-    wire rd_prj_0_eq_w0 = (rd_prj_0 == wr_prd_0) & wr_prd_vld_0;
-    wire rd_prj_0_eq_w1 = (rd_prj_0 == wr_prd_1) & wr_prd_vld_1;
-    wire rd_prj_0_eq_w2 = (rd_prj_0 == wr_prd_2) & wr_prd_vld_2;
-    wire rd_prj_0_eq_w3 = (rd_prj_0 == wr_prd_3) & wr_prd_vld_3;
-    wire rd_prj_0_eq_w4 = (rd_prj_0 == wr_prd_4) & wr_prd_vld_4;
-    wire rd_prj_0_eq_w5 = (rd_prj_0 == wr_prd_5) & wr_prd_vld_5;
-    wire rd_prj_0_eq_w6 = (rd_prj_0 == wr_prd_6) & wr_prd_vld_6;
-    assign rd_prjData_0 = (|{rd_prj_0_eq_w0, 
-                            rd_prj_0_eq_w1, 
-                            rd_prj_0_eq_w2, 
-                            rd_prj_0_eq_w3, 
-                            rd_prj_0_eq_w4, 
-                            rd_prj_0_eq_w5, 
-                            rd_prj_0_eq_w6}) ? 
-                          ({32{rd_prj_0_eq_w0}} & wr_prdData_0) |
-                          ({32{rd_prj_0_eq_w1}} & wr_prdData_1) |
-                          ({32{rd_prj_0_eq_w2}} & wr_prdData_2) |
-                          ({32{rd_prj_0_eq_w3}} & wr_prdData_3) |
-                          ({32{rd_prj_0_eq_w4}} & wr_prdData_4) |
-                          ({32{rd_prj_0_eq_w5}} & wr_prdData_5) |
-                          ({32{rd_prj_0_eq_w6}} & wr_prdData_6) : rd_prjData_0_T;
+    // wire rd_prj_0_eq_w0 = (rd_prj_0 == wr_prd_0) & wr_prd_vld_0;
+    // wire rd_prj_0_eq_w1 = (rd_prj_0 == wr_prd_1) & wr_prd_vld_1;
+    // wire rd_prj_0_eq_w2 = (rd_prj_0 == wr_prd_2) & wr_prd_vld_2;
+    // wire rd_prj_0_eq_w3 = (rd_prj_0 == wr_prd_3) & wr_prd_vld_3;
+    // wire rd_prj_0_eq_w4 = (rd_prj_0 == wr_prd_4) & wr_prd_vld_4;
+    // wire rd_prj_0_eq_w5 = (rd_prj_0 == wr_prd_5) & wr_prd_vld_5;
+    // wire rd_prj_0_eq_w6 = (rd_prj_0 == wr_prd_6) & wr_prd_vld_6;
+    // assign rd_prjData_0 = (|{rd_prj_0_eq_w0, 
+    //                         rd_prj_0_eq_w1, 
+    //                         rd_prj_0_eq_w2, 
+    //                         rd_prj_0_eq_w3, 
+    //                         rd_prj_0_eq_w4, 
+    //                         rd_prj_0_eq_w5, 
+    //                         rd_prj_0_eq_w6}) ? 
+    //                       ({32{rd_prj_0_eq_w0}} & wr_prdData_0) |
+    //                       ({32{rd_prj_0_eq_w1}} & wr_prdData_1) |
+    //                       ({32{rd_prj_0_eq_w2}} & wr_prdData_2) |
+    //                       ({32{rd_prj_0_eq_w3}} & wr_prdData_3) |
+    //                       ({32{rd_prj_0_eq_w4}} & wr_prdData_4) |
+    //                       ({32{rd_prj_0_eq_w5}} & wr_prdData_5) |
+    //                       ({32{rd_prj_0_eq_w6}} & wr_prdData_6) : rd_prjData_0_T;
 
-    wire rd_prj_1_eq_w0 = (rd_prj_1 == wr_prd_0) & wr_prd_vld_0;
-    wire rd_prj_1_eq_w1 = (rd_prj_1 == wr_prd_1) & wr_prd_vld_1;
-    wire rd_prj_1_eq_w2 = (rd_prj_1 == wr_prd_2) & wr_prd_vld_2;
-    wire rd_prj_1_eq_w3 = (rd_prj_1 == wr_prd_3) & wr_prd_vld_3;
-    wire rd_prj_1_eq_w4 = (rd_prj_1 == wr_prd_4) & wr_prd_vld_4;
-    wire rd_prj_1_eq_w5 = (rd_prj_1 == wr_prd_5) & wr_prd_vld_5;
-    wire rd_prj_1_eq_w6 = (rd_prj_1 == wr_prd_6) & wr_prd_vld_6;
-    assign rd_prjData_1 = (|{rd_prj_1_eq_w0, 
-                            rd_prj_1_eq_w1, 
-                            rd_prj_1_eq_w2, 
-                            rd_prj_1_eq_w3, 
-                            rd_prj_1_eq_w4, 
-                            rd_prj_1_eq_w5, 
-                            rd_prj_1_eq_w6}) ?
-                          ({32{rd_prj_1_eq_w0}} & wr_prdData_0) |
-                          ({32{rd_prj_1_eq_w1}} & wr_prdData_1) |
-                          ({32{rd_prj_1_eq_w2}} & wr_prdData_2) |
-                          ({32{rd_prj_1_eq_w3}} & wr_prdData_3) |
-                          ({32{rd_prj_1_eq_w4}} & wr_prdData_4) |
-                          ({32{rd_prj_1_eq_w5}} & wr_prdData_5) |
-                          ({32{rd_prj_1_eq_w6}} & wr_prdData_6) : rd_prjData_1_T;
-    wire rd_prj_2_eq_w0 = (rd_prj_2 == wr_prd_0) & wr_prd_vld_0;
-    wire rd_prj_2_eq_w1 = (rd_prj_2 == wr_prd_1) & wr_prd_vld_1;
-    wire rd_prj_2_eq_w2 = (rd_prj_2 == wr_prd_2) & wr_prd_vld_2;
-    wire rd_prj_2_eq_w3 = (rd_prj_2 == wr_prd_3) & wr_prd_vld_3;
-    wire rd_prj_2_eq_w4 = (rd_prj_2 == wr_prd_4) & wr_prd_vld_4;
-    wire rd_prj_2_eq_w5 = (rd_prj_2 == wr_prd_5) & wr_prd_vld_5;
-    wire rd_prj_2_eq_w6 = (rd_prj_2 == wr_prd_6) & wr_prd_vld_6;
-    assign rd_prjData_2 = (|{rd_prj_2_eq_w0, 
-                            rd_prj_2_eq_w1, 
-                            rd_prj_2_eq_w2, 
-                            rd_prj_2_eq_w3, 
-                            rd_prj_2_eq_w4, 
-                            rd_prj_2_eq_w5, 
-                            rd_prj_2_eq_w6}) ?
-                          ({32{rd_prj_2_eq_w0}} & wr_prdData_0) |
-                          ({32{rd_prj_2_eq_w1}} & wr_prdData_1) |
-                          ({32{rd_prj_2_eq_w2}} & wr_prdData_2) |
-                          ({32{rd_prj_2_eq_w3}} & wr_prdData_3) |
-                          ({32{rd_prj_2_eq_w4}} & wr_prdData_4) |
-                          ({32{rd_prj_2_eq_w5}} & wr_prdData_5) |
-                          ({32{rd_prj_2_eq_w6}} & wr_prdData_6) : rd_prjData_2_T;
-    wire rd_prj_3_eq_w0 = (rd_prj_3 == wr_prd_0) & wr_prd_vld_0;
-    wire rd_prj_3_eq_w1 = (rd_prj_3 == wr_prd_1) & wr_prd_vld_1;
-    wire rd_prj_3_eq_w2 = (rd_prj_3 == wr_prd_2) & wr_prd_vld_2;
-    wire rd_prj_3_eq_w3 = (rd_prj_3 == wr_prd_3) & wr_prd_vld_3;
-    wire rd_prj_3_eq_w4 = (rd_prj_3 == wr_prd_4) & wr_prd_vld_4;
-    wire rd_prj_3_eq_w5 = (rd_prj_3 == wr_prd_5) & wr_prd_vld_5;
-    wire rd_prj_3_eq_w6 = (rd_prj_3 == wr_prd_6) & wr_prd_vld_6;
-    assign rd_prjData_3 = (|{rd_prj_3_eq_w0, 
-                            rd_prj_3_eq_w1, 
-                            rd_prj_3_eq_w2, 
-                            rd_prj_3_eq_w3, 
-                            rd_prj_3_eq_w4, 
-                            rd_prj_3_eq_w5, 
-                            rd_prj_3_eq_w6}) ?
-                          ({32{rd_prj_3_eq_w0}} & wr_prdData_0) |
-                          ({32{rd_prj_3_eq_w1}} & wr_prdData_1) |
-                          ({32{rd_prj_3_eq_w2}} & wr_prdData_2) |
-                          ({32{rd_prj_3_eq_w3}} & wr_prdData_3) |
-                          ({32{rd_prj_3_eq_w4}} & wr_prdData_4) |
-                          ({32{rd_prj_3_eq_w5}} & wr_prdData_5) |
-                          ({32{rd_prj_3_eq_w6}} & wr_prdData_6) : rd_prjData_3_T;
-    wire rd_prj_4_eq_w0 = (rd_prj_4 == wr_prd_0) & wr_prd_vld_0;
-    wire rd_prj_4_eq_w1 = (rd_prj_4 == wr_prd_1) & wr_prd_vld_1;
-    wire rd_prj_4_eq_w2 = (rd_prj_4 == wr_prd_2) & wr_prd_vld_2;
-    wire rd_prj_4_eq_w3 = (rd_prj_4 == wr_prd_3) & wr_prd_vld_3;
-    wire rd_prj_4_eq_w4 = (rd_prj_4 == wr_prd_4) & wr_prd_vld_4;
-    wire rd_prj_4_eq_w5 = (rd_prj_4 == wr_prd_5) & wr_prd_vld_5;
-    wire rd_prj_4_eq_w6 = (rd_prj_4 == wr_prd_6) & wr_prd_vld_6;
-    assign rd_prjData_4 = (|{rd_prj_4_eq_w0, 
-                            rd_prj_4_eq_w1, 
-                            rd_prj_4_eq_w2, 
-                            rd_prj_4_eq_w3, 
-                            rd_prj_4_eq_w4, 
-                            rd_prj_4_eq_w5, 
-                            rd_prj_4_eq_w6}) ?
-                          ({32{rd_prj_4_eq_w0}} & wr_prdData_0) |
-                          ({32{rd_prj_4_eq_w1}} & wr_prdData_1) |
-                          ({32{rd_prj_4_eq_w2}} & wr_prdData_2) |
-                          ({32{rd_prj_4_eq_w3}} & wr_prdData_3) |
-                          ({32{rd_prj_4_eq_w4}} & wr_prdData_4) |
-                          ({32{rd_prj_4_eq_w5}} & wr_prdData_5) |
-                          ({32{rd_prj_4_eq_w6}} & wr_prdData_6) : rd_prjData_4_T;
-    wire rd_prj_5_eq_w0 = (rd_prj_5 == wr_prd_0) & wr_prd_vld_0;
-    wire rd_prj_5_eq_w1 = (rd_prj_5 == wr_prd_1) & wr_prd_vld_1;
-    wire rd_prj_5_eq_w2 = (rd_prj_5 == wr_prd_2) & wr_prd_vld_2;
-    wire rd_prj_5_eq_w3 = (rd_prj_5 == wr_prd_3) & wr_prd_vld_3;
-    wire rd_prj_5_eq_w4 = (rd_prj_5 == wr_prd_4) & wr_prd_vld_4;
-    wire rd_prj_5_eq_w5 = (rd_prj_5 == wr_prd_5) & wr_prd_vld_5;
-    wire rd_prj_5_eq_w6 = (rd_prj_5 == wr_prd_6) & wr_prd_vld_6;
-    assign rd_prjData_5 = (|{rd_prj_5_eq_w0, 
-                            rd_prj_5_eq_w1, 
-                            rd_prj_5_eq_w2, 
-                            rd_prj_5_eq_w3, 
-                            rd_prj_5_eq_w4, 
-                            rd_prj_5_eq_w5, 
-                            rd_prj_5_eq_w6}) ?
-                          ({32{rd_prj_5_eq_w0}} & wr_prdData_0) |
-                          ({32{rd_prj_5_eq_w1}} & wr_prdData_1) |
-                          ({32{rd_prj_5_eq_w2}} & wr_prdData_2) |
-                          ({32{rd_prj_5_eq_w3}} & wr_prdData_3) |
-                          ({32{rd_prj_5_eq_w4}} & wr_prdData_4) |
-                          ({32{rd_prj_5_eq_w5}} & wr_prdData_5) |
-                          ({32{rd_prj_5_eq_w6}} & wr_prdData_6) : rd_prjData_5_T;
-    wire rd_prj_6_eq_w0 = (rd_prj_6 == wr_prd_0) & wr_prd_vld_0;
-    wire rd_prj_6_eq_w1 = (rd_prj_6 == wr_prd_1) & wr_prd_vld_1;
-    wire rd_prj_6_eq_w2 = (rd_prj_6 == wr_prd_2) & wr_prd_vld_2;
-    wire rd_prj_6_eq_w3 = (rd_prj_6 == wr_prd_3) & wr_prd_vld_3;
-    wire rd_prj_6_eq_w4 = (rd_prj_6 == wr_prd_4) & wr_prd_vld_4;
-    wire rd_prj_6_eq_w5 = (rd_prj_6 == wr_prd_5) & wr_prd_vld_5;
-    wire rd_prj_6_eq_w6 = (rd_prj_6 == wr_prd_6) & wr_prd_vld_6;
-    assign rd_prjData_6 = (|{rd_prj_6_eq_w0, 
-                            rd_prj_6_eq_w1, 
-                            rd_prj_6_eq_w2, 
-                            rd_prj_6_eq_w3, 
-                            rd_prj_6_eq_w4, 
-                            rd_prj_6_eq_w5, 
-                            rd_prj_6_eq_w6}) ?
-                          ({32{rd_prj_6_eq_w0}} & wr_prdData_0) |
-                          ({32{rd_prj_6_eq_w1}} & wr_prdData_1) |
-                          ({32{rd_prj_6_eq_w2}} & wr_prdData_2) |
-                          ({32{rd_prj_6_eq_w3}} & wr_prdData_3) |
-                          ({32{rd_prj_6_eq_w4}} & wr_prdData_4) |
-                          ({32{rd_prj_6_eq_w5}} & wr_prdData_5) |
-                          ({32{rd_prj_6_eq_w6}} & wr_prdData_6) : rd_prjData_6_T;
-    wire rd_prk_0_eq_w0 = (rd_prk_0 == wr_prd_0) & wr_prd_vld_0;
-    wire rd_prk_0_eq_w1 = (rd_prk_0 == wr_prd_1) & wr_prd_vld_1;
-    wire rd_prk_0_eq_w2 = (rd_prk_0 == wr_prd_2) & wr_prd_vld_2;
-    wire rd_prk_0_eq_w3 = (rd_prk_0 == wr_prd_3) & wr_prd_vld_3;
-    wire rd_prk_0_eq_w4 = (rd_prk_0 == wr_prd_4) & wr_prd_vld_4;
-    wire rd_prk_0_eq_w5 = (rd_prk_0 == wr_prd_5) & wr_prd_vld_5;
-    wire rd_prk_0_eq_w6 = (rd_prk_0 == wr_prd_6) & wr_prd_vld_6;
-    assign rd_prkData_0 = (|{rd_prk_0_eq_w0, 
-                            rd_prk_0_eq_w1, 
-                            rd_prk_0_eq_w2, 
-                            rd_prk_0_eq_w3, 
-                            rd_prk_0_eq_w4, 
-                            rd_prk_0_eq_w5, 
-                            rd_prk_0_eq_w6}) ?
-                          ({32{rd_prk_0_eq_w0}} & wr_prdData_0) |
-                          ({32{rd_prk_0_eq_w1}} & wr_prdData_1) |
-                          ({32{rd_prk_0_eq_w2}} & wr_prdData_2) |
-                          ({32{rd_prk_0_eq_w3}} & wr_prdData_3) |
-                          ({32{rd_prk_0_eq_w4}} & wr_prdData_4) |
-                          ({32{rd_prk_0_eq_w5}} & wr_prdData_5) |
-                          ({32{rd_prk_0_eq_w6}} & wr_prdData_6) : rd_prkData_0_T;
-    wire rd_prk_1_eq_w0 = (rd_prk_1 == wr_prd_0) & wr_prd_vld_0;
-    wire rd_prk_1_eq_w1 = (rd_prk_1 == wr_prd_1) & wr_prd_vld_1;
-    wire rd_prk_1_eq_w2 = (rd_prk_1 == wr_prd_2) & wr_prd_vld_2;
-    wire rd_prk_1_eq_w3 = (rd_prk_1 == wr_prd_3) & wr_prd_vld_3;
-    wire rd_prk_1_eq_w4 = (rd_prk_1 == wr_prd_4) & wr_prd_vld_4;
-    wire rd_prk_1_eq_w5 = (rd_prk_1 == wr_prd_5) & wr_prd_vld_5;
-    wire rd_prk_1_eq_w6 = (rd_prk_1 == wr_prd_6) & wr_prd_vld_6;
-    assign rd_prkData_1 = (|{rd_prk_1_eq_w0, 
-                            rd_prk_1_eq_w1, 
-                            rd_prk_1_eq_w2, 
-                            rd_prk_1_eq_w3, 
-                            rd_prk_1_eq_w4, 
-                            rd_prk_1_eq_w5, 
-                            rd_prk_1_eq_w6}) ?
-                          ({32{rd_prk_1_eq_w0}} & wr_prdData_0) |
-                          ({32{rd_prk_1_eq_w1}} & wr_prdData_1) |
-                          ({32{rd_prk_1_eq_w2}} & wr_prdData_2) |
-                          ({32{rd_prk_1_eq_w3}} & wr_prdData_3) |
-                          ({32{rd_prk_1_eq_w4}} & wr_prdData_4) |
-                          ({32{rd_prk_1_eq_w5}} & wr_prdData_5) |
-                          ({32{rd_prk_1_eq_w6}} & wr_prdData_6) : rd_prkData_1_T;
-    wire rd_prk_2_eq_w0 = (rd_prk_2 == wr_prd_0) & wr_prd_vld_0;
-    wire rd_prk_2_eq_w1 = (rd_prk_2 == wr_prd_1) & wr_prd_vld_1;
-    wire rd_prk_2_eq_w2 = (rd_prk_2 == wr_prd_2) & wr_prd_vld_2;
-    wire rd_prk_2_eq_w3 = (rd_prk_2 == wr_prd_3) & wr_prd_vld_3;
-    wire rd_prk_2_eq_w4 = (rd_prk_2 == wr_prd_4) & wr_prd_vld_4;
-    wire rd_prk_2_eq_w5 = (rd_prk_2 == wr_prd_5) & wr_prd_vld_5;
-    wire rd_prk_2_eq_w6 = (rd_prk_2 == wr_prd_6) & wr_prd_vld_6;
-    assign rd_prkData_2 = (|{rd_prk_2_eq_w0, 
-                            rd_prk_2_eq_w1, 
-                            rd_prk_2_eq_w2, 
-                            rd_prk_2_eq_w3, 
-                            rd_prk_2_eq_w4, 
-                            rd_prk_2_eq_w5, 
-                            rd_prk_2_eq_w6}) ?
-                          ({32{rd_prk_2_eq_w0}} & wr_prdData_0) |
-                          ({32{rd_prk_2_eq_w1}} & wr_prdData_1) |
-                          ({32{rd_prk_2_eq_w2}} & wr_prdData_2) |
-                          ({32{rd_prk_2_eq_w3}} & wr_prdData_3) |
-                          ({32{rd_prk_2_eq_w4}} & wr_prdData_4) |
-                          ({32{rd_prk_2_eq_w5}} & wr_prdData_5) |
-                          ({32{rd_prk_2_eq_w6}} & wr_prdData_6) : rd_prkData_2_T;
-    wire rd_prk_3_eq_w0 = (rd_prk_3 == wr_prd_0) & wr_prd_vld_0;
-    wire rd_prk_3_eq_w1 = (rd_prk_3 == wr_prd_1) & wr_prd_vld_1;
-    wire rd_prk_3_eq_w2 = (rd_prk_3 == wr_prd_2) & wr_prd_vld_2;
-    wire rd_prk_3_eq_w3 = (rd_prk_3 == wr_prd_3) & wr_prd_vld_3;
-    wire rd_prk_3_eq_w4 = (rd_prk_3 == wr_prd_4) & wr_prd_vld_4;
-    wire rd_prk_3_eq_w5 = (rd_prk_3 == wr_prd_5) & wr_prd_vld_5;
-    wire rd_prk_3_eq_w6 = (rd_prk_3 == wr_prd_6) & wr_prd_vld_6;
-    assign rd_prkData_3 = (|{rd_prk_3_eq_w0, 
-                            rd_prk_3_eq_w1, 
-                            rd_prk_3_eq_w2, 
-                            rd_prk_3_eq_w3, 
-                            rd_prk_3_eq_w4, 
-                            rd_prk_3_eq_w5, 
-                            rd_prk_3_eq_w6}) ?
-                          ({32{rd_prk_3_eq_w0}} & wr_prdData_0) |
-                          ({32{rd_prk_3_eq_w1}} & wr_prdData_1) |
-                          ({32{rd_prk_3_eq_w2}} & wr_prdData_2) |
-                          ({32{rd_prk_3_eq_w3}} & wr_prdData_3) |
-                          ({32{rd_prk_3_eq_w4}} & wr_prdData_4) |
-                          ({32{rd_prk_3_eq_w5}} & wr_prdData_5) |
-                          ({32{rd_prk_3_eq_w6}} & wr_prdData_6) : rd_prkData_3_T;
-    wire rd_prk_4_eq_w0 = (rd_prk_4 == wr_prd_0) & wr_prd_vld_0;
-    wire rd_prk_4_eq_w1 = (rd_prk_4 == wr_prd_1) & wr_prd_vld_1;
-    wire rd_prk_4_eq_w2 = (rd_prk_4 == wr_prd_2) & wr_prd_vld_2;
-    wire rd_prk_4_eq_w3 = (rd_prk_4 == wr_prd_3) & wr_prd_vld_3;
-    wire rd_prk_4_eq_w4 = (rd_prk_4 == wr_prd_4) & wr_prd_vld_4;
-    wire rd_prk_4_eq_w5 = (rd_prk_4 == wr_prd_5) & wr_prd_vld_5;
-    wire rd_prk_4_eq_w6 = (rd_prk_4 == wr_prd_6) & wr_prd_vld_6;
-    assign rd_prkData_4 = (|{rd_prk_4_eq_w0, 
-                            rd_prk_4_eq_w1, 
-                            rd_prk_4_eq_w2, 
-                            rd_prk_4_eq_w3, 
-                            rd_prk_4_eq_w4, 
-                            rd_prk_4_eq_w5, 
-                            rd_prk_4_eq_w6}) ?
-                          ({32{rd_prk_4_eq_w0}} & wr_prdData_0) |
-                          ({32{rd_prk_4_eq_w1}} & wr_prdData_1) |
-                          ({32{rd_prk_4_eq_w2}} & wr_prdData_2) |
-                          ({32{rd_prk_4_eq_w3}} & wr_prdData_3) |
-                          ({32{rd_prk_4_eq_w4}} & wr_prdData_4) |
-                          ({32{rd_prk_4_eq_w5}} & wr_prdData_5) |
-                          ({32{rd_prk_4_eq_w6}} & wr_prdData_6) : rd_prkData_4_T;
-    wire rd_prk_5_eq_w0 = (rd_prk_5 == wr_prd_0) & wr_prd_vld_0;
-    wire rd_prk_5_eq_w1 = (rd_prk_5 == wr_prd_1) & wr_prd_vld_1;
-    wire rd_prk_5_eq_w2 = (rd_prk_5 == wr_prd_2) & wr_prd_vld_2;
-    wire rd_prk_5_eq_w3 = (rd_prk_5 == wr_prd_3) & wr_prd_vld_3;
-    wire rd_prk_5_eq_w4 = (rd_prk_5 == wr_prd_4) & wr_prd_vld_4;
-    wire rd_prk_5_eq_w5 = (rd_prk_5 == wr_prd_5) & wr_prd_vld_5;
-    wire rd_prk_5_eq_w6 = (rd_prk_5 == wr_prd_6) & wr_prd_vld_6;
-    assign rd_prkData_5 = (|{rd_prk_5_eq_w0, 
-                            rd_prk_5_eq_w1, 
-                            rd_prk_5_eq_w2, 
-                            rd_prk_5_eq_w3, 
-                            rd_prk_5_eq_w4, 
-                            rd_prk_5_eq_w5, 
-                            rd_prk_5_eq_w6}) ?
-                          ({32{rd_prk_5_eq_w0}} & wr_prdData_0) |
-                          ({32{rd_prk_5_eq_w1}} & wr_prdData_1) |
-                          ({32{rd_prk_5_eq_w2}} & wr_prdData_2) |
-                          ({32{rd_prk_5_eq_w3}} & wr_prdData_3) |
-                          ({32{rd_prk_5_eq_w4}} & wr_prdData_4) |
-                          ({32{rd_prk_5_eq_w5}} & wr_prdData_5) |
-                          ({32{rd_prk_5_eq_w6}} & wr_prdData_6) : rd_prkData_5_T;
-    wire rd_prk_6_eq_w0 = (rd_prk_6 == wr_prd_0) & wr_prd_vld_0;
-    wire rd_prk_6_eq_w1 = (rd_prk_6 == wr_prd_1) & wr_prd_vld_1;
-    wire rd_prk_6_eq_w2 = (rd_prk_6 == wr_prd_2) & wr_prd_vld_2;
-    wire rd_prk_6_eq_w3 = (rd_prk_6 == wr_prd_3) & wr_prd_vld_3;
-    wire rd_prk_6_eq_w4 = (rd_prk_6 == wr_prd_4) & wr_prd_vld_4;
-    wire rd_prk_6_eq_w5 = (rd_prk_6 == wr_prd_5) & wr_prd_vld_5;
-    wire rd_prk_6_eq_w6 = (rd_prk_6 == wr_prd_6) & wr_prd_vld_6;
-    assign rd_prkData_6 = (|{rd_prk_6_eq_w0, 
-                            rd_prk_6_eq_w1, 
-                            rd_prk_6_eq_w2, 
-                            rd_prk_6_eq_w3, 
-                            rd_prk_6_eq_w4, 
-                            rd_prk_6_eq_w5, 
-                            rd_prk_6_eq_w6}) ?
-                          ({32{rd_prk_6_eq_w0}} & wr_prdData_0) |
-                          ({32{rd_prk_6_eq_w1}} & wr_prdData_1) |
-                          ({32{rd_prk_6_eq_w2}} & wr_prdData_2) |
-                          ({32{rd_prk_6_eq_w3}} & wr_prdData_3) |
-                          ({32{rd_prk_6_eq_w4}} & wr_prdData_4) |
-                          ({32{rd_prk_6_eq_w5}} & wr_prdData_5) |
-                          ({32{rd_prk_6_eq_w6}} & wr_prdData_6) : rd_prkData_6_T;
+    // wire rd_prj_1_eq_w0 = (rd_prj_1 == wr_prd_0) & wr_prd_vld_0;
+    // wire rd_prj_1_eq_w1 = (rd_prj_1 == wr_prd_1) & wr_prd_vld_1;
+    // wire rd_prj_1_eq_w2 = (rd_prj_1 == wr_prd_2) & wr_prd_vld_2;
+    // wire rd_prj_1_eq_w3 = (rd_prj_1 == wr_prd_3) & wr_prd_vld_3;
+    // wire rd_prj_1_eq_w4 = (rd_prj_1 == wr_prd_4) & wr_prd_vld_4;
+    // wire rd_prj_1_eq_w5 = (rd_prj_1 == wr_prd_5) & wr_prd_vld_5;
+    // wire rd_prj_1_eq_w6 = (rd_prj_1 == wr_prd_6) & wr_prd_vld_6;
+    // assign rd_prjData_1 = (|{rd_prj_1_eq_w0, 
+    //                         rd_prj_1_eq_w1, 
+    //                         rd_prj_1_eq_w2, 
+    //                         rd_prj_1_eq_w3, 
+    //                         rd_prj_1_eq_w4, 
+    //                         rd_prj_1_eq_w5, 
+    //                         rd_prj_1_eq_w6}) ?
+    //                       ({32{rd_prj_1_eq_w0}} & wr_prdData_0) |
+    //                       ({32{rd_prj_1_eq_w1}} & wr_prdData_1) |
+    //                       ({32{rd_prj_1_eq_w2}} & wr_prdData_2) |
+    //                       ({32{rd_prj_1_eq_w3}} & wr_prdData_3) |
+    //                       ({32{rd_prj_1_eq_w4}} & wr_prdData_4) |
+    //                       ({32{rd_prj_1_eq_w5}} & wr_prdData_5) |
+    //                       ({32{rd_prj_1_eq_w6}} & wr_prdData_6) : rd_prjData_1_T;
+    // wire rd_prj_2_eq_w0 = (rd_prj_2 == wr_prd_0) & wr_prd_vld_0;
+    // wire rd_prj_2_eq_w1 = (rd_prj_2 == wr_prd_1) & wr_prd_vld_1;
+    // wire rd_prj_2_eq_w2 = (rd_prj_2 == wr_prd_2) & wr_prd_vld_2;
+    // wire rd_prj_2_eq_w3 = (rd_prj_2 == wr_prd_3) & wr_prd_vld_3;
+    // wire rd_prj_2_eq_w4 = (rd_prj_2 == wr_prd_4) & wr_prd_vld_4;
+    // wire rd_prj_2_eq_w5 = (rd_prj_2 == wr_prd_5) & wr_prd_vld_5;
+    // wire rd_prj_2_eq_w6 = (rd_prj_2 == wr_prd_6) & wr_prd_vld_6;
+    // assign rd_prjData_2 = (|{rd_prj_2_eq_w0, 
+    //                         rd_prj_2_eq_w1, 
+    //                         rd_prj_2_eq_w2, 
+    //                         rd_prj_2_eq_w3, 
+    //                         rd_prj_2_eq_w4, 
+    //                         rd_prj_2_eq_w5, 
+    //                         rd_prj_2_eq_w6}) ?
+    //                       ({32{rd_prj_2_eq_w0}} & wr_prdData_0) |
+    //                       ({32{rd_prj_2_eq_w1}} & wr_prdData_1) |
+    //                       ({32{rd_prj_2_eq_w2}} & wr_prdData_2) |
+    //                       ({32{rd_prj_2_eq_w3}} & wr_prdData_3) |
+    //                       ({32{rd_prj_2_eq_w4}} & wr_prdData_4) |
+    //                       ({32{rd_prj_2_eq_w5}} & wr_prdData_5) |
+    //                       ({32{rd_prj_2_eq_w6}} & wr_prdData_6) : rd_prjData_2_T;
+    // wire rd_prj_3_eq_w0 = (rd_prj_3 == wr_prd_0) & wr_prd_vld_0;
+    // wire rd_prj_3_eq_w1 = (rd_prj_3 == wr_prd_1) & wr_prd_vld_1;
+    // wire rd_prj_3_eq_w2 = (rd_prj_3 == wr_prd_2) & wr_prd_vld_2;
+    // wire rd_prj_3_eq_w3 = (rd_prj_3 == wr_prd_3) & wr_prd_vld_3;
+    // wire rd_prj_3_eq_w4 = (rd_prj_3 == wr_prd_4) & wr_prd_vld_4;
+    // wire rd_prj_3_eq_w5 = (rd_prj_3 == wr_prd_5) & wr_prd_vld_5;
+    // wire rd_prj_3_eq_w6 = (rd_prj_3 == wr_prd_6) & wr_prd_vld_6;
+    // assign rd_prjData_3 = (|{rd_prj_3_eq_w0, 
+    //                         rd_prj_3_eq_w1, 
+    //                         rd_prj_3_eq_w2, 
+    //                         rd_prj_3_eq_w3, 
+    //                         rd_prj_3_eq_w4, 
+    //                         rd_prj_3_eq_w5, 
+    //                         rd_prj_3_eq_w6}) ?
+    //                       ({32{rd_prj_3_eq_w0}} & wr_prdData_0) |
+    //                       ({32{rd_prj_3_eq_w1}} & wr_prdData_1) |
+    //                       ({32{rd_prj_3_eq_w2}} & wr_prdData_2) |
+    //                       ({32{rd_prj_3_eq_w3}} & wr_prdData_3) |
+    //                       ({32{rd_prj_3_eq_w4}} & wr_prdData_4) |
+    //                       ({32{rd_prj_3_eq_w5}} & wr_prdData_5) |
+    //                       ({32{rd_prj_3_eq_w6}} & wr_prdData_6) : rd_prjData_3_T;
+    // wire rd_prj_4_eq_w0 = (rd_prj_4 == wr_prd_0) & wr_prd_vld_0;
+    // wire rd_prj_4_eq_w1 = (rd_prj_4 == wr_prd_1) & wr_prd_vld_1;
+    // wire rd_prj_4_eq_w2 = (rd_prj_4 == wr_prd_2) & wr_prd_vld_2;
+    // wire rd_prj_4_eq_w3 = (rd_prj_4 == wr_prd_3) & wr_prd_vld_3;
+    // wire rd_prj_4_eq_w4 = (rd_prj_4 == wr_prd_4) & wr_prd_vld_4;
+    // wire rd_prj_4_eq_w5 = (rd_prj_4 == wr_prd_5) & wr_prd_vld_5;
+    // wire rd_prj_4_eq_w6 = (rd_prj_4 == wr_prd_6) & wr_prd_vld_6;
+    // assign rd_prjData_4 = (|{rd_prj_4_eq_w0, 
+    //                         rd_prj_4_eq_w1, 
+    //                         rd_prj_4_eq_w2, 
+    //                         rd_prj_4_eq_w3, 
+    //                         rd_prj_4_eq_w4, 
+    //                         rd_prj_4_eq_w5, 
+    //                         rd_prj_4_eq_w6}) ?
+    //                       ({32{rd_prj_4_eq_w0}} & wr_prdData_0) |
+    //                       ({32{rd_prj_4_eq_w1}} & wr_prdData_1) |
+    //                       ({32{rd_prj_4_eq_w2}} & wr_prdData_2) |
+    //                       ({32{rd_prj_4_eq_w3}} & wr_prdData_3) |
+    //                       ({32{rd_prj_4_eq_w4}} & wr_prdData_4) |
+    //                       ({32{rd_prj_4_eq_w5}} & wr_prdData_5) |
+    //                       ({32{rd_prj_4_eq_w6}} & wr_prdData_6) : rd_prjData_4_T;
+    // wire rd_prj_5_eq_w0 = (rd_prj_5 == wr_prd_0) & wr_prd_vld_0;
+    // wire rd_prj_5_eq_w1 = (rd_prj_5 == wr_prd_1) & wr_prd_vld_1;
+    // wire rd_prj_5_eq_w2 = (rd_prj_5 == wr_prd_2) & wr_prd_vld_2;
+    // wire rd_prj_5_eq_w3 = (rd_prj_5 == wr_prd_3) & wr_prd_vld_3;
+    // wire rd_prj_5_eq_w4 = (rd_prj_5 == wr_prd_4) & wr_prd_vld_4;
+    // wire rd_prj_5_eq_w5 = (rd_prj_5 == wr_prd_5) & wr_prd_vld_5;
+    // wire rd_prj_5_eq_w6 = (rd_prj_5 == wr_prd_6) & wr_prd_vld_6;
+    // assign rd_prjData_5 = (|{rd_prj_5_eq_w0, 
+    //                         rd_prj_5_eq_w1, 
+    //                         rd_prj_5_eq_w2, 
+    //                         rd_prj_5_eq_w3, 
+    //                         rd_prj_5_eq_w4, 
+    //                         rd_prj_5_eq_w5, 
+    //                         rd_prj_5_eq_w6}) ?
+    //                       ({32{rd_prj_5_eq_w0}} & wr_prdData_0) |
+    //                       ({32{rd_prj_5_eq_w1}} & wr_prdData_1) |
+    //                       ({32{rd_prj_5_eq_w2}} & wr_prdData_2) |
+    //                       ({32{rd_prj_5_eq_w3}} & wr_prdData_3) |
+    //                       ({32{rd_prj_5_eq_w4}} & wr_prdData_4) |
+    //                       ({32{rd_prj_5_eq_w5}} & wr_prdData_5) |
+    //                       ({32{rd_prj_5_eq_w6}} & wr_prdData_6) : rd_prjData_5_T;
+    // wire rd_prj_6_eq_w0 = (rd_prj_6 == wr_prd_0) & wr_prd_vld_0;
+    // wire rd_prj_6_eq_w1 = (rd_prj_6 == wr_prd_1) & wr_prd_vld_1;
+    // wire rd_prj_6_eq_w2 = (rd_prj_6 == wr_prd_2) & wr_prd_vld_2;
+    // wire rd_prj_6_eq_w3 = (rd_prj_6 == wr_prd_3) & wr_prd_vld_3;
+    // wire rd_prj_6_eq_w4 = (rd_prj_6 == wr_prd_4) & wr_prd_vld_4;
+    // wire rd_prj_6_eq_w5 = (rd_prj_6 == wr_prd_5) & wr_prd_vld_5;
+    // wire rd_prj_6_eq_w6 = (rd_prj_6 == wr_prd_6) & wr_prd_vld_6;
+    // assign rd_prjData_6 = (|{rd_prj_6_eq_w0, 
+    //                         rd_prj_6_eq_w1, 
+    //                         rd_prj_6_eq_w2, 
+    //                         rd_prj_6_eq_w3, 
+    //                         rd_prj_6_eq_w4, 
+    //                         rd_prj_6_eq_w5, 
+    //                         rd_prj_6_eq_w6}) ?
+    //                       ({32{rd_prj_6_eq_w0}} & wr_prdData_0) |
+    //                       ({32{rd_prj_6_eq_w1}} & wr_prdData_1) |
+    //                       ({32{rd_prj_6_eq_w2}} & wr_prdData_2) |
+    //                       ({32{rd_prj_6_eq_w3}} & wr_prdData_3) |
+    //                       ({32{rd_prj_6_eq_w4}} & wr_prdData_4) |
+    //                       ({32{rd_prj_6_eq_w5}} & wr_prdData_5) |
+    //                       ({32{rd_prj_6_eq_w6}} & wr_prdData_6) : rd_prjData_6_T;
+    // wire rd_prk_0_eq_w0 = (rd_prk_0 == wr_prd_0) & wr_prd_vld_0;
+    // wire rd_prk_0_eq_w1 = (rd_prk_0 == wr_prd_1) & wr_prd_vld_1;
+    // wire rd_prk_0_eq_w2 = (rd_prk_0 == wr_prd_2) & wr_prd_vld_2;
+    // wire rd_prk_0_eq_w3 = (rd_prk_0 == wr_prd_3) & wr_prd_vld_3;
+    // wire rd_prk_0_eq_w4 = (rd_prk_0 == wr_prd_4) & wr_prd_vld_4;
+    // wire rd_prk_0_eq_w5 = (rd_prk_0 == wr_prd_5) & wr_prd_vld_5;
+    // wire rd_prk_0_eq_w6 = (rd_prk_0 == wr_prd_6) & wr_prd_vld_6;
+    // assign rd_prkData_0 = (|{rd_prk_0_eq_w0, 
+    //                         rd_prk_0_eq_w1, 
+    //                         rd_prk_0_eq_w2, 
+    //                         rd_prk_0_eq_w3, 
+    //                         rd_prk_0_eq_w4, 
+    //                         rd_prk_0_eq_w5, 
+    //                         rd_prk_0_eq_w6}) ?
+    //                       ({32{rd_prk_0_eq_w0}} & wr_prdData_0) |
+    //                       ({32{rd_prk_0_eq_w1}} & wr_prdData_1) |
+    //                       ({32{rd_prk_0_eq_w2}} & wr_prdData_2) |
+    //                       ({32{rd_prk_0_eq_w3}} & wr_prdData_3) |
+    //                       ({32{rd_prk_0_eq_w4}} & wr_prdData_4) |
+    //                       ({32{rd_prk_0_eq_w5}} & wr_prdData_5) |
+    //                       ({32{rd_prk_0_eq_w6}} & wr_prdData_6) : rd_prkData_0_T;
+    // wire rd_prk_1_eq_w0 = (rd_prk_1 == wr_prd_0) & wr_prd_vld_0;
+    // wire rd_prk_1_eq_w1 = (rd_prk_1 == wr_prd_1) & wr_prd_vld_1;
+    // wire rd_prk_1_eq_w2 = (rd_prk_1 == wr_prd_2) & wr_prd_vld_2;
+    // wire rd_prk_1_eq_w3 = (rd_prk_1 == wr_prd_3) & wr_prd_vld_3;
+    // wire rd_prk_1_eq_w4 = (rd_prk_1 == wr_prd_4) & wr_prd_vld_4;
+    // wire rd_prk_1_eq_w5 = (rd_prk_1 == wr_prd_5) & wr_prd_vld_5;
+    // wire rd_prk_1_eq_w6 = (rd_prk_1 == wr_prd_6) & wr_prd_vld_6;
+    // assign rd_prkData_1 = (|{rd_prk_1_eq_w0, 
+    //                         rd_prk_1_eq_w1, 
+    //                         rd_prk_1_eq_w2, 
+    //                         rd_prk_1_eq_w3, 
+    //                         rd_prk_1_eq_w4, 
+    //                         rd_prk_1_eq_w5, 
+    //                         rd_prk_1_eq_w6}) ?
+    //                       ({32{rd_prk_1_eq_w0}} & wr_prdData_0) |
+    //                       ({32{rd_prk_1_eq_w1}} & wr_prdData_1) |
+    //                       ({32{rd_prk_1_eq_w2}} & wr_prdData_2) |
+    //                       ({32{rd_prk_1_eq_w3}} & wr_prdData_3) |
+    //                       ({32{rd_prk_1_eq_w4}} & wr_prdData_4) |
+    //                       ({32{rd_prk_1_eq_w5}} & wr_prdData_5) |
+    //                       ({32{rd_prk_1_eq_w6}} & wr_prdData_6) : rd_prkData_1_T;
+    // wire rd_prk_2_eq_w0 = (rd_prk_2 == wr_prd_0) & wr_prd_vld_0;
+    // wire rd_prk_2_eq_w1 = (rd_prk_2 == wr_prd_1) & wr_prd_vld_1;
+    // wire rd_prk_2_eq_w2 = (rd_prk_2 == wr_prd_2) & wr_prd_vld_2;
+    // wire rd_prk_2_eq_w3 = (rd_prk_2 == wr_prd_3) & wr_prd_vld_3;
+    // wire rd_prk_2_eq_w4 = (rd_prk_2 == wr_prd_4) & wr_prd_vld_4;
+    // wire rd_prk_2_eq_w5 = (rd_prk_2 == wr_prd_5) & wr_prd_vld_5;
+    // wire rd_prk_2_eq_w6 = (rd_prk_2 == wr_prd_6) & wr_prd_vld_6;
+    // assign rd_prkData_2 = (|{rd_prk_2_eq_w0, 
+    //                         rd_prk_2_eq_w1, 
+    //                         rd_prk_2_eq_w2, 
+    //                         rd_prk_2_eq_w3, 
+    //                         rd_prk_2_eq_w4, 
+    //                         rd_prk_2_eq_w5, 
+    //                         rd_prk_2_eq_w6}) ?
+    //                       ({32{rd_prk_2_eq_w0}} & wr_prdData_0) |
+    //                       ({32{rd_prk_2_eq_w1}} & wr_prdData_1) |
+    //                       ({32{rd_prk_2_eq_w2}} & wr_prdData_2) |
+    //                       ({32{rd_prk_2_eq_w3}} & wr_prdData_3) |
+    //                       ({32{rd_prk_2_eq_w4}} & wr_prdData_4) |
+    //                       ({32{rd_prk_2_eq_w5}} & wr_prdData_5) |
+    //                       ({32{rd_prk_2_eq_w6}} & wr_prdData_6) : rd_prkData_2_T;
+    // wire rd_prk_3_eq_w0 = (rd_prk_3 == wr_prd_0) & wr_prd_vld_0;
+    // wire rd_prk_3_eq_w1 = (rd_prk_3 == wr_prd_1) & wr_prd_vld_1;
+    // wire rd_prk_3_eq_w2 = (rd_prk_3 == wr_prd_2) & wr_prd_vld_2;
+    // wire rd_prk_3_eq_w3 = (rd_prk_3 == wr_prd_3) & wr_prd_vld_3;
+    // wire rd_prk_3_eq_w4 = (rd_prk_3 == wr_prd_4) & wr_prd_vld_4;
+    // wire rd_prk_3_eq_w5 = (rd_prk_3 == wr_prd_5) & wr_prd_vld_5;
+    // wire rd_prk_3_eq_w6 = (rd_prk_3 == wr_prd_6) & wr_prd_vld_6;
+    // assign rd_prkData_3 = (|{rd_prk_3_eq_w0, 
+    //                         rd_prk_3_eq_w1, 
+    //                         rd_prk_3_eq_w2, 
+    //                         rd_prk_3_eq_w3, 
+    //                         rd_prk_3_eq_w4, 
+    //                         rd_prk_3_eq_w5, 
+    //                         rd_prk_3_eq_w6}) ?
+    //                       ({32{rd_prk_3_eq_w0}} & wr_prdData_0) |
+    //                       ({32{rd_prk_3_eq_w1}} & wr_prdData_1) |
+    //                       ({32{rd_prk_3_eq_w2}} & wr_prdData_2) |
+    //                       ({32{rd_prk_3_eq_w3}} & wr_prdData_3) |
+    //                       ({32{rd_prk_3_eq_w4}} & wr_prdData_4) |
+    //                       ({32{rd_prk_3_eq_w5}} & wr_prdData_5) |
+    //                       ({32{rd_prk_3_eq_w6}} & wr_prdData_6) : rd_prkData_3_T;
+    // wire rd_prk_4_eq_w0 = (rd_prk_4 == wr_prd_0) & wr_prd_vld_0;
+    // wire rd_prk_4_eq_w1 = (rd_prk_4 == wr_prd_1) & wr_prd_vld_1;
+    // wire rd_prk_4_eq_w2 = (rd_prk_4 == wr_prd_2) & wr_prd_vld_2;
+    // wire rd_prk_4_eq_w3 = (rd_prk_4 == wr_prd_3) & wr_prd_vld_3;
+    // wire rd_prk_4_eq_w4 = (rd_prk_4 == wr_prd_4) & wr_prd_vld_4;
+    // wire rd_prk_4_eq_w5 = (rd_prk_4 == wr_prd_5) & wr_prd_vld_5;
+    // wire rd_prk_4_eq_w6 = (rd_prk_4 == wr_prd_6) & wr_prd_vld_6;
+    // assign rd_prkData_4 = (|{rd_prk_4_eq_w0, 
+    //                         rd_prk_4_eq_w1, 
+    //                         rd_prk_4_eq_w2, 
+    //                         rd_prk_4_eq_w3, 
+    //                         rd_prk_4_eq_w4, 
+    //                         rd_prk_4_eq_w5, 
+    //                         rd_prk_4_eq_w6}) ?
+    //                       ({32{rd_prk_4_eq_w0}} & wr_prdData_0) |
+    //                       ({32{rd_prk_4_eq_w1}} & wr_prdData_1) |
+    //                       ({32{rd_prk_4_eq_w2}} & wr_prdData_2) |
+    //                       ({32{rd_prk_4_eq_w3}} & wr_prdData_3) |
+    //                       ({32{rd_prk_4_eq_w4}} & wr_prdData_4) |
+    //                       ({32{rd_prk_4_eq_w5}} & wr_prdData_5) |
+    //                       ({32{rd_prk_4_eq_w6}} & wr_prdData_6) : rd_prkData_4_T;
+    // wire rd_prk_5_eq_w0 = (rd_prk_5 == wr_prd_0) & wr_prd_vld_0;
+    // wire rd_prk_5_eq_w1 = (rd_prk_5 == wr_prd_1) & wr_prd_vld_1;
+    // wire rd_prk_5_eq_w2 = (rd_prk_5 == wr_prd_2) & wr_prd_vld_2;
+    // wire rd_prk_5_eq_w3 = (rd_prk_5 == wr_prd_3) & wr_prd_vld_3;
+    // wire rd_prk_5_eq_w4 = (rd_prk_5 == wr_prd_4) & wr_prd_vld_4;
+    // wire rd_prk_5_eq_w5 = (rd_prk_5 == wr_prd_5) & wr_prd_vld_5;
+    // wire rd_prk_5_eq_w6 = (rd_prk_5 == wr_prd_6) & wr_prd_vld_6;
+    // assign rd_prkData_5 = (|{rd_prk_5_eq_w0, 
+    //                         rd_prk_5_eq_w1, 
+    //                         rd_prk_5_eq_w2, 
+    //                         rd_prk_5_eq_w3, 
+    //                         rd_prk_5_eq_w4, 
+    //                         rd_prk_5_eq_w5, 
+    //                         rd_prk_5_eq_w6}) ?
+    //                       ({32{rd_prk_5_eq_w0}} & wr_prdData_0) |
+    //                       ({32{rd_prk_5_eq_w1}} & wr_prdData_1) |
+    //                       ({32{rd_prk_5_eq_w2}} & wr_prdData_2) |
+    //                       ({32{rd_prk_5_eq_w3}} & wr_prdData_3) |
+    //                       ({32{rd_prk_5_eq_w4}} & wr_prdData_4) |
+    //                       ({32{rd_prk_5_eq_w5}} & wr_prdData_5) |
+    //                       ({32{rd_prk_5_eq_w6}} & wr_prdData_6) : rd_prkData_5_T;
+    // wire rd_prk_6_eq_w0 = (rd_prk_6 == wr_prd_0) & wr_prd_vld_0;
+    // wire rd_prk_6_eq_w1 = (rd_prk_6 == wr_prd_1) & wr_prd_vld_1;
+    // wire rd_prk_6_eq_w2 = (rd_prk_6 == wr_prd_2) & wr_prd_vld_2;
+    // wire rd_prk_6_eq_w3 = (rd_prk_6 == wr_prd_3) & wr_prd_vld_3;
+    // wire rd_prk_6_eq_w4 = (rd_prk_6 == wr_prd_4) & wr_prd_vld_4;
+    // wire rd_prk_6_eq_w5 = (rd_prk_6 == wr_prd_5) & wr_prd_vld_5;
+    // wire rd_prk_6_eq_w6 = (rd_prk_6 == wr_prd_6) & wr_prd_vld_6;
+    // assign rd_prkData_6 = (|{rd_prk_6_eq_w0, 
+    //                         rd_prk_6_eq_w1, 
+    //                         rd_prk_6_eq_w2, 
+    //                         rd_prk_6_eq_w3, 
+    //                         rd_prk_6_eq_w4, 
+    //                         rd_prk_6_eq_w5, 
+    //                         rd_prk_6_eq_w6}) ?
+    //                       ({32{rd_prk_6_eq_w0}} & wr_prdData_0) |
+    //                       ({32{rd_prk_6_eq_w1}} & wr_prdData_1) |
+    //                       ({32{rd_prk_6_eq_w2}} & wr_prdData_2) |
+    //                       ({32{rd_prk_6_eq_w3}} & wr_prdData_3) |
+    //                       ({32{rd_prk_6_eq_w4}} & wr_prdData_4) |
+    //                       ({32{rd_prk_6_eq_w5}} & wr_prdData_5) |
+    //                       ({32{rd_prk_6_eq_w6}} & wr_prdData_6) : rd_prkData_6_T;
+    assign rd_prjData_0 = rd_prjData_0_T;
+    assign rd_prjData_1 = rd_prjData_1_T;
+    assign rd_prjData_2 = rd_prjData_2_T;
+    assign rd_prjData_3 = rd_prjData_3_T;
+    assign rd_prjData_4 = rd_prjData_4_T;
+    assign rd_prjData_5 = rd_prjData_5_T;
+    assign rd_prjData_6 = rd_prjData_6_T;
+    assign rd_prkData_0 = rd_prkData_0_T;
+    assign rd_prkData_1 = rd_prkData_1_T;
+    assign rd_prkData_2 = rd_prkData_2_T;
+    assign rd_prkData_3 = rd_prkData_3_T;
+    assign rd_prkData_4 = rd_prkData_4_T;
+    assign rd_prkData_5 = rd_prkData_5_T;
+    assign rd_prkData_6 = rd_prkData_6_T;
                     
                           
     always @(*) begin
