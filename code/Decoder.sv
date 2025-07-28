@@ -149,7 +149,7 @@ module Decoder(
     logic [31:0] mem_sign_14;
     logic [`FUNC_WIDTH-1:0] mem_func;
 
-    assign inst_data = inst[61:30];
+    assign inst_data = inst[62:31];
     assign pre_op = inst[30:0];
     assign pre_op_4_0_zero = ~|pre_op[4:0];
     assign pre_op_9_5_zero = ~|pre_op[9:5];
