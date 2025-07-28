@@ -668,7 +668,7 @@ module IssueQueue(
       else if(iq_enq_valid_0 & alu_iq_index_0[0]) begin
         iq_0_0_prjlpv <= iq_0_rjlpv_enable;
       end
-      else if(select_item_idxOH_0[0]) begin
+      else if(grant_0[0]) begin
         iq_0_0_prjlpv <= 3'b0;
       end
       else if(|iq_0_0_prjlpv)   begin
@@ -698,7 +698,7 @@ module IssueQueue(
       else if(iq_enq_valid_0 & alu_iq_index_0[0]) begin
         iq_0_0_prklpv <= iq_0_rklpv_enable;
       end
-      else if(select_item_idxOH_0[0]) begin
+      else if(grant_0[0]) begin
         iq_0_0_prklpv <= 3'b0;
       end
       else if(|iq_0_0_prklpv)   begin
@@ -843,7 +843,7 @@ module IssueQueue(
       else if(iq_enq_valid_0 & alu_iq_index_0[1]) begin
         iq_0_1_prjlpv <= iq_0_rjlpv_enable;
       end
-      else if(select_item_idxOH_0[1]) begin
+      else if(grant_0[1]) begin
         iq_0_1_prjlpv <= 3'b0;
       end
       else if(|iq_0_1_prjlpv)   begin
@@ -873,7 +873,7 @@ module IssueQueue(
       else if(iq_enq_valid_0 & alu_iq_index_0[1]) begin
         iq_0_1_prklpv <= iq_0_rklpv_enable;
       end
-      else if(select_item_idxOH_0[1]) begin
+      else if(grant_0[1]) begin
         iq_0_1_prklpv <= 3'b0;
       end
       else if(|iq_0_1_prklpv)   begin
@@ -1018,7 +1018,7 @@ module IssueQueue(
       else if(iq_enq_valid_0 & alu_iq_index_0[2]) begin
         iq_0_2_prjlpv <= iq_0_rjlpv_enable;
       end
-      else if(select_item_idxOH_0[2]) begin
+      else if(grant_0[2]) begin
         iq_0_2_prjlpv <= 3'b0;
       end
       else if(|iq_0_2_prjlpv)   begin
@@ -1048,7 +1048,7 @@ module IssueQueue(
       else if(iq_enq_valid_0 & alu_iq_index_0[2]) begin
         iq_0_2_prklpv <= iq_0_rklpv_enable;
       end
-      else if(select_item_idxOH_0[2]) begin
+      else if(grant_0[2]) begin
         iq_0_2_prklpv <= 3'b0;
       end
       else if(|iq_0_2_prklpv)   begin
@@ -1193,7 +1193,7 @@ module IssueQueue(
       else if(iq_enq_valid_0 & alu_iq_index_0[3]) begin
         iq_0_3_prjlpv <= iq_0_rjlpv_enable;
       end
-      else if(select_item_idxOH_0[3]) begin
+      else if(grant_0[3]) begin
         iq_0_3_prjlpv <= 3'b0;
       end
       else if(|iq_0_3_prjlpv)   begin
@@ -1223,7 +1223,7 @@ module IssueQueue(
       else if(iq_enq_valid_0 & alu_iq_index_0[3]) begin
         iq_0_3_prklpv <= iq_0_rklpv_enable;
       end
-      else if(select_item_idxOH_0[3]) begin
+      else if(grant_0[3]) begin
         iq_0_3_prklpv <= 3'b0;
       end
       else if(|iq_0_3_prklpv)   begin
@@ -1368,7 +1368,7 @@ module IssueQueue(
       else if(iq_enq_valid_0 & alu_iq_index_0[4]) begin
         iq_0_4_prjlpv <= iq_0_rjlpv_enable;
       end
-      else if(select_item_idxOH_0[4]) begin
+      else if(grant_0[4]) begin
         iq_0_4_prjlpv <= 3'b0;
       end
       else if(|iq_0_4_prjlpv)   begin
@@ -1398,7 +1398,7 @@ module IssueQueue(
       else if(iq_enq_valid_0 & alu_iq_index_0[4]) begin
         iq_0_4_prklpv <= iq_0_rklpv_enable;
       end
-      else if(select_item_idxOH_0[4]) begin
+      else if(grant_0[4]) begin
         iq_0_4_prklpv <= 3'b0;
       end
       else if(|iq_0_4_prklpv)   begin
@@ -1543,7 +1543,7 @@ module IssueQueue(
       else if(iq_enq_valid_1 & alu_iq_index_1[0]) begin
         iq_1_0_prjlpv <= iq_1_rjlpv_enable;
       end
-      else if(select_item_idxOH_1[0]) begin
+      else if(grant_1[0]) begin
         iq_1_0_prjlpv <= 3'b0;
       end
       else if(|iq_1_0_prjlpv)   begin
@@ -1573,7 +1573,7 @@ module IssueQueue(
       else if(iq_enq_valid_1 & alu_iq_index_1[0]) begin
         iq_1_0_prklpv <= iq_1_rklpv_enable;
       end
-      else if(select_item_idxOH_1[0]) begin
+      else if(grant_1[0]) begin
         iq_1_0_prklpv <= 3'b0;
       end
       else if(|iq_1_0_prklpv)   begin
@@ -1717,7 +1717,7 @@ module IssueQueue(
     else if(iq_enq_valid_1 & alu_iq_index_1[1]) begin
       iq_1_1_prjlpv <= iq_1_rjlpv_enable;
     end
-    else if(select_item_idxOH_1[1]) begin
+    else if(grant_1[1]) begin
       iq_1_1_prjlpv <= 3'b0;
     end
     else if(|iq_1_1_prjlpv)   begin
@@ -1747,7 +1747,7 @@ module IssueQueue(
     else if(iq_enq_valid_1 & alu_iq_index_1[1]) begin
       iq_1_1_prklpv <= iq_1_rklpv_enable;
     end
-    else if(select_item_idxOH_1[1]) begin
+    else if(grant_1[1]) begin
       iq_1_1_prklpv <= 3'b0;
     end
     else if(|iq_1_1_prklpv)   begin
@@ -1894,7 +1894,7 @@ module IssueQueue(
       else if(iq_enq_valid_1 & alu_iq_index_1[2]) begin
         iq_1_2_prjlpv <= iq_1_rjlpv_enable;
       end
-      else if(select_item_idxOH_1[2]) begin
+      else if(grant_1[2]) begin
         iq_1_2_prjlpv <= 3'b0;
       end
       else if(|iq_1_2_prjlpv)   begin
@@ -1924,7 +1924,7 @@ module IssueQueue(
       else if(iq_enq_valid_1 & alu_iq_index_1[2]) begin
         iq_1_2_prklpv <= iq_1_rklpv_enable;
       end
-      else if(select_item_idxOH_1[2]) begin
+      else if(grant_1[2]) begin
         iq_1_2_prklpv <= 3'b0;
       end
       else if(|iq_1_2_prklpv)   begin
@@ -2068,7 +2068,7 @@ module IssueQueue(
       else if(iq_enq_valid_1 & alu_iq_index_1[3]) begin
         iq_1_3_prjlpv <= iq_1_rjlpv_enable;
       end
-      else if(select_item_idxOH_1[3]) begin
+      else if(grant_1[3]) begin
         iq_1_3_prjlpv <= 3'b0;
       end
       else if(|iq_1_3_prjlpv)   begin
@@ -2098,7 +2098,7 @@ module IssueQueue(
       else if(iq_enq_valid_1 & alu_iq_index_1[3]) begin
         iq_1_3_prklpv <= iq_1_rklpv_enable;
       end
-      else if(select_item_idxOH_1[3]) begin
+      else if(grant_1[3]) begin
         iq_1_3_prklpv <= 3'b0;
       end
       else if(|iq_1_3_prklpv)   begin
@@ -2283,7 +2283,7 @@ module IssueQueue(
       else if(iq_enq_valid_1 & alu_iq_index_1[4]) begin
         iq_1_4_prjlpv <= iq_1_rjlpv_enable;
       end
-      else if(select_item_idxOH_1[4]) begin
+      else if(grant_1[4]) begin
         iq_1_4_prjlpv <= 3'b0;
       end
       else if(|iq_1_4_prjlpv)   begin
@@ -2313,7 +2313,7 @@ module IssueQueue(
       else if(iq_enq_valid_1 & alu_iq_index_1[4]) begin
         iq_1_4_prklpv <= iq_1_rklpv_enable;
       end
-      else if(select_item_idxOH_1[4]) begin
+      else if(grant_1[4]) begin
         iq_1_4_prklpv <= 3'b0;
       end
       else if(|iq_1_4_prklpv)   begin
@@ -2459,7 +2459,7 @@ module IssueQueue(
       else if(iq_enq_valid_2 & alu_iq_index_2[0]) begin
         iq_2_0_prjlpv <= iq_2_rjlpv_enable;
       end
-      else if(select_item_idxOH_2[0]) begin
+      else if(grant_2[0]) begin
         iq_2_0_prjlpv <= 3'b0;
       end
       else if(|iq_2_0_prjlpv)   begin
@@ -2489,7 +2489,7 @@ module IssueQueue(
       else if(iq_enq_valid_2 & alu_iq_index_2[0]) begin
         iq_2_0_prklpv <= iq_2_rklpv_enable;
       end
-      else if(select_item_idxOH_2[0]) begin
+      else if(grant_2[0]) begin
         iq_2_0_prklpv <= 3'b0;
       end
       else if(|iq_2_0_prklpv)   begin
@@ -2634,7 +2634,7 @@ module IssueQueue(
       else if(iq_enq_valid_2 & alu_iq_index_2[1]) begin
         iq_2_1_prjlpv <= iq_2_rjlpv_enable;
       end
-      else if(select_item_idxOH_2[1]) begin
+      else if(grant_2[1]) begin
         iq_2_1_prjlpv <= 3'b0;
       end
       else if(|iq_2_1_prjlpv)   begin
@@ -2664,7 +2664,7 @@ module IssueQueue(
       else if(iq_enq_valid_2 & alu_iq_index_2[1]) begin
         iq_2_1_prklpv <= iq_2_rklpv_enable;
       end
-      else if(select_item_idxOH_2[1]) begin
+      else if(grant_2[1]) begin
         iq_2_1_prklpv <= 3'b0;
       end
       else if(|iq_2_1_prklpv)   begin
@@ -2809,7 +2809,7 @@ module IssueQueue(
       else if(iq_enq_valid_2 & alu_iq_index_2[2]) begin
         iq_2_2_prjlpv <= iq_2_rjlpv_enable;
       end
-      else if(select_item_idxOH_2[2]) begin
+      else if(grant_2[2]) begin
         iq_2_2_prjlpv <= 3'b0;
       end
       else if(|iq_2_2_prjlpv)   begin
@@ -2839,7 +2839,7 @@ module IssueQueue(
       else if(iq_enq_valid_2 & alu_iq_index_2[2]) begin
         iq_2_2_prklpv <= iq_2_rklpv_enable;
       end
-      else if(select_item_idxOH_2[2]) begin
+      else if(grant_2[2]) begin
         iq_2_2_prklpv <= 3'b0;
       end
       else if(|iq_2_2_prklpv)   begin
@@ -2985,7 +2985,7 @@ module IssueQueue(
       else if(iq_enq_valid_2 & alu_iq_index_2[3]) begin
         iq_2_3_prjlpv <= iq_2_rjlpv_enable;
       end
-      else if(select_item_idxOH_2[3]) begin
+      else if(grant_2[3]) begin
         iq_2_3_prjlpv <= 3'b0;
       end
       else if(|iq_2_3_prjlpv)   begin
@@ -3015,7 +3015,7 @@ module IssueQueue(
       else if(iq_enq_valid_2 & alu_iq_index_2[3]) begin
         iq_2_3_prklpv <= iq_2_rklpv_enable;
       end
-      else if(select_item_idxOH_2[3]) begin
+      else if(grant_2[3]) begin
         iq_2_3_prklpv <= 3'b0;
       end
       else if(|iq_2_3_prklpv)   begin
@@ -3160,7 +3160,7 @@ module IssueQueue(
       else if(iq_enq_valid_2 & alu_iq_index_2[4]) begin
         iq_2_4_prjlpv <= iq_2_rjlpv_enable;
       end
-      else if(select_item_idxOH_2[4]) begin
+      else if(grant_2[4]) begin
         iq_2_4_prjlpv <= 3'b0;
       end
       else if(|iq_2_4_prjlpv)   begin
@@ -3190,7 +3190,7 @@ module IssueQueue(
       else if(iq_enq_valid_2 & alu_iq_index_2[4]) begin
         iq_2_4_prklpv <= iq_2_rklpv_enable;
       end
-      else if(select_item_idxOH_2[4]) begin
+      else if(grant_2[4]) begin
         iq_2_4_prklpv <= 3'b0;
       end
       else if(|iq_2_4_prklpv)   begin
