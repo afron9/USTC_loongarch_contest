@@ -24,6 +24,10 @@ module alu(
     input [31:0] src1,
     input [31:0] src2,
     input [13:0] op,
+
+    // cpucfg signals
+    output [13:0] cpucfg_addr,
+    input [31:0] cpucfg_data,
     output [31:0] res
     );
 
@@ -56,7 +60,8 @@ module alu(
     wire srl = op[9];
     wire sra = op[10];
     wire lui = op[11];
-    wire other = op[12] | op[13] | (op == 32'd0); // other operations like andn, orn, etc.
+    wire other = op[12] | (op == 32'd0); // other operations like andn, orn, etc.
+    wire cpucfg = op[13];
 
 
     assign add_1 = src1;
@@ -76,6 +81,9 @@ module alu(
     assign lu12i_out = src2;
     assign un0_out = 32'h00000000;
 
+    assign cpucfg_addr = src1[13:0];
+
+
     assign res = 
         ({32{add}} & add_out) |
         ({32{sub}} & add_out) |
@@ -89,6 +97,7 @@ module alu(
         ({32{srl}} & sr_out) |
         ({32{sra}} & sr_out) |
         ({32{lui}} & lu12i_out) |
+        ({32{cpucfg}} & cpucfg_data) | // cpucfg operation
         ({32{other}} & un0_out); // default case for other operations
 
 

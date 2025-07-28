@@ -50,6 +50,9 @@ module ArithPipeline(
     output logic rf_rdVld,
     output logic [31:0] rf_prddata,
 
+    output logic [13:0] cpucfg_addr, // connected
+    input logic [31:0] cpucfg_data, // connected
+
 // commit signals
     output logic [13:0] cmt_robIdx_offset,
     output logic [2:0] cmt_robIdx_qidx,
@@ -238,6 +241,8 @@ module ArithPipeline(
     .src1(src_1),
     .src2(src_2),
     .op(op_ex[13:0]),
+    .cpucfg_addr(cpucfg_addr),
+    .cpucfg_data(cpucfg_data),
     .res(res)
   );
 

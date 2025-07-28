@@ -234,8 +234,17 @@
   output logic [`FUNC_WIDTH-1:0] deq_0_bits_func, //connected
   output logic [`FUNC_WIDTH-1:0] deq_1_bits_func, //connected
   output logic deq_0_valid,
-  output logic deq_1_valid
+  output logic deq_1_valid,
+  output logic time_jumpEn
+`ifdef  DIFFTEST_EN
+,
 
+  output logic csr_rstat,
+  output logic excp_valid,
+  output logic [31:0] exceptionPC,
+  output logic [31:0] exceptioninst
+
+`endif
   );
 
 
@@ -337,6 +346,19 @@ assign wait_csrrd = deq_0_bits_op[17] & deq_0_bits_op[7] & ~deq_0_bits_complete 
 assign wait_csrwr = deq_0_bits_op[17] & deq_0_bits_op[8] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
 assign wait_csrxchg = deq_0_bits_op[17] & deq_0_bits_op[9] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
 
+`ifdef DIFFTEST_EN
+logic excep_valid_0;
+logic excep_valid_1;
+assign csr_rstat = deq_0_bits_op[17] & (deq_0_bits_op[7] |  deq_0_bits_op[8] | deq_0_bits_op[9]) & deq_0_valid & (deq_0_bits_imm == 32'h5);
+assign excp_valid = excep_flush;
+assign excp_valid_0 = int_jumpEn | fault_jumpEn_0 | syscall_0_jumpEn | break_0_jumpEn;
+assign excp_valid_1 = fault_jumpEn_1 | syscall_1_jumpEn | break_1_jumpEn;
+assign exceptionPC = excep_valid_0 ? deq_0_bits_pc :
+                     excep_valid_1 ? deq_1_bits_pc : 32'h0;
+assign exceptioninst = excep_valid_0 ? deq_0_bits_inst :
+                     excep_valid_1 ? deq_1_bits_inst : 32'h0;
+`endif
+
 assign ertn = deq_0_bits_op[17] & deq_0_bits_op[10] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
 assign is_ertn = deq_0_bits_op[17] & deq_0_bits_op[10] & deq_0_valid;
 assign wait_cacop = deq_0_bits_op[20] & deq_0_bits_op[13] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
@@ -412,7 +434,7 @@ logic break_1_jumpEn;
 logic priv_jumpEn;
 logic branch_0_jumpEn;
 logic branch_1_jumpEn;
-logic time_jumpEn;
+
 logic isbranch;
 
 logic cmt_deq_bits_predFail;

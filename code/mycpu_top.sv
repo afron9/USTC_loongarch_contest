@@ -209,7 +209,12 @@ module core_top(
     .csr_dmw0_diff_0(csr_dmw0_diff_0),
     .csr_dmw1_diff_0(csr_dmw1_diff_0),
     .reg_logic(reg_logic),
-    .pregs(pregs)
+    .pregs(pregs),
+    .time_jumpEn(time_jumpEn),
+    .csr_rstat(csr_rstat),
+    .excp_valid(excp_valid),
+    .exceptionPC(exceptionPC),
+    .exceptioninst(exceptioninst)
     `endif
     );
 
@@ -274,12 +279,13 @@ wire [31:0] debug_wb_inst;
 
 always @(posedge aclk) begin
     if (reset) begin
-        {cmt_valid, cmt_cnt_inst, cmt_timer_64, cmt_inst_ld_en, cmt_ld_paddr, cmt_ld_vaddr, cmt_inst_st_en, cmt_st_paddr, cmt_st_vaddr, cmt_st_data, cmt_csr_rstat_en, cmt_csr_data} <= 0;
-        {cmt_wen, cmt_wdest, cmt_wdata, cmt_pc, cmt_inst} <= 0;
+        {cmt0_valid, cmt_cnt_inst, cmt_timer_64, cmt_inst_ld_en, cmt_ld_paddr, cmt_ld_vaddr, cmt_inst_st_en, cmt_st_paddr, cmt_st_vaddr, cmt_st_data, cmt_csr_rstat_en, cmt_csr_data} <= 0;
+        {cmt0_wen, cmt0_wdest, cmt0_wdata, cmt0_pc, cmt0_inst, cmt1_valid, cmt1_wen, cmt1_wdest, cmt1_wdata, cmt1_pc, cmt1_inst} <= 0;
         {trap, trap_code, cycleCnt, instrCnt} <= 0;
+        {exceptionPC_reg, exceptioninst_reg} <= 0;
     end else if (~trap) begin
-        cmt_valid       <= inst_valid_diff          ;
-        cmt_cnt_inst    <= cnt_inst_diff            ;
+        cmt0_valid       <= debug_valid0          ;
+        cmt_cnt_inst    <= time_jumpEn              ;
         cmt_timer_64    <= timer_64_diff            ;
         cmt_inst_ld_en  <= inst_ld_en_diff          ;
         cmt_ld_paddr    <= ld_paddr_diff            ;
@@ -291,11 +297,21 @@ always @(posedge aclk) begin
         cmt_csr_rstat_en<= csr_rstat_en_diff        ;
         cmt_csr_data    <= csr_data_diff            ;
 
-        cmt_wen     <=  debug_wb_rf_we            ;
-        cmt_wdest   <=  {3'd0, debug_wb_rf_wnum}   ;
-        cmt_wdata   <=  debug_wb_rf_wdata          ;
-        cmt_pc      <=  debug_wb_pc                ;
-        cmt_inst    <=  debug_wb_inst              ;
+        cmt0_wen     <=  debug_wb_rf_wen0            ;
+        cmt0_wdest   <=  {3'd0, debug_wb_rf_wnum0}   ;
+        cmt0_wdata   <=  debug_wb_rf_wdata0          ;
+        cmt0_pc      <=  debug_wb_pc0                ;
+        cmt0_inst    <=  debug_wb_inst0              ;
+
+        cmt1_valid   <=  debug_valid1                ;
+        cmt1_wen     <=  debug_wb_rf_wen1            ;
+        cmt1_wdest   <=  {3'd0, debug_wb_rf_wnum1}   ;
+        cmt1_wdata   <=  debug_wb_rf_wdata1          ;
+        cmt1_pc      <=  debug_wb_pc1                ;
+        cmt1_inst    <=  debug_wb_inst1              ;
+
+        exceptionPC_reg <= exceptionPC;
+        exceptioninst_reg <= exceptioninst;
 
         cmt_excp_flush  <= excp_flush_diff               ;
         cmt_ertn        <= ertn_flush_diff               ;
@@ -309,20 +325,36 @@ always @(posedge aclk) begin
         instrCnt        <= instrCnt + inst_valid_diff;
     end
 end
-reg cmt_valid;
-reg [31:0] cmt_pc;
-reg [31:0] cmt_inst;
+
+reg [31:0] exceptionPC_reg;
+reg [31:0] exceptioninst_reg;
+reg cmt0_valid;
+reg [31:0] cmt0_pc;
+reg [31:0] cmt0_inst;
 reg cmt_cnt_inst;
 reg [63:0] cmt_timer_64;
-reg cmt_wen;
-reg [7:0] cmt_wdest;
-reg [31:0] cmt_wdata;
+reg cmt0_wen;
+reg [7:0] cmt0_wdest;
+reg [31:0] cmt0_wdata;
 reg cmt_csr_rstat_en;
 reg [31:0] cmt_csr_data;
+
+reg cmt1_valid;
+reg [31:0] cmt1_pc;
+reg [31:0] cmt1_inst;
+reg cmt1_wen;
+reg [7:0] cmt1_wdest;
+reg [31:0] cmt1_wdata;
+
 
 reg cmt_tlbfill_en;
 reg [31:0] cmt_rand_index;
 wire [31:0] pregs[67:0];
+wire time_jumpEn;
+wire csr_rstat;
+wire excp_valid;
+wire [31:0] exceptionPC;
+wire [31:0] exceptioninst;
 
 
 assign regs[0] = pregs[reg_logic[0]]; // zero register
@@ -359,25 +391,43 @@ assign regs[30] = pregs[reg_logic[30]]; // t5 register
 assign regs[31] = pregs[reg_logic[31]]; // t6 register
 
 
+wire 
 DifftestInstrCommit DifftestInstrCommit(
     .clock              (aclk           ),
     .coreid             (0              ),
     .index              (0              ),
-    .valid              (cmt_valid      ),
-    .pc                 (cmt_pc         ),
-    .instr              (cmt_inst       ),
+    .valid              (cmt0_valid      ),
+    .pc                 (cmt0_pc         ),
+    .instr              (cmt0_inst       ),
     .skip               (0              ),
     .is_TLBFILL         (cmt_tlbfill_en ),
     .TLBFILL_index      (cmt_rand_index ),
     .is_CNTinst         (cmt_cnt_inst   ),
     .timer_64_value     (cmt_timer_64   ),
-    .wen                (cmt_wen        ),
-    .wdest              (cmt_wdest      ),
-    .wdata              (cmt_wdata      ),
+    .wen                (cmt0_wen        ),
+    .wdest              (cmt0_wdest      ),
+    .wdata              (cmt0_wdata      ),
     .csr_rstat          (cmt_csr_rstat_en),
     .csr_data           (cmt_csr_data   )
 );
-
+DifftestInstrCommit DifftestInstrCommit(
+    .clock              (aclk           ),
+    .coreid             (0              ),
+    .index              (1              ),
+    .valid              (cmt1_valid      ),
+    .pc                 (cmt1_pc         ),
+    .instr              (cmt1_inst       ),
+    .skip               (0              ),
+    .is_TLBFILL         (cmt_tlbfill_en ),
+    .TLBFILL_index      (cmt_rand_index ),
+    .is_CNTinst         (cmt_cnt_inst   ),
+    .timer_64_value     (cmt_timer_64   ),
+    .wen                (cmt1_wen        ),
+    .wdest              (cmt1_wdest      ),
+    .wdata              (cmt1_wdata      ),
+    .csr_rstat          (1'b0           ), // cmt1 does not have csr_rstat
+    .csr_data           (cmt_csr_data   )
+);
 reg cmt_excp_flush;
 reg cmt_ertn;
 reg [5:0] cmt_csr_ecode;
@@ -391,8 +441,8 @@ DifftestExcpEvent DifftestExcpEvent(
     .eret               (cmt_ertn       ),
     .intrNo             (csr_estat_diff_0[12:2]),
     .cause              (cmt_csr_ecode  ),
-    .exceptionPC        (cmt_pc         ),
-    .exceptionInst      (cmt_inst       )
+    .exceptionPC        (exceptionPC_reg),
+    .exceptionInst      (exceptioninst_reg)
 );
 
 reg trap;

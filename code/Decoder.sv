@@ -24,7 +24,7 @@ module Decoder(
     input logic llbit,
     input logic [1:0] plv,
     input logic [31:0] pc,
-    input logic[61:0] inst,
+    input logic[62:0] inst,
     output logic [31:0] imm,
     output logic [21:0] op,
     output logic [`FUNC_WIDTH-1:0] func,
@@ -38,7 +38,7 @@ module Decoder(
 
 
     logic [31:0] inst_data;
-    logic [29:0] pre_op;
+    logic [30:0] pre_op;
     logic pre_op_4_0_zero;
     logic pre_op_9_5_zero;
     logic pre_op_14_10_zero;
@@ -143,13 +143,14 @@ module Decoder(
     logic isLD_BU;
     logic isLD_HU;
     logic isCACOP;
+    logic iscpucfg;
     logic [13:0] mem_op;
     logic [31:0] mem_sign_12;
     logic [31:0] mem_sign_14;
     logic [`FUNC_WIDTH-1:0] mem_func;
 
-    assign inst_data = inst[61:30];
-    assign pre_op = inst[29:0];
+    assign inst_data = inst[62:31];
+    assign pre_op = inst[30:0];
     assign pre_op_4_0_zero = ~|pre_op[4:0];
     assign pre_op_9_5_zero = ~|pre_op[9:5];
     assign pre_op_14_10_zero = ~|pre_op[14:10];
@@ -159,9 +160,11 @@ module Decoder(
     assign sys_brk = pre_op[5] & inst_data[19] & ~inst_data[18] & inst_data[17] & ~inst_data[16] & ~inst_data[15];
     assign isALUReg = pre_op[3] & ~isMULW & ~isMULHW & ~isMULHWU;
     assign isALUImm = pre_op[5] | pre_op[6] | pre_op[7] | pre_op[8]  | pre_op[14] | pre_op[15] | pre_op[29];
+    assign iscpucfg = pre_op[30];
 
     assign alu_op_reg = {{3'b0},sra_reg, srl_reg, sll_reg, xor_reg, nor_reg, or_reg, and_reg, sltu_reg,slt_reg, sub_reg, add_reg};
     assign alu_op_imm = {{1'b0},pre_op[29] | sys, pre_op[14], sra_imm,srl_imm,sll_imm,xor_imm,{1'b0},or_imm,and_imm,sltu_imm,slt_imm,{1'b0},add_imm | pre_op[15]};
+
     assign add_reg = ~inst_data[19] & ~inst_data[18] & ~inst_data[17] & ~inst_data[16] & ~inst_data[15] & pre_op[3];
     assign sub_reg = ~inst_data[19] & ~inst_data[18] & ~inst_data[17] & inst_data[16] & ~inst_data[15] & pre_op[3];
     assign slt_reg = ~inst_data[19] & ~inst_data[18] & inst_data[17] & ~inst_data[16] & ~inst_data[15] & pre_op[3];
@@ -265,6 +268,7 @@ module Decoder(
 
     assign op[13:0] = isALUReg ? alu_op_reg :
                         isALUImm ? alu_op_imm :
+                        iscpucfg ? `cpucfg_op :
                         (isMULDIV|isPriv) ? muldiv_op :
                         isBranch ? branch_op :
                         isLoad | isStore ? mem_op[13:0] : 14'b0;

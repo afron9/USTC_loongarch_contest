@@ -31,6 +31,13 @@ module csr_reg(
     input csr_wr_en,
     output [31:0] rd_data,
 
+    input [13:0] cpucfg_addr0,
+    output [31:0] cpucfg_data0,
+    input [13:0] cpucfg_addr1,
+    output [31:0] cpucfg_data1,
+    input [13:0] cpucfg_addr2,
+    output [31:0] cpucfg_data2,
+
     input [31:0] tlbidx_in,
     input tlbrd_en,
 
@@ -156,12 +163,12 @@ module csr_reg(
 localparam CNTC = 14'h43;
 localparam BRK = 14'h100;//
 localparam DISABLE_CACHE = 14'h101;//
-localparam CPUCFG_1  = 14'hb1;//
-localparam CPUCFG_2  = 14'hb2;//
-localparam CPUCFG_10 = 14'hc0;//
-localparam CPUCFG_11 = 14'hc1;//
-localparam CPUCFG_12 = 14'hc2;//
-localparam CPUCFG_13 = 14'hc3;//
+localparam CPUCFG_1  = 14'h01;//
+localparam CPUCFG_2  = 14'h02;//
+localparam CPUCFG_10 = 14'h0a;//
+localparam CPUCFG_11 = 14'h0b;//
+localparam CPUCFG_12 = 14'h0c;//
+localparam CPUCFG_13 = 14'h0d;//
 
 reg [31:0] csr_crmd;
 reg [31:0] csr_prmd;
@@ -325,13 +332,27 @@ assign rd_data = {32{rd_addr == CRMD  }}  & csr_crmd    |
                  {32{rd_addr == TVAL  }}  & csr_tval    |
                  {32{rd_addr == TLBRENTRY}} & csr_tlbrentry   |
                  {32{rd_addr == DMW0}}    & csr_dmw0    |
-                 {32{rd_addr == DMW1}}    & csr_dmw1    |
-                 {32{rd_addr == CPUCFG_1 }}   & csr_cpucfg1    |
-                 {32{rd_addr == CPUCFG_2 }}   & csr_cpucfg2    |
-                 {32{rd_addr == CPUCFG_10 }}  & csr_cpucfg10   |
-                 {32{rd_addr == CPUCFG_11 }}  & csr_cpucfg11   |
-                 {32{rd_addr == CPUCFG_12 }}  & csr_cpucfg12   |
-                 {32{rd_addr == CPUCFG_13 }}  & csr_cpucfg13   ;
+                 {32{rd_addr == DMW1}}    & csr_dmw1;
+
+assign cpucfg_data0 = {32{cpucfg_addr0 == CPUCFG_1 }}  & csr_cpucfg1    |
+                     {32{cpucfg_addr0 == CPUCFG_2 }}  & csr_cpucfg2    |
+                     {32{cpucfg_addr0 == CPUCFG_10 }} & csr_cpucfg10   |
+                     {32{cpucfg_addr0 == CPUCFG_11 }} & csr_cpucfg11   |
+                     {32{cpucfg_addr0 == CPUCFG_12 }} & csr_cpucfg12   |
+                     {32{cpucfg_addr0 == CPUCFG_13 }} & csr_cpucfg13   ;
+
+assign cpucfg_data1 = {32{cpucfg_addr1 == CPUCFG_1 }}  & csr_cpucfg1    |
+                     {32{cpucfg_addr1 == CPUCFG_2 }}  & csr_cpucfg2    |
+                     {32{cpucfg_addr1 == CPUCFG_10 }} & csr_cpucfg10   |
+                     {32{cpucfg_addr1 == CPUCFG_11 }} & csr_cpucfg11   |
+                     {32{cpucfg_addr1 == CPUCFG_12 }} & csr_cpucfg12   |
+                     {32{cpucfg_addr1 == CPUCFG_13 }} & csr_cpucfg13   ;
+assign cpucfg_data2 = {32{cpucfg_addr2 == CPUCFG_1 }}  & csr_cpucfg1    |
+                     {32{cpucfg_addr2 == CPUCFG_2 }}  & csr_cpucfg2    |
+                     {32{cpucfg_addr2 == CPUCFG_10 }} & csr_cpucfg10   |
+                     {32{cpucfg_addr2 == CPUCFG_11 }} & csr_cpucfg11   |
+                     {32{cpucfg_addr2 == CPUCFG_12 }} & csr_cpucfg12   |
+                     {32{cpucfg_addr2 == CPUCFG_13 }} & csr_cpucfg13   ;
 
 //CRMD
 always @(posedge clk or posedge rst) begin

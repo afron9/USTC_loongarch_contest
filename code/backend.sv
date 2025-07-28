@@ -209,7 +209,15 @@ module backend(
     input logic st_finish,
     input logic [31:0] badv_in,
     input logic badv_enable,
-    
+
+    // cpucfg
+    output logic [13:0] cpucfg_addr0,
+    input logic [31:0] cpucfg_data0,
+    output logic [13:0] cpucfg_addr1,
+    input logic [31:0] cpucfg_data1,
+    output logic [13:0] cpucfg_addr2,
+    input logic [31:0] cpucfg_data2,
+
     // debug signals
     input logic [`Preg_FL_Width-1:0] debug0_rf_num,
     input logic [`Preg_FL_Width-1:0] debug1_rf_num,
@@ -702,6 +710,9 @@ module backend(
     .rf_rdVld(rf_rdVld_0),
     .rf_prddata(rf_prddata_0),
 
+    .cpucfg_addr(cpucfg_addr0),
+    .cpucfg_data(cpucfg_data0),
+
 
     .cmt_robIdx_offset(cmt_robIdx_offset_0),
     .cmt_robIdx_qidx(cmt_robIdx_qidx_0),
@@ -745,6 +756,9 @@ module backend(
     .rf_rdVld(rf_rdVld_1),
     .rf_prddata(rf_prddata_1),
 
+    .cpucfg_addr(cpucfg_addr1),
+    .cpucfg_data(cpucfg_data1),
+
     .cmt_robIdx_offset(cmt_robIdx_offset_1),
     .cmt_robIdx_qidx(cmt_robIdx_qidx_1),
     .cmt_wen(cmt_wen_1),
@@ -786,6 +800,9 @@ module backend(
     .rf_prd(rf_prd_2),
     .rf_rdVld(rf_rdVld_2),
     .rf_prddata(rf_prddata_2),
+
+    .cpucfg_addr(cpucfg_addr2),
+    .cpucfg_data(cpucfg_data2),
   
     .cmt_robIdx_offset(cmt_robIdx_offset_2),
     .cmt_robIdx_qidx(cmt_robIdx_qidx_2),

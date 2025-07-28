@@ -134,7 +134,12 @@ module CPU(
     output [31:0] csr_dmw0_diff_0,
     output [31:0] csr_dmw1_diff_0,
     output logic [6:0]reg_logic[0:31],
-    output [31:0] pregs[67:0]
+    output [31:0] pregs[67:0],
+    output time_jumpEn,
+    output csr_rstat,
+    output excp_valid,
+    output [31:0] exceptionPC,
+    output [31:0] exceptioninst
     `endif
   );
     logic llbit;
@@ -1393,7 +1398,16 @@ module CPU(
     .deq_0_bits_func(debug0_wb_func),
     .deq_1_bits_func(debug1_wb_func),
     .deq_0_valid(debug0_valid),
-    .deq_1_valid(debug1_valid)
+    .deq_1_valid(debug1_valid),
+    .time_jumpEn(time_jumpEn)
+
+    `ifdef DIFFTEST_EN
+    , 
+    .csr_rstat(csr_rstat),
+    .excp_valid(excp_valid),
+    .exceptionPC(exceptionPC),
+    .exceptioninst(exceptioninst)
+    `endif
   );
 
   logic refill_enable_d, replace_enable_d, refill_enable_i;

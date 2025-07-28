@@ -346,9 +346,9 @@ module fronted_back(
   logic [4:0] rd_select_1;
   logic [4:0] rd_select_2;
 
-  logic [61:0] inst_select_0;
-  logic [61:0] inst_select_1;
-  logic [61:0] inst_select_2;
+  logic [62:0] inst_select_0;
+  logic [62:0] inst_select_1;
+  logic [62:0] inst_select_2;
   logic [31:0] pc_select_0;
   logic [31:0] pc_select_1; 
   logic [31:0] pc_select_2;
@@ -434,13 +434,13 @@ module fronted_back(
   assign rj_select_1 = deq_bits_1[17:13];
   assign rj_select_2 = deq_bits_2[17:13];
 
-  assign inst_select_0 = deq_bits_0[79:18];
-  assign inst_select_1 = deq_bits_1[79:18];
-  assign inst_select_2 = deq_bits_2[79:18];
+  assign inst_select_0 = deq_bits_0[80:18];
+  assign inst_select_1 = deq_bits_1[80:18];
+  assign inst_select_2 = deq_bits_2[80:18];
 
-  assign pc_select_0 = deq_bits_0[111:80];
-  assign pc_select_1 = deq_bits_1[111:80];
-  assign pc_select_2 = deq_bits_2[111:80];
+  assign pc_select_0 = deq_bits_0[112:81];
+  assign pc_select_1 = deq_bits_1[112:81];
+  assign pc_select_2 = deq_bits_2[112:81];
 
   assign io_pc_0 = pc_select_0;
   assign io_pc_1 = pc_select_1;
@@ -632,7 +632,7 @@ module fronted_back(
 
         `ifdef DIFFTEST_EN
     ,
-    .reg_logic[0:31](reg_logic[0:31])
+    .reg_logic[31:0](reg_logic[31:0])
     `endif
   );
 
