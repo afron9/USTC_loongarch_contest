@@ -155,7 +155,7 @@ module Decoder(
     assign pre_op_9_5_zero = ~|pre_op[9:5];
     assign pre_op_14_10_zero = ~|pre_op[14:10];
     assign pre_op_19_15_zero = ~|pre_op[19:15];
-    assign pre_op_29_20_zero = ~|pre_op[29:20];
+    assign pre_op_29_20_zero = ~|pre_op[30:20];
     assign pre_op_zero = pre_op_4_0_zero & pre_op_9_5_zero & pre_op_14_10_zero & pre_op_19_15_zero & pre_op_29_20_zero;
     assign sys_brk = pre_op[5] & inst_data[19] & ~inst_data[18] & inst_data[17] & ~inst_data[16] & ~inst_data[15];
     assign isALUReg = pre_op[3] & ~isMULW & ~isMULHW & ~isMULHWU;
@@ -258,7 +258,7 @@ module Decoder(
 
     // General decode
     assign op[14] = isALUReg & ~invalid_alu_reg;
-    assign op[15] = isALUImm;
+    assign op[15] = isALUImm | iscpucfg;
     assign op[16] = isMULDIV;
     assign op[17] = isPriv;
     assign op[18] = isBranch;

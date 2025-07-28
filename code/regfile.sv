@@ -2337,6 +2337,7 @@ module regfile(
                           ({32{rd_prj_4_eq_w4}} & wr_prdData_4) |
                           ({32{rd_prj_4_eq_w5}} & wr_prdData_5) |
                           ({32{rd_prj_4_eq_w6}} & wr_prdData_6) : rd_prjData_4_T;
+                          
     wire rd_prj_5_eq_w0 = (rd_prj_5 == wr_prd_0) & wr_prd_vld_0;
     wire rd_prj_5_eq_w1 = (rd_prj_5 == wr_prd_1) & wr_prd_vld_1;
     wire rd_prj_5_eq_w2 = (rd_prj_5 == wr_prd_2) & wr_prd_vld_2;

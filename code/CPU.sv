@@ -552,6 +552,13 @@ module CPU(
     logic [31:0] pc;
     logic inst_req;
 
+    logic [13:0] cpucfg_addr0;
+    logic [31:0] cpucfg_data0;
+    logic [13:0] cpucfg_addr1;
+    logic [31:0] cpucfg_data1;
+    logic [13:0] cpucfg_addr2;
+    logic [31:0] cpucfg_data2;
+
 
 
     csr_reg  csr_reg_inst (
@@ -603,6 +610,13 @@ module CPU(
     .badv_error_in(badv_wen),
     .badv_addr_in(badv_wdata),
     .llbit_set_in(llbit_set),
+
+    .cpucfg_addr0(cpucfg_addr0),
+    .cpucfg_data0(cpucfg_data0),
+    .cpucfg_addr1(cpucfg_addr1),
+    .cpucfg_data1(cpucfg_data1),
+    .cpucfg_addr2(cpucfg_addr2),
+    .cpucfg_data2(cpucfg_data2),
     
     // .tlbsrch_in(tlbsrch_in),
     // .tlbsrch_found(tlbsrch_found),
@@ -1101,6 +1115,13 @@ module CPU(
     .dsp_bke_bdbIdx_qidx_0(dsp_bke_bdbIdx_qidx_0),
     .dsp_bke_bdbIdx_qidx_1(dsp_bke_bdbIdx_qidx_1),
     .dsp_bke_bdbIdx_qidx_2(dsp_bke_bdbIdx_qidx_2),
+
+    .cpucfg_addr0(cpucfg_addr0),
+    .cpucfg_data0(cpucfg_data0),
+    .cpucfg_addr1(cpucfg_addr1),
+    .cpucfg_data1(cpucfg_data1),
+    .cpucfg_addr2(cpucfg_addr2),
+    .cpucfg_data2(cpucfg_data2),
 
     .wakebus_0_prd(wakebus_0_prd),
     .wakebus_0_lpv(wakebus_0_lpv),

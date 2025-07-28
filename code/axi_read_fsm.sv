@@ -60,7 +60,7 @@ module axi_read_fsm (
   end
 
   always @(*) begin
-    if (cs == D_AR || cs == D_R || (cs == IDLE && ns == D_AR)) begin
+    if (cs == D_AR || cs == D_R || (cs == IDLE && (ns == D_AR || ns == D_R))) begin
       araddr = d_raddr;
       arlen = d_rlen;
     end

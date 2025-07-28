@@ -582,6 +582,8 @@ module IssueQueue(
                                   wakebus_3_prd == alu_enq_2_prk |
                                   wakebus_4_prd == alu_enq_2_prk |
                                   wakebus_5_prd == alu_enq_2_prk;
+
+                                  
     assign iq_0_rjlpv_enable = {alu_enq_0_rjlpv[1:0],1'h0} | 
                                  {2'h0,wakebus_0_prd == alu_enq_0_prj} |
                                  {2'h0,wakebus_1_prd == alu_enq_0_prj} |
