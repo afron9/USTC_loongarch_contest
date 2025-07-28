@@ -35,8 +35,9 @@ module dcache_FSM_for_infer (
   assign clear_miss = (cs == REFILL) & refill_enable;
   assign index_sel[0] = (cs == CLEAR_MISS) || (cs == HANDLE_FULL1);
   assign index_sel[1] = clear_miss;
-  assign index_sel_for_read = (cs == REFILL) | clear_miss;
-  assign bram_enable = ~((cs == REFILL & ~refill_enable) | (cs == REPLACE & ~replace_enable));
+  assign index_sel_for_read[0] = (cs == CLEAR_MISS) || (cs == HANDLE_FULL1);
+  assign index_sel_for_read[1] = (cs == REFILL) || clear_miss;
+  assign bram_enable = ~((cs == REFILL && ~refill_enable) || (cs == REPLACE && ~replace_enable));
   assign clear_dirty = (cs == REPLACE);
 
   assign fake_miss1 = (cs == CLEAR_MISS) || (cs == HANDLE_FULL1);

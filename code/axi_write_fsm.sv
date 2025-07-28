@@ -27,7 +27,7 @@ module axi_write_fsm (
   localparam W = 2'b10;
   localparam B = 2'b11;
 
-  logic [2:0] cs, ns;
+  logic [1:0] cs, ns;
   logic [1:0] counter;
 
   assign awvalid = d_write_willing & ~wvalid;

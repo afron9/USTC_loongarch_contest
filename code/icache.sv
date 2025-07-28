@@ -84,7 +84,7 @@ module icache #(
   logic [1:0] data_table_write_en, use_table_write_en, tag_table_write_en, v_table_write_en;
   logic [25-$clog2(I_CACHE_LINE_NUM):0] tag_table_write_data;
 
-  assign real_hit = index_sel[0] ? (hit_buf2_backup || (ptag_buf1 == ptag_buf2 && index_buf1 == index_buf2)) : hit;
+  assign real_hit = index_sel[0] ? hit_buf2_backup | ({2{(ptag_buf1 == ptag_buf2 && index_buf1 == index_buf2 && valid_buf2)}} & use_info_buf2) : hit;
 
   always @(posedge clk) begin
     if (! rstn | (~miss)) have_flushed <= 1'b0;
@@ -98,7 +98,7 @@ module icache #(
         v_table_write_data = 1'b0;
         valid_index_sel_value = index_buf1;
       end
-      else if (cacop_code2_buf1 & (|real_hit)) begin
+      else if (cacop_code2_buf1) begin
         v_table_write_en = real_hit;
         v_table_write_data = 1'b0;
         valid_index_sel_value = index_buf1;
@@ -116,9 +116,11 @@ module icache #(
     end
   end
 
-  assign cacop_operate_only_tag = cacop_en_buf1 & cacop_code0_buf1 & cacop_en_buf1;
+  logic [1:0] cacop_tag_table_write_en;
+
+  assign cacop_operate_only_tag = cacop_en_buf1 & cacop_code0_buf1 & valid_buf1;
   assign data_table_write_en = {2{index_sel[1] & ~uncache_buf2 & ~have_flushed}} & ~use_info_buf2;
-  assign tag_table_write_en = cacop_operate_only_tag | data_table_write_en;
+  assign tag_table_write_en = index_sel[1] ? data_table_write_en : {cacop_victim_way_buf1, ~cacop_victim_way_buf1};
   assign use_table_write_en = index_sel[1] ? ~use_info_buf2 & {2{~uncache_buf2 & ~have_flushed}} : real_hit & {2{~uncache_buf2 & ~have_flushed}};
   assign data_index_sel_value = index_sel[1] ? index_buf2 : index;
   assign use_index_sel_value = index_sel[1] ? index_buf2 : index_buf1;

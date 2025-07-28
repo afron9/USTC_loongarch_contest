@@ -1199,133 +1199,133 @@ module RAT(
         end
     end
     // 两条指令都写同一个逻辑寄存器，则将后面的指令赋值
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h0) 
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h0) 
         ratCmt_0 <= cmt_prd_1;
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h0)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h0)
         ratCmt_0 <= cmt_prd_0;
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h1) 
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h1) 
         ratCmt_1 <= cmt_prd_1;
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h1)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h1)
         ratCmt_1 <= cmt_prd_0;
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h2) 
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h2) 
         ratCmt_2 <= cmt_prd_1;
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h2)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h2)
         ratCmt_2 <= cmt_prd_0;
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h3) 
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h3) 
         ratCmt_3 <= cmt_prd_1;
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h3)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h3)
         ratCmt_3 <= cmt_prd_0;
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h4)
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h4)
         ratCmt_4 <= cmt_prd_1;
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h4)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h4)
         ratCmt_4 <= cmt_prd_0;
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h5)
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h5)
         ratCmt_5 <= cmt_prd_1;
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h5)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h5)
         ratCmt_5 <= cmt_prd_0;
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h6) 
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h6) 
         ratCmt_6 <= cmt_prd_1;
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h6)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h6)
         ratCmt_6 <= cmt_prd_0;
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h7) 
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h7) 
         ratCmt_7 <= cmt_prd_1;
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h7)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h7)
         ratCmt_7 <= cmt_prd_0;
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h8) 
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h8) 
         ratCmt_8 <= cmt_prd_1;
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h8)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h8)
         ratCmt_8 <= cmt_prd_0;
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h9) 
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h9) 
         ratCmt_9 <= cmt_prd_1;
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h9)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h9)
         ratCmt_9 <= cmt_prd_0;
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'hA) 
+    if(cmt_rdVld_1 && rd_1 == 5'hA) 
         ratCmt_10 <= cmt_prd_1;
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'hA)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'hA)
         ratCmt_10 <= cmt_prd_0;
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'hB) 
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'hB) 
         ratCmt_11 <= cmt_prd_1; // Updated handling for rd_1 == 5'hB
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'hB)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'hB)
         ratCmt_11 <= cmt_prd_0; // Updated handling for rd_0 == 5'hB
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'hC) 
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'hC) 
         ratCmt_12 <= cmt_prd_1; // Updated handling for rd_1 == 5'hC
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'hC)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'hC)
         ratCmt_12 <= cmt_prd_0; // Updated handling for rd_0 == 5'hC
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'hD) 
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'hD) 
         ratCmt_13 <= cmt_prd_1; // Updated handling for rd_1 == 5'hD
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'hD)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'hD)
         ratCmt_13 <= cmt_prd_0; // Updated handling for rd_0 == 5'hD
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'hE) 
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'hE) 
         ratCmt_14 <= cmt_prd_1; // Updated handling for rd_1 == 5'hE
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'hE)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'hE)
         ratCmt_14 <= cmt_prd_0; // Updated handling for rd_0 == 5'hE
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'hF) 
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'hF) 
         ratCmt_15 <= cmt_prd_1; // Updated handling for rd_1 == 5'hF
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'hF)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'hF)
         ratCmt_15 <= cmt_prd_0; // Updated handling for rd_0 == 5'hF
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h10) 
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h10) 
         ratCmt_16 <= cmt_prd_1; // Updated handling for rd_1 == 5'h10
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h10)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h10)
         ratCmt_16 <= cmt_prd_0; // Added handling for rd_0 == 5'h10
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h11) 
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h11) 
         ratCmt_17 <= cmt_prd_1; // Added handling for rd_1 == 5'h11
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h11)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h11)
         ratCmt_17 <= cmt_prd_0; // Added handling for rd_0 == 5'h11
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h12) 
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h12) 
         ratCmt_18 <= cmt_prd_1; // Added handling for rd_1 == 5'h12
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h12)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h12)
         ratCmt_18 <= cmt_prd_0; // Added handling for rd_0 == 5'h12
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h13) 
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h13) 
         ratCmt_19 <= cmt_prd_1; // Added handling for rd_1 == 5'h13
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h13)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h13)
         ratCmt_19 <= cmt_prd_0; // Added handling for rd_0 == 5'h13
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h14)
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h14)
         ratCmt_20 <= cmt_prd_1; // Added handling for rd_1 == 5'h14
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h14)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h14)
         ratCmt_20 <= cmt_prd_0; // Added handling for rd_0 == 5'h14
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h15)
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h15)
         ratCmt_21 <= cmt_prd_1; // Added handling for rd_1 == 5'h15
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h15)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h15)
         ratCmt_21 <= cmt_prd_0; // Added handling for rd_0 == 5'h15
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h16)
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h16)
         ratCmt_22 <= cmt_prd_1; // Added handling for rd_1 == 5'h16
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h16)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h16)
         ratCmt_22 <= cmt_prd_0; // Added handling for rd_0 == 5'h16
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h17)
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h17)
         ratCmt_23 <= cmt_prd_1; // Added handling for rd_1 == 5'h17
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h17)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h17)
         ratCmt_23 <= cmt_prd_0; // Added handling for rd_0 == 5'h17
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h18)
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h18)
         ratCmt_24 <= cmt_prd_1; // Added handling for rd_1 == 5'h18
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h18)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h18)
         ratCmt_24 <= cmt_prd_0; // Added handling for rd_0 == 5'h18
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h19)
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h19)
         ratCmt_25 <= cmt_prd_1; // Added handling for rd_1 == 5'h19
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h19)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h19)
         ratCmt_25 <= cmt_prd_0; // Added handling for rd_0 == 5'h19
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h1A)
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h1A)
         ratCmt_26 <= cmt_prd_1; // Added handling for rd_1 == 5'h1A
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h1A)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h1A)
         ratCmt_26 <= cmt_prd_0; // Added handling for rd_0 == 5'h1A
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h1B)
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h1B)
         ratCmt_27 <= cmt_prd_1; // Added handling for rd_1 == 5'h1B
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h1B)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h1B)
         ratCmt_27 <= cmt_prd_0; // Added handling for rd_0 == 5'h1B
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h1C)
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h1C)
         ratCmt_28 <= cmt_prd_1; // Added handling for rd_1 == 5'h1C
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h1C)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h1C)
         ratCmt_28 <= cmt_prd_0; // Added handling for rd_0 == 5'h1C
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h1D)
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h1D)
         ratCmt_29 <= cmt_prd_1; // Added handling for rd_1 == 5'h1D
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h1D)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h1D)
         ratCmt_29 <= cmt_prd_0; // Added handling for rd_0 == 5'h1D
-    if(cmt_rdVld_1 & cmt_rd_1 == 5'h1E)
+    if(cmt_rdVld_1 && cmt_rd_1 == 5'h1E)
         ratCmt_30 <= cmt_prd_1; // Added handling for rd_1 == 5'h1E
-    else if(cmt_rdVld_0 & cmt_rd_0 == 5'h1E)
+    else if(cmt_rdVld_0 && cmt_rd_0 == 5'h1E)
         ratCmt_30 <= cmt_prd_0; // Added handling for rd_0 == 5'h1E
-    if(cmt_rdVld_1 & (&cmt_rd_1))
+    if(cmt_rdVld_1 && (&cmt_rd_1))
         ratCmt_31 <= cmt_prd_1; // Added handling for rd_1 == 5'h1F
-    else if(cmt_rdVld_0 & (&cmt_rd_0))
+    else if(cmt_rdVld_0 && (&cmt_rd_0))
         ratCmt_31 <= cmt_prd_0; // Added handling for rd_0 == 5'h1F
     flush_reg <= cmt_flush;
     end

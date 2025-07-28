@@ -196,7 +196,7 @@ IndexFIFO_2_1  IndexFIFO_2_1_inst_2 (
   );
 
   assign full = ~allEnqReady;
-  assign deq_rd = ({32{deqPtr_0[0]}} & IndexFIFO_0_deq_rd) | ({32{deqPtr_0[1]}} & IndexFIFO_1_deq_rd);
+  assign deq_rd = ({5{deqPtr_0[0]}} & IndexFIFO_0_deq_rd) | ({5{deqPtr_0[1]}} & IndexFIFO_1_deq_rd);
   assign deq_wdata = ({32{deqPtr_0[0]}} & IndexFIFO_0_deq_wdata) | ({32{deqPtr_0[1]}} & IndexFIFO_1_deq_wdata);
   assign deq_pc = ({32{deqPtr_0[0]}} & IndexFIFO_0_deq_pc) | ({32{deqPtr_0[1]}} & IndexFIFO_1_deq_pc);
   assign deq_op = ({22{deqPtr_0[0]}} & IndexFIFO_0_deq_op) | ({22{deqPtr_0[1]}} & IndexFIFO_1_deq_op);

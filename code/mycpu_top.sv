@@ -349,7 +349,8 @@ reg [31:0] cmt1_wdata;
 
 reg cmt_tlbfill_en;
 reg [31:0] cmt_rand_index;
-wire [31:0] pregs[67:0];
+wire [31:0] pregs[0:67];
+wire [31:0] regs[0:31];
 wire time_jumpEn;
 wire csr_rstat;
 wire excp_valid;
@@ -391,8 +392,8 @@ assign regs[30] = pregs[reg_logic[30]]; // t5 register
 assign regs[31] = pregs[reg_logic[31]]; // t6 register
 
 
-wire 
-DifftestInstrCommit DifftestInstrCommit(
+ 
+DifftestInstrCommit DifftestInstrCommit_0(
     .clock              (aclk           ),
     .coreid             (0              ),
     .index              (0              ),
@@ -410,7 +411,7 @@ DifftestInstrCommit DifftestInstrCommit(
     .csr_rstat          (cmt_csr_rstat_en),
     .csr_data           (cmt_csr_data   )
 );
-DifftestInstrCommit DifftestInstrCommit(
+DifftestInstrCommit DifftestInstrCommit_1(
     .clock              (aclk           ),
     .coreid             (0              ),
     .index              (1              ),
@@ -545,7 +546,7 @@ DifftestCSRRegState DifftestCSRRegState(
     .dmw1               (csr_dmw1_diff_0    )
 );
 
-wire [31:0] regs[31:0];
+
 DifftestGRegState DifftestGRegState(
     .clock              (aclk       ),
     .coreid             (0          ),

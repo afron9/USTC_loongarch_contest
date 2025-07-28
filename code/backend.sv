@@ -226,7 +226,7 @@ module backend(
 
     `ifdef DIFFTEST_EN
     ,
-    output [31:0] pregs[67:0]
+    output logic[31:0] pregs[0:67]
     `endif
 
     );

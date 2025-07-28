@@ -134,7 +134,7 @@ module CPU(
     output [31:0] csr_dmw0_diff_0,
     output [31:0] csr_dmw1_diff_0,
     output logic [6:0]reg_logic[0:31],
-    output [31:0] pregs[67:0],
+    output logic [31:0] pregs[0:67],
     output time_jumpEn,
     output csr_rstat,
     output excp_valid,
