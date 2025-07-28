@@ -2541,7 +2541,7 @@ module regfile(
     assign rd_prkData_5 = rd_prkData_5_T;
     assign rd_prkData_6 = rd_prkData_6_T;
                     
-                          
+    
     always @(*) begin
         casez (debug0_rf_num)
             7'd0: debug0_rf_data = regfile0;

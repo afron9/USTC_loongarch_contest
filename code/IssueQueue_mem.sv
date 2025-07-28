@@ -334,7 +334,7 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[0]) begin
             iq_0_0_prjlpv <= iq_2_rjlpv_enable;
         end
-        else if(select_item_idxOH[0] & ~miss & (iq_0_0_op[19] | stfulln) & fulln) begin
+        else if(grant[0] & ~miss & (iq_0_0_op[19] | stfulln) & fulln) begin
              iq_0_0_prjlpv <= 3'b0;
         end
         else if(| iq_0_0_prjlpv) begin
@@ -370,7 +370,7 @@ module IssueQueue_mem(
             else if(iq_enq_valid_2 & free_entry_2[0]) begin
               iq_0_0_prklpv <= iq_2_rklpv_enable;
             end
-            else if(select_item_idxOH[0] & ~miss & (iq_0_0_op[19] | stfulln) & fulln) begin
+            else if(grant[0] & ~miss & (iq_0_0_op[19] | stfulln) & fulln) begin
               iq_0_0_prklpv <= 3'b0;
             end
             else if(| iq_0_0_prklpv) begin
@@ -648,7 +648,7 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[1]) begin
           iq_0_1_prjlpv <= iq_2_rjlpv_enable;
         end
-        else if(select_item_idxOH[1] & ~miss & (iq_0_1_op[19] | stfulln) & fulln) begin
+        else if(grant[1] & ~miss & (iq_0_1_op[19] | stfulln) & fulln) begin
           iq_0_1_prjlpv <= 3'b0;
         end
         else if(| iq_0_1_prjlpv) begin
@@ -684,7 +684,7 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[1]) begin
           iq_0_1_prklpv <= iq_2_rklpv_enable;
         end
-        else if(select_item_idxOH[1] & ~miss & (iq_0_1_op[19] | stfulln) & fulln) begin
+        else if(grant[1] & ~miss & (iq_0_1_op[19] | stfulln) & fulln) begin
           iq_0_1_prklpv <= 3'b0;
         end
         else if(| iq_0_1_prklpv) begin
@@ -962,7 +962,7 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[2]) begin
           iq_0_2_prjlpv <= iq_2_rjlpv_enable;
         end
-        else if(select_item_idxOH[2] & fulln & ~miss & (iq_0_2_op[19] | stfulln)) begin
+        else if(grant[2] & fulln & ~miss & (iq_0_2_op[19] | stfulln)) begin
           iq_0_2_prjlpv <= 3'b0;
         end
         else if(| iq_0_2_prjlpv) begin
@@ -998,7 +998,7 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[2]) begin
           iq_0_2_prklpv <= iq_2_rklpv_enable;
         end
-        else if(select_item_idxOH[2] & fulln & ~miss & (iq_0_2_op[19] | stfulln)) begin
+        else if(grant[2] & fulln & ~miss & (iq_0_2_op[19] | stfulln)) begin
           iq_0_2_prklpv <= 3'b0;
         end
         else if(| iq_0_2_prklpv) begin
@@ -1277,7 +1277,7 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[3]) begin
           iq_0_3_prjlpv <= iq_2_rjlpv_enable;
         end
-        else if(select_item_idxOH[3] & fulln & ~miss & (iq_0_3_op[19] | stfulln)) begin
+        else if(grant[3] & fulln & ~miss & (iq_0_3_op[19] | stfulln)) begin
           iq_0_3_prjlpv <= 3'b0;
         end
         else if(| iq_0_3_prjlpv) begin
@@ -1310,7 +1310,7 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[3]) begin
           iq_0_3_prklpv <= iq_2_rklpv_enable;
         end
-        else if(select_item_idxOH[3] & fulln & ~miss & (iq_0_3_op[19] | stfulln)) begin
+        else if(grant[3] & fulln & ~miss & (iq_0_3_op[19] | stfulln)) begin
           iq_0_3_prklpv <= 3'b0;
         end
         else if(| iq_0_3_prklpv) begin
@@ -1586,7 +1586,7 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[4]) begin
           iq_0_4_prjlpv <= iq_2_rjlpv_enable;
         end
-        else if(select_item_idxOH[4]  & ~miss & (iq_0_4_op[19] | stfulln) & fulln) begin
+        else if(grant[4]  & ~miss & (iq_0_4_op[19] | stfulln) & fulln) begin
           iq_0_4_prjlpv <= 3'b0;
         end
         else if(| iq_0_4_prjlpv) begin
@@ -1619,7 +1619,7 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[4]) begin
           iq_0_4_prklpv <= iq_2_rklpv_enable;
         end
-        else if(select_item_idxOH[4]  & ~miss & (iq_0_4_op[19] | stfulln) & fulln) begin
+        else if(grant[4]  & ~miss & (iq_0_4_op[19] | stfulln) & fulln) begin
           iq_0_4_prklpv <= 3'b0;
         end
         else if(| iq_0_4_prklpv) begin
@@ -1894,7 +1894,7 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[5]) begin
           iq_0_5_prjlpv <= iq_2_rjlpv_enable;
         end
-        else if(select_item_idxOH[5] & ~miss & (iq_0_5_op[19] | stfulln) & fulln) begin
+        else if(grant[5] & ~miss & (iq_0_5_op[19] | stfulln) & fulln) begin
           iq_0_5_prjlpv <= 3'b0;
         end
         else if(| iq_0_5_prjlpv) begin
@@ -1927,7 +1927,7 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[5]) begin
           iq_0_5_prklpv <= iq_2_rklpv_enable;
         end
-        else if(select_item_idxOH[5] & ~miss & (iq_0_5_op[19] | stfulln) & fulln) begin
+        else if(grant[5] & ~miss & (iq_0_5_op[19] | stfulln) & fulln) begin
           iq_0_5_prklpv <= 3'b0;
         end
         else if(| iq_0_5_prklpv) begin
@@ -2204,7 +2204,7 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[6]) begin
           iq_0_6_prjlpv <= iq_2_rjlpv_enable;
         end
-        else if(select_item_idxOH[6] & ~miss & (iq_0_6_op[19] | stfulln) & fulln) begin
+        else if(grant[6] & ~miss & (iq_0_6_op[19] | stfulln) & fulln) begin
           iq_0_6_prjlpv <= 3'b0;
         end
         else if(| iq_0_6_prjlpv) begin
@@ -2237,7 +2237,7 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[6]) begin
           iq_0_6_prklpv <= iq_2_rklpv_enable;
         end
-        else if(select_item_idxOH[6] & ~miss & (iq_0_6_op[19] | stfulln) & fulln) begin
+        else if(grant[6] & ~miss & (iq_0_6_op[19] | stfulln) & fulln) begin
           iq_0_6_prklpv <= 3'b0;
         end
         else if(| iq_0_6_prklpv) begin
@@ -2513,7 +2513,7 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[7]) begin
           iq_0_7_prjlpv <= iq_2_rjlpv_enable;
         end
-        else if(select_item_idxOH[7]  & ~miss & (iq_0_7_op[19] | stfulln) & fulln) begin
+        else if(grant[7]  & ~miss & (iq_0_7_op[19] | stfulln) & fulln) begin
           iq_0_7_prjlpv <= 3'b0;
         end
         else if(| iq_0_7_prjlpv) begin
@@ -2546,7 +2546,7 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[7]) begin
           iq_0_7_prklpv <= iq_2_rklpv_enable;
         end
-        else if(select_item_idxOH[7]  & ~miss & (iq_0_7_op[19] | stfulln) & fulln) begin
+        else if(grant[7]  & ~miss & (iq_0_7_op[19] | stfulln) & fulln) begin
           iq_0_7_prklpv <= 3'b0;
         end
         else if(| iq_0_7_prklpv) begin
@@ -2822,7 +2822,7 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[8]) begin
           iq_0_8_prjlpv <= iq_2_rjlpv_enable;
         end
-        else if(select_item_idxOH[8] & ~miss & (iq_0_8_op[19] | stfulln) & fulln) begin
+        else if(grant[8] & ~miss & (iq_0_8_op[19] | stfulln) & fulln) begin
           iq_0_8_prjlpv <= 3'b0;
         end
         else if(| iq_0_8_prjlpv) begin
@@ -2855,7 +2855,7 @@ module IssueQueue_mem(
         else if(iq_enq_valid_2 & free_entry_2[8]) begin
           iq_0_8_prklpv <= iq_2_rklpv_enable;
         end
-        else if(select_item_idxOH[8] & ~miss & (iq_0_8_op[19] | stfulln) & fulln) begin
+        else if(grant[8] & ~miss & (iq_0_8_op[19] | stfulln) & fulln) begin
           iq_0_8_prklpv <= 3'b0;
         end
         else if(| iq_0_8_prklpv) begin
