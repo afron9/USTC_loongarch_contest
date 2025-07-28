@@ -128,7 +128,7 @@ wire [1:0] counter = (enq_1_valid & allEnqReady)?2'h2:
     end
 
     assign IndexFIFO_0_enq_valid = ((enqPtr_0[0] & enq_0_valid) | (enqPtr_1[0] & enq_1_valid)) & allEnqReady;
-    assign IndexFIFO_0_enq_rd = {32{enqPtr_0[0]}} & enq_0_rd | {32{enqPtr_1[0]}} & enq_1_rd;
+    assign IndexFIFO_0_enq_rd = {5{enqPtr_0[0]}} & enq_0_rd | {5{enqPtr_1[0]}} & enq_1_rd;
     assign IndexFIFO_0_enq_wdata = {32{enqPtr_0[0]}} & enq_0_wdata | {32{enqPtr_1[0]}} & enq_1_wdata;
     assign IndexFIFO_0_enq_pc = {32{enqPtr_0[0]}} & enq_0_pc | {32{enqPtr_1[0]}} & enq_1_pc;
     assign IndexFIFO_0_enq_op = {22{enqPtr_0[0]}} & enq_0_op | {22{enqPtr_1[0]}} & enq_1_op;
@@ -162,7 +162,7 @@ IndexFIFO_2_1  IndexFIFO_2_1_inst_1 (
   );
 
     assign IndexFIFO_1_enq_valid = ((enqPtr_0[1] & enq_0_valid) | (enqPtr_1[1] & enq_1_valid)) & allEnqReady;
-    assign IndexFIFO_1_enq_rd = {32{enqPtr_0[1]}} & enq_0_rd | {32{enqPtr_1[1]}} & enq_1_rd;
+    assign IndexFIFO_1_enq_rd = {5{enqPtr_0[1]}} & enq_0_rd | {5{enqPtr_1[1]}} & enq_1_rd;
     assign IndexFIFO_1_enq_wdata = {32{enqPtr_0[1]}} & enq_0_wdata | {32{enqPtr_1[1]}} & enq_1_wdata;
     assign IndexFIFO_1_enq_pc = {32{enqPtr_0[1]}} & enq_0_pc | {32{enqPtr_1[1]}} & enq_1_pc;
     assign IndexFIFO_1_enq_op = {22{enqPtr_0[1]}} & enq_0_op | {22{enqPtr_1[1]}} & enq_1_op;

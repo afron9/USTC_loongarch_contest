@@ -219,9 +219,9 @@ module Clusterpredecode(
 
 
 
-    assign r_cache_valid_0 = r_cache_valid && !miss && !flush &&((pc[3:2] == 4'b00));
-    assign r_cache_valid_1 = r_cache_valid && !miss && !flush &&((pc[3:2] == 4'b00) || (pc[3:2] == 4'b01)); 
-    assign r_cache_valid_2 = r_cache_valid && !miss && !flush &&((pc[3:2] == 4'b00) || (pc[3:2] == 4'b01) || (pc[3:2] == 4'b10));
+    assign r_cache_valid_0 = r_cache_valid && !miss && !flush &&((pc[3:2] == 2'b00));
+    assign r_cache_valid_1 = r_cache_valid && !miss && !flush &&((pc[3:2] == 2'b00) || (pc[3:2] == 2'b01)); 
+    assign r_cache_valid_2 = r_cache_valid && !miss && !flush &&((pc[3:2] == 2'b00) || (pc[3:2] == 2'b01) || (pc[3:2] == 2'b10));
     assign r_cache_valid_3 = r_cache_valid && !miss && !flush;
 
     assign enq_valid_pre_0 = inst_valid_0 ;

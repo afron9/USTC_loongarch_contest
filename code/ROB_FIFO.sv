@@ -830,7 +830,7 @@ assign r_valid_14 = io_deq_ready ? (hptrNxt & tptrNxt) == 14'h0 : io_enq_valid |
 
 always @(posedge clock) begin
     if(reset) begin
-        q_0_excep <= 1111100;
+        q_0_excep <= 7'b1111100;
         q_0_pc <= 32'h0;
         q_0_op <= 22'h0;
         q_0_func <= `FUNC_WIDTH'h0;
@@ -845,7 +845,7 @@ always @(posedge clock) begin
         q_0_prk <= `Preg_FL_Width'h0;
         q_0_badv <= 32'h0;
         q_0_inst <= 32'h0;
-        q_1_excep <= 1111100;
+        q_1_excep <= 7'b1111100;
         q_1_pc <= 32'h0;
         q_1_op <= 22'h0;
         q_1_func <= `FUNC_WIDTH'h0;
@@ -860,7 +860,7 @@ always @(posedge clock) begin
         q_1_prk <= `Preg_FL_Width'h0;
         q_1_badv <= 32'h0;
         q_1_inst <= 32'h0;
-        q_2_excep <= 1111100;
+        q_2_excep <= 7'b1111100;
         q_2_pc <= 32'h0;
         q_2_op <= 22'h0;
         q_2_func <= `FUNC_WIDTH'h0;
@@ -875,7 +875,7 @@ always @(posedge clock) begin
         q_2_prk <= `Preg_FL_Width'h0;
         q_2_badv <= 32'h0;
         q_2_inst <= 32'h0;
-        q_3_excep <= 1111100;
+        q_3_excep <= 7'b1111100;
         q_3_pc <= 32'h0;
         q_3_op <= 22'h0;
         q_3_func <= `FUNC_WIDTH'h0;
@@ -890,7 +890,7 @@ always @(posedge clock) begin
         q_3_prk <= `Preg_FL_Width'h0;
         q_3_badv <= 32'h0;
         q_3_inst <= 32'h0;
-        q_4_excep <= 1111100;
+        q_4_excep <= 7'b1111100;
         q_4_pc <= 32'h0;
         q_4_op <= 22'h0;
         q_4_func <= `FUNC_WIDTH'h0;
@@ -905,7 +905,7 @@ always @(posedge clock) begin
         q_4_prk <= `Preg_FL_Width'h0;
         q_4_badv <= 32'h0;
         q_4_inst <= 32'h0;
-        q_5_excep <= 1111100;
+        q_5_excep <= 7'b1111100;
         q_5_pc <= 32'h0;
         q_5_op <= 22'h0;
         q_5_func <= `FUNC_WIDTH'h0;
@@ -920,7 +920,7 @@ always @(posedge clock) begin
         q_5_prk <= `Preg_FL_Width'h0;
         q_5_badv <= 32'h0;
         q_5_inst <= 32'h0;
-        q_6_excep <= 1111100;
+        q_6_excep <= 7'b1111100;
         q_6_pc <= 32'h0;
         q_6_op <= 22'h0;
         q_6_func <= `FUNC_WIDTH'h0;
@@ -935,7 +935,7 @@ always @(posedge clock) begin
         q_6_prk <= `Preg_FL_Width'h0;
         q_6_badv <= 32'h0;
         q_6_inst <= 32'h0;
-        q_7_excep <= 1111100;
+        q_7_excep <= 7'b1111100;
         q_7_pc <= 32'h0;
         q_7_op <= 22'h0;
         q_7_func <= `FUNC_WIDTH'h0;
@@ -950,7 +950,7 @@ always @(posedge clock) begin
         q_7_prk <= `Preg_FL_Width'h0;
         q_7_badv <= 32'h0;
         q_7_inst <= 32'h0;
-        q_8_excep <= 1111100;
+        q_8_excep <= 7'b1111100;
         q_8_pc <= 32'h0;
         q_8_op <= 22'h0;
         q_8_func <= `FUNC_WIDTH'h0;
@@ -965,7 +965,7 @@ always @(posedge clock) begin
         q_8_prk <= `Preg_FL_Width'h0;
         q_8_badv <= 32'h0;
         q_8_inst <= 32'h0;
-        q_9_excep <= 1111100;
+        q_9_excep <= 7'b1111100;
         q_9_pc <= 32'h0;
         q_9_op <= 22'h0;
         q_9_func <= `FUNC_WIDTH'h0;
@@ -980,7 +980,7 @@ always @(posedge clock) begin
         q_9_prk <= `Preg_FL_Width'h0;
         q_9_badv <= 32'h0;
         q_9_inst <= 32'h0;
-        q_10_excep <= 1111100;
+        q_10_excep <= 7'b1111100;
         q_10_pc <= 32'h0;
         q_10_op <= 22'h0;
         q_10_func <= `FUNC_WIDTH'h0;
@@ -995,7 +995,7 @@ always @(posedge clock) begin
         q_10_prk <= `Preg_FL_Width'h0;
         q_10_badv <= 32'h0;
         q_10_inst <= 32'h0;
-        q_11_excep <= 1111100;
+        q_11_excep <= 7'b1111100;
         q_11_pc <= 32'h0;   
         q_11_op <= 22'h0;
         q_11_func <= `FUNC_WIDTH'h0;
@@ -1010,7 +1010,7 @@ always @(posedge clock) begin
         q_11_prk <= `Preg_FL_Width'h0;
         q_11_badv <= 32'h0;
         q_11_inst <= 32'h0;
-        q_12_excep <= 1111100;
+        q_12_excep <= 7'b1111100;
         q_12_pc <= 32'h0;
         q_12_op <= 22'h0;
         q_12_func <= `FUNC_WIDTH'h0;
@@ -1025,7 +1025,7 @@ always @(posedge clock) begin
         q_12_prk <= `Preg_FL_Width'h0;
         q_12_badv <= 32'h0;
         q_12_inst <= 32'h0;
-        q_13_excep <= 1111100;
+        q_13_excep <= 7'b1111100;
         q_13_pc <= 32'h0;
         q_13_op <= 22'h0;
         q_13_func <= `FUNC_WIDTH'h0;

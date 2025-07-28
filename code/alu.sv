@@ -60,7 +60,7 @@ module alu(
     wire srl = op[9];
     wire sra = op[10];
     wire lui = op[11];
-    wire other = op[12] | (op == 32'd0); // other operations like andn, orn, etc.
+    wire other = op[12] | (op == 14'd0); // other operations like andn, orn, etc.
     wire cpucfg = op[13];
 
 

@@ -396,7 +396,7 @@ always @(posedge clk) begin
     if (rst) begin
         csr_prmd[`PPLV] <=  2'b0;
         csr_prmd[`PIE] <=  1'b0;
-        csr_prmd[31: 3] <= 23'b0;
+        csr_prmd[31: 3] <= 29'b0;
     end
     else if (excp_flush) begin
         csr_prmd[`PPLV] <= csr_crmd[`PLV];
@@ -685,7 +685,7 @@ always @(posedge clk) begin
         csr_asid[`TLB_ASID] <= wr_data[`TLB_ASID];
     end
     else if (tlbrd_valid_wr_en) begin
-        csr_asid[`TLB_ASID] <= asid_in;
+        csr_asid[`TLB_ASID] <= asid_in[`TLB_ASID];
     end
     else if (tlbrd_invalid_wr_en) begin
         csr_asid[`TLB_ASID] <= 10'b0;

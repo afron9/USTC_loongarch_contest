@@ -67,17 +67,17 @@ module Flist_br(
     logic [8:0] deq_2_bits_1;
     logic [8:0] deq_2_bits_2;
 
-    assign deq_0_bits_0 = deqPtr_0[0] ? fifo_deq_bits : 8'h0;
-    assign deq_0_bits_1 = deqPtr_0[1] ? fifo_1_deq_bits : 8'h0;
-    assign deq_0_bits_2 = deqPtr_0[2] ? fifo_2_deq_bits : 8'h0;
+    assign deq_0_bits_0 = deqPtr_0[0] ? fifo_deq_bits : 9'h0;
+    assign deq_0_bits_1 = deqPtr_0[1] ? fifo_1_deq_bits : 9'h0;
+    assign deq_0_bits_2 = deqPtr_0[2] ? fifo_2_deq_bits : 9'h0;
 
-    assign deq_1_bits_0 = deqPtr_1[0] ? fifo_deq_bits : 8'h0;
-    assign deq_1_bits_1 = deqPtr_1[1] ? fifo_1_deq_bits : 8'h0;
-    assign deq_1_bits_2 = deqPtr_1[2] ? fifo_2_deq_bits : 8'h0;
+    assign deq_1_bits_0 = deqPtr_1[0] ? fifo_deq_bits : 9'h0;
+    assign deq_1_bits_1 = deqPtr_1[1] ? fifo_1_deq_bits : 9'h0;
+    assign deq_1_bits_2 = deqPtr_1[2] ? fifo_2_deq_bits : 9'h0;
 
-    assign deq_2_bits_0 = deqPtr_2[0] ? fifo_deq_bits : 8'h0;
-    assign deq_2_bits_1 = deqPtr_2[1] ? fifo_1_deq_bits : 8'h0;
-    assign deq_2_bits_2 = deqPtr_2[2] ? fifo_2_deq_bits : 8'h0;
+    assign deq_2_bits_0 = deqPtr_2[0] ? fifo_deq_bits : 9'h0;
+    assign deq_2_bits_1 = deqPtr_2[1] ? fifo_1_deq_bits : 9'h0;
+    assign deq_2_bits_2 = deqPtr_2[2] ? fifo_2_deq_bits : 9'h0;
 
     logic [2:0] casez_tmp;
     always @ (*) begin

@@ -802,7 +802,7 @@ module fronted_back(
   assign io_badv_1 = badv_1;
   assign io_badv_2 = badv_2;
 
-  assign io_inst_0 = inst_select_0;
-  assign io_inst_1 = inst_select_1;
-  assign io_inst_2 = inst_select_2;
+  assign io_inst_0 = inst_select_0[62:31];
+  assign io_inst_1 = inst_select_1[62:31];
+  assign io_inst_2 = inst_select_2[62:31];
 endmodule

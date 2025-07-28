@@ -1788,7 +1788,7 @@ module IssueQueue_mem(
             iq_0_4_rjVld <= 1'b0;
             iq_0_4_rkVld <= 1'b0;
             iq_0_4_robIdx_offset <= 14'b0;
-            iq_0_4_robIdx_offset <= 3'b0;
+            iq_0_4_robIdx_qidx <= 3'b0;
             iq_0_4_high <= 1'b0;
         end
         else if(iq_enq_valid_0 & free_entry_0[4]) begin

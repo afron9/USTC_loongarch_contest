@@ -3164,7 +3164,7 @@ module IssueQueue(
         iq_2_4_prjlpv <= 3'b0;
       end
       else if(|iq_2_4_prjlpv)   begin
-        iq_2_4_prjlpv <= {iq_2_4_prjlpv[1:0]};
+        iq_2_4_prjlpv <= {iq_2_4_prjlpv[1:0], 1'b0};
       end
       else if(wakebus_0_prd == iq_2_4_prj) begin
           iq_2_4_prjlpv <= wakebus_0_lpv;

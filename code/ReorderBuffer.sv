@@ -240,11 +240,11 @@ assign inst_2 = (enq_valid_0 & enq_valid_1 & enq_valid_2) ? enq_bits_inst_2 : 32
 
 assign excep_0 = enq_valid_0 ? enq_bits_excep_0 :
                 (enq_valid_1 ? enq_bits_excep_1 :
-                (enq_valid_2 ? enq_bits_excep_2 : 1111100));
+                (enq_valid_2 ? enq_bits_excep_2 : 7'b1111100));
 assign excep_1 = (enq_valid_0 & enq_valid_1) ? enq_bits_excep_1 :
-                (enq_valid_2 & (enq_valid_1 | enq_valid_0)) ? enq_bits_excep_2 : 1111100;
+                (enq_valid_2 & (enq_valid_1 | enq_valid_0)) ? enq_bits_excep_2 : 7'b1111100;
 
-assign excep_2 = (enq_valid_0 & enq_valid_1 & enq_valid_2) ? enq_bits_excep_2 : 1111100;
+assign excep_2 = (enq_valid_0 & enq_valid_1 & enq_valid_2) ? enq_bits_excep_2 : 7'b1111100;
 
 assign pc_0 = enq_valid_0 ? enq_bits_pc_0 :
                 enq_valid_1 ? enq_bits_pc_1 :
