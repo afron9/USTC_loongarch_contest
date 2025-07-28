@@ -349,7 +349,8 @@ reg [31:0] cmt1_wdata;
 
 reg cmt_tlbfill_en;
 reg [31:0] cmt_rand_index;
-wire [31:0] pregs[67:0];
+wire [31:0] pregs[0:67];
+wire [31:0] regs[0:31];
 wire time_jumpEn;
 wire csr_rstat;
 wire excp_valid;
@@ -545,7 +546,7 @@ DifftestCSRRegState DifftestCSRRegState(
     .dmw1               (csr_dmw1_diff_0    )
 );
 
-wire [31:0] regs[31:0];
+
 DifftestGRegState DifftestGRegState(
     .clock              (aclk       ),
     .coreid             (0          ),

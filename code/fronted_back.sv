@@ -630,7 +630,7 @@ module fronted_back(
     .cmt_prd_1(cmt_prd_1),    //yes
     .cmt_flush(cmt_srat_flush) //yes
 
-        `ifdef DIFFTEST_EN
+    `ifdef DIFFTEST_EN
     ,
     .reg_logic(reg_logic)
     `endif
