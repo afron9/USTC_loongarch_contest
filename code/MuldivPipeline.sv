@@ -224,7 +224,7 @@ module MuldivPipeline(
             prj_ex_vld <= prj_rf_vld;
             prk_ex_vld <= prk_rf_vld;
             rf_prjdata_ex <= {32{prj_rf_vld}} & rf_prjData | {32{~prj_rf_vld}} & fwd_prjdata;
-            rf_prkdata_ex <= {32{prj_rf_vld}} & rf_prkData | {32{~prj_rf_vld}} & fwd_prkdata;
+            rf_prkdata_ex <= {32{prk_rf_vld}} & rf_prkData | {32{~prk_rf_vld}} & fwd_prkdata;
         end
     end
 
