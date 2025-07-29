@@ -40,6 +40,9 @@ module br_top(
 
     wire [31:0] addr2;
     wire [32:0] addr_out;
+
+    logic jirl, b, bl, beq, bne, blt, bge, bltu, bgeu, blt_JumpEn;
+
     assign addr2 = ~src2;
     assign addr_out = src1 + addr2 + 1; // 计算 src1 - src2
     assign jirl = op[0];

@@ -60,6 +60,7 @@ module mul_div_top(
   reg ready0;
   wire ready0_T;
   reg ready0_T_1;
+  wire busy;
 
 div  div_inst (
   .clock(clk),
@@ -130,6 +131,8 @@ mul  mul_inst (
   
   //assign excp = (use_csr | use_tlb | use_ertn | use_idle)&(~is_privileged);
 
+  logic ready_T;
+  
   assign ready_T = ready0 | ready1 | ready2;
   // reg [4:0] func_T;
   // reg use_time_T;

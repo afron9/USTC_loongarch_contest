@@ -88,6 +88,8 @@ module FList(
     // assign fifo_2_enq_0_bits = enqPtr_0[2] ? io_enq_0_bits : 5'h0;
     // assign fifo_2_enq_1_bits = enqPtr_1[2] ? io_enq_1_bits : 5'h0;
     // assign fifo_2_enq_2_bits = enqPtr_2[2] ? io_enq_2_bits : 5'h0;
+    logic fifo_0_io_deq_valid, fifo_1_io_deq_valid, fifo_2_io_deq_valid;
+
     assign alldeqvalid = fifo_0_io_deq_valid & fifo_1_io_deq_valid & fifo_2_io_deq_valid;
 
     // // dequeue signals

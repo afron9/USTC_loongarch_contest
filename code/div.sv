@@ -74,16 +74,16 @@ module div (
     assign en = op[2];
     assign signSrc1 = src1[31];
     assign signSrc2 = src2[31];
-    assign resSign = (op == 4'b100) ? (signSrc1 ^ signSrc2) : 
-                    (op == 4'b101) ? signSrc1 :
+    assign resSign = (op == 3'b100) ? (signSrc1 ^ signSrc2) : 
+                    (op == 3'b101) ? signSrc1 :
                     1'b0;
     
 
     assign src2Neg = ~src2 + 1'b1; // Using simple negation for src2Neg
     assign src1Neg = ~src1 + 1'b1; // Using simple negation for src1Neg 
     
-    assign src1Abs = ((op == 4'b100 || op == 4'b101) && signSrc1) ? src1Neg : src1;
-    assign src2Abs = ((op == 4'b100 || op == 4'b101) && signSrc2) ? src2Neg : src2;
+    assign src1Abs = ((op == 3'b100 || op == 3'b101) && signSrc1) ? src1Neg : src1;
+    assign src2Abs = ((op == 3'b100 || op == 3'b101) && signSrc2) ? src2Neg : src2;
 
     reg [31:0]src1_T;
     reg res_sign;
