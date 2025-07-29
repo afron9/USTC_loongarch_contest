@@ -86,7 +86,7 @@ module BTB (
 
   wire [31:0] jump_offset;
 
-  assign jump_offset = cmtJumpTgt_reg - cmtPC_reg;
+  assign jump_offset = cmtJumpTgt_reg - {cmtPC_reg, 2'b0};
   assign btb_wdata_imm = jump_offset;
 
   integer i, j, k;
@@ -100,8 +100,8 @@ module BTB (
 
     // BTB write enable
   wire [3:0] btb_wen[0:1];
-  assign btb_wen[0] = (|cmtPredType_reg) && (cmtWHit_reg[0] || (rand_ && ~cmtWHit_reg[1])) << cmtPC_reg[1:0];
-  assign btb_wen[1] = (|cmtPredType_reg) && (cmtWHit_reg[1] || ((~rand_) && ~cmtWHit_reg[0])) << cmtPC_reg[1:0];
+  assign btb_wen[0] = ((|cmtPredType_reg) && (cmtWHit_reg[0] || (rand_ && ~cmtWHit_reg[1]))) << cmtPC_reg[1:0];
+  assign btb_wen[1] = ((|cmtPredType_reg) && (cmtWHit_reg[1] || ((~rand_) && ~cmtWHit_reg[0]))) << cmtPC_reg[1:0];
 
   wire btb_tag_wen[0:1];
   assign btb_tag_wen[0] = (|cmtPredType_reg) && (cmtWHit_reg[0] || (rand_ && ~cmtWHit_reg[1]));
@@ -129,7 +129,7 @@ module BTB (
       end
     end
     else begin
-      if(btb_wen[0])begin
+      if(|btb_wen[0])begin
         casez (btb_wen[0])
           4'b0001: begin
             btb_imm[0][btb_waddr][0] <= btb_wdata_imm;
@@ -153,7 +153,7 @@ module BTB (
         endcase
 
       end
-      else if(btb_wen[1])begin
+      else if(|btb_wen[1])begin
         casez (btb_wen[1])
           4'b0001: begin
             btb_imm[1][btb_waddr][0] <= btb_wdata_imm;
@@ -393,6 +393,9 @@ module BTB (
   assign r_jumpTgt_T[3] = btb_rhit[0] ? btb_rdata_imm[0][3] :
                           (btb_rhit[1] ? btb_rdata_imm[1][3] : 32'h0);
   reg [31:0] r_jumpTgt_T_out[0:3];
+
+  wire [31:0]test_ = btb_rdata_imm[0][0];
+
   always @(*) begin
     casez (pc[3:2])
       2'b00: begin
@@ -443,10 +446,10 @@ module BTB (
   assign ras_predType_3 = r_predType_T[3];
 
   wire [31:0]pc_jumpTgt_T[0:3];
-  assign pc_jumpTgt_T[0] = gs_jumpEnPredict[0] &(btb_rhit[0]| btb_rhit[1])&r_valid_T ? r_jumpTgt_T_out[0] : 32'h1;
-  assign pc_jumpTgt_T[1] = gs_jumpEnPredict[1] &(btb_rhit[0]| btb_rhit[1])&r_valid_T ? r_jumpTgt_T_out[1] : 32'h1;
-  assign pc_jumpTgt_T[2] = gs_jumpEnPredict[2] &(btb_rhit[0]| btb_rhit[1])&r_valid_T ? r_jumpTgt_T_out[2] : 32'h1;
-  assign pc_jumpTgt_T[3] = gs_jumpEnPredict[3] &(btb_rhit[0]| btb_rhit[1])&r_valid_T ? r_jumpTgt_T_out[3] : 32'h1;
+  assign pc_jumpTgt_T[0] = gs_jumpEnPredict[0] &(btb_rhit[0]| btb_rhit[1])&r_valid_T[0] ? r_jumpTgt_T_out[0] : 32'h4;
+  assign pc_jumpTgt_T[1] = gs_jumpEnPredict[1] &(btb_rhit[0]| btb_rhit[1])&r_valid_T[1] ? r_jumpTgt_T_out[1] : 32'h4;
+  assign pc_jumpTgt_T[2] = gs_jumpEnPredict[2] &(btb_rhit[0]| btb_rhit[1])&r_valid_T[2] ? r_jumpTgt_T_out[2] : 32'h4;
+  assign pc_jumpTgt_T[3] = gs_jumpEnPredict[3] &(btb_rhit[0]| btb_rhit[1])&r_valid_T[3] ? r_jumpTgt_T_out[3] : 32'h4;
 
   assign pc_jumpTgt_0 = (&r_predType_T[0]) ? ras_returnOffset: pc_jumpTgt_T[0];
   assign pc_jumpTgt_1 = (&r_predType_T[1]) ? ras_returnOffset: pc_jumpTgt_T[1];
@@ -454,13 +457,13 @@ module BTB (
   assign pc_jumpTgt_3 = (&r_predType_T[3]) ? ras_returnOffset: pc_jumpTgt_T[3];
 
   wire [3:0] gs_candidate;
-  assign gs_candidate = {btb_rhit[0] & pht[0][pc[7:4]][0][2]|
-                        btb_rhit[1] & pht[1][pc[7:4]][0][2],
-                        btb_rhit[0] & pht[0][pc[7:4]][1][2]|
-                        btb_rhit[1] & pht[1][pc[7:4]][1][2],
+  assign gs_candidate = {btb_rhit[0] & pht[0][pc[7:4]][3][2]|
+                        btb_rhit[1] & pht[1][pc[7:4]][3][2],
                         btb_rhit[0] & pht[0][pc[7:4]][2][2]|
                         btb_rhit[1] & pht[1][pc[7:4]][2][2],
-                        btb_rhit[0] & pht[0][pc[7:4]][3][2]|
-                        btb_rhit[1] & pht[1][pc[7:4]][3][2]};
+                        btb_rhit[0] & pht[0][pc[7:4]][1][2]|
+                        btb_rhit[1] & pht[1][pc[7:4]][1][2],
+                        btb_rhit[0] & pht[0][pc[7:4]][0][2]|
+                        btb_rhit[1] & pht[1][pc[7:4]][0][2]};
   assign gs_jumpCandidate = gs_candidate >> pc[3:2];
 endmodule
