@@ -38,10 +38,10 @@ module predict(
     output btb_rValid_2,
     output btb_rValid_3,
 
-    input [31:0] pc_0,
-    input [31:0] pc_1,
-    input [31:0] pc_2,
-    input [31:0] pc_3,
+    // input [31:0] pc_0,
+    // input [31:0] pc_1,
+    // input [31:0] pc_2,
+    // input [31:0] pc_3,
 
     output [3:0]pc_validMask,
 
@@ -84,6 +84,15 @@ module predict(
 
 
 );
+
+    wire [31:0] pc_0;
+    wire [31:0] pc_1;
+    wire [31:0] pc_2;
+    wire [31:0] pc_3;
+    assign pc_0 = pc;
+    assign pc_1 = pc + 4;
+    assign pc_2 = pc + 8;
+    assign pc_3 = pc + 12;
 
 
     wire [31:0]btb_ras_returnOffset;
@@ -137,13 +146,13 @@ module predict(
     .pc_predType_1(btb_pc_predType_1),
     .pc_predType_2(btb_pc_predType_2),
     .pc_predType_3(btb_pc_predType_3),
-    .pc_rValid({btb_rValid_0, btb_rValid_1, btb_rValid_2, btb_rValid_3}),
-    .gs_jumpEnPredict({gs_btb_jumpEnPredict_0, gs_btb_jumpEnPredict_1, gs_btb_jumpEnPredict_2, gs_btb_jumpEnPredict_3}),
+    .pc_rValid({btb_rValid_3, btb_rValid_2, btb_rValid_1, btb_rValid_0}),
+    .gs_jumpEnPredict({gs_btb_jumpEnPredict_3, gs_btb_jumpEnPredict_2, gs_btb_jumpEnPredict_1, gs_btb_jumpEnPredict_0}),
     .gs_predType_0(btb_predType_0),
     .gs_predType_1(btb_predType_1),
     .gs_predType_2(btb_predType_2),
     .gs_predType_3(btb_predType_3),
-    .gs_jumpCandidate({btb_jumpCandidate_0, btb_jumpCandidate_1, btb_jumpCandidate_2, btb_jumpCandidate_3}),
+    .gs_jumpCandidate({btb_jumpCandidate_3, btb_jumpCandidate_2, btb_jumpCandidate_1, btb_jumpCandidate_0}),
     .cmt_pc(cmt_pc),
     .cmt_jumpTgt(cmt_btb_jumpTgt),
     .cmt_predType(cmt_predType),
