@@ -18,7 +18,7 @@ module dcache_FSM_for_infer (
   output logic        clear_dirty,
   output logic        handling_index_s2,
   output logic        fake_miss1,
-  output logic        handling_full_s2
+  output logic        handling_full_s3
 );
 
   localparam IDLE = 3'd0,
@@ -27,24 +27,25 @@ module dcache_FSM_for_infer (
              CLEAR_MISS = 3'd3,
              HANDLE_INDEX_S2 = 3'd4,
              HANDLE_FULL1 = 3'd5,
-             HANDLE_FULL2 = 3'd6;
+             HANDLE_FULL2 = 3'd6,
+             HANDLE_FULL3 = 3'd7;
 
   logic [2:0] cs, ns;
   logic have_raised_read_willing, have_raised_write_willing;
 
-  assign clear_miss = (cs == REFILL) & refill_enable;
+  assign clear_miss = ((cs == REFILL) & refill_enable) || ((cs == HANDLE_FULL1) & enq_ready);
   assign index_sel[0] = (cs == CLEAR_MISS) || (cs == HANDLE_FULL1);
   assign index_sel[1] = clear_miss;
-  assign index_sel_for_read[0] = (cs == CLEAR_MISS) || (cs == HANDLE_FULL1);
+  assign index_sel_for_read[0] = (cs == CLEAR_MISS) || (cs == HANDLE_FULL2);
   assign index_sel_for_read[1] = (cs == REFILL) || clear_miss;
   assign bram_enable = ~((cs == REFILL && ~refill_enable) || (cs == REPLACE && ~replace_enable));
   assign clear_dirty = (cs == REPLACE);
 
-  assign fake_miss1 = (cs == CLEAR_MISS) || (cs == HANDLE_FULL1);
+  assign fake_miss1 = (cs == CLEAR_MISS) || (cs == HANDLE_FULL1) || (cs == HANDLE_FULL2);
 
   assign handling_index_s2 = (cs == HANDLE_INDEX_S2);
 
-  assign handling_full_s2 = (cs == HANDLE_FULL2);
+  assign handling_full_s3 = (cs == HANDLE_FULL3);
 
   always @(posedge clk) begin
     if (! rstn) begin
@@ -103,7 +104,8 @@ module dcache_FSM_for_infer (
         if (enq_ready) ns = HANDLE_FULL2;
         else ns = HANDLE_FULL1;
       end
-      HANDLE_FULL2: ns = IDLE;
+      HANDLE_FULL2: ns = HANDLE_FULL3;
+      HANDLE_FULL3: ns = IDLE;
       default: ns = IDLE;
     endcase
   end

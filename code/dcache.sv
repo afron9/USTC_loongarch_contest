@@ -86,7 +86,7 @@ module dcache #(
   assign surface_miss_infer0 = surface_miss_infer;
   assign surface_miss_infer1 = surface_miss_infer;
 
-  assign surface_miss_infer = miss_infer | fake_miss1_infer | ~enq_ready;
+  assign surface_miss_infer = miss_infer | fake_miss1_infer;
   assign surface_miss_commit = miss_commit | fake_miss1_commit;
 
   logic uncache_load_is_latest_buf1, uncache_load_is_latest_buf2;
@@ -96,7 +96,7 @@ module dcache #(
   logic valid_buf2_infer, valid_buf2_commit, cacop_en_buf2_commit;
   logic have_flushed;
 
-  assign rdata_valid = valid_buf2_infer & ~miss_infer & ~have_flushed & ~handling_index_s2_infer & ~handling_full_s2_infer;
+  assign rdata_valid = valid_buf2_infer & ~miss_infer & ~have_flushed & ~handling_index_s2_infer & ~handling_full_s3_infer;
   assign finish_sb = valid_buf2_commit & ~miss_commit & ~handling_index_s2_commit;
   assign cacop_finish = finish_sb & cacop_en_buf2_commit;
 
@@ -242,7 +242,7 @@ module dcache #(
     .able_complement_uncache_load(able_complement_uncache_load),
     .lower_read_willing(lower_read_willing_infer),
     .lower_write_willing(lower_write_willing_infer),
-    .enq_ready(enq_ready),
+    .enq_ready(enq_ready | ~valid_buf2_sb),
     .read_willing(read_willing_infer),
     .write_willing(write_willing_infer),
     .clear_miss(clear_miss_infer),
@@ -252,7 +252,7 @@ module dcache #(
     .fake_miss1(fake_miss1_infer),
     .clear_dirty(clear_dirty_infer),
     .handling_index_s2(handling_index_s2_infer),
-    .handling_full_s2(handling_full_s2_infer)
+    .handling_full_s3(handling_full_s3_infer)
   );
 
   dcache_FSM_for_commit  dcache_FSM_for_commit (
@@ -315,7 +315,7 @@ module dcache #(
   request_buffer_1_infer (
     .clk(clk),
     .rstn(rstn & ~flush),
-    .we(~(miss_infer | fake_miss1_infer | ~enq_ready)),
+    .we(~(miss_infer | fake_miss1_infer)),
     .din({valid_infer, index_infer, offset_infer, tag_infer, byte_offset_infer, load_type_infer, 
           wdata_sb, sign_extend_infer, valid_sb, strb_sb, cacop_en_sb, cacop_code_sb, invalid_sc_w_infer,
           uncache_load_is_latest, rob_idx_in, rob_offset_in, exception_ALE}),
@@ -343,7 +343,7 @@ module dcache #(
   request_buffer_2_infer (
     .clk(clk),
     .rstn(rstn & (~flush | miss_infer)),
-    .we(~(miss_infer | fake_miss1_infer | ~enq_ready)),
+    .we(~(miss_infer | fake_miss1_infer)),
     .din({ptag_buf1_infer, index_buf1_infer, offset_buf1_infer, uncache_buf1_infer, use_table_data_infer, wdata_buf1_sb,
           byte_offset_buf1_infer, load_type_buf1_infer, sign_extend_buf1_infer, dirty_table_read_data_infer, valid_buf1_infer, 
           valid_buf1_sb, strb_buf1_sb, cacop_en_buf1_sb, cacop_code_buf1_sb, invalid_sc_w_buf1_infer, uncache_load_is_latest_buf1, 
@@ -755,7 +755,7 @@ module dcache #(
   assign store_buffer_lookup_addr = {ptag_buf2_infer, index_buf2_infer, offset_buf2_infer};
 
   assign enq_addr = {ptag_buf2_infer, index_buf2_infer, offset_buf2_infer, byte_offset_buf2_infer};
-  assign enq_valid = valid_buf2_sb & ~exception_ALE_buf2;
+  assign enq_valid = valid_buf2_sb & ~exception_ALE_buf2 & ~handling_full_s3_infer & ~fake_miss1_infer;
   assign enq_data = wdata_buf2_sb;
   assign enq_strb = strb_buf2_sb;
   assign enq_uncache = uncache_buf2_infer;
