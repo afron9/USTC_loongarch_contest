@@ -67,7 +67,7 @@ module dcache #(
   output logic [1:0] enq_cacop_code,
   output logic enq_invalid_sc_w,
   output logic replay_uncache_load,
-  output logic valid_buf2_sb,
+  output logic fake_store_finish,
   output logic exception_ALE_buf2,
   output logic [2:0] d_rsize,
   output logic [7:0] d_rlen,
@@ -93,8 +93,14 @@ module dcache #(
   logic [2:0] rob_idx_buf1_in, rob_idx_buf2_in;
   logic [13:0] rob_offset_buf1_in, rob_offset_buf2_in;
 
-  logic valid_buf2_infer, valid_buf2_commit, cacop_en_buf2_commit;
+  logic valid_buf2_infer, valid_buf2_commit, cacop_en_buf2_commit, valid_buf2_sb;
   logic have_flushed;
+  logic flush_buf;
+
+  always @(posedge clk) begin
+    if (! rstn) flush_buf <= 1'b0;
+    else flush_buf <= flush;
+  end
 
   assign rdata_valid = valid_buf2_infer & ~miss_infer & ~have_flushed & ~handling_index_s2_infer & ~handling_full_s3_infer;
   assign finish_sb = valid_buf2_commit & ~miss_commit & ~handling_index_s2_commit;
@@ -188,6 +194,8 @@ module dcache #(
 
   logic [1:0] index_sel_for_read_infer, index_sel_for_read_commit;
   logic clear_dirty_infer, clear_dirty_commit;
+
+  assign fake_store_finish = valid_buf2_sb & ~fake_miss1_infer;
 
   miss_arbitrate # (
     .WIDTH(32*D_CACHE_LINE_SIZE)
@@ -290,7 +298,7 @@ module dcache #(
   assign miss_next_commit = (~(|hit_commit) | uncache_buf1_commit | (cacop_en_buf1_commit & (cacop_code1_buf1 & cacop_code1_dirty | (cacop_code2_buf1 & cacop_code2_dirty)))) & valid_buf1_commit & ~invalid_sc_w_buf1_commit & ~fake_miss1_commit;
 
   always @(posedge clk) begin
-    if (! rstn | flush) able_complement_uncache_load <= empty_of_commit;
+    if (! rstn | flush_buf) able_complement_uncache_load <= empty_of_commit;
     else if ((|(rob_idx_buf2_in & rob_idx_lookup)) & (|(rob_offset_buf2_in & rob_offset_lookup))) able_complement_uncache_load <= empty_of_commit;
     else if (uncache_buf1_infer & uncache_load_is_latest_buf1 & valid_buf1_infer) able_complement_uncache_load <= 1'b0;
   end
@@ -366,17 +374,6 @@ module dcache #(
     .dout({tag_buf2_commit, index_buf2_commit, strb_buf2_commit, uncache_buf2_commit ,byte_offset_buf2_commit,
           use_table_data_buf2_commit, valid_buf2_commit, cacop_en_buf2_commit, offset_buf2_commit, dirty_table_read_data_buf2_commit, wdata_buf2_masked})
   );
-
-  // register # (
-  //   .WIDTH(1)
-  // )
-  // request_buffer_2_commit_1 (
-  //   .clk(clk),
-  //   .rstn(rstn & (~flush | (miss_commit))),
-  //   .we(~miss_commit),
-  //   .din(uncache_buf1_commit),
-  //   .dout(uncache_buf2_commit)
-  // );
 
   logic [$clog2(D_CACHE_LINE_NUM)-1:0] index_sel_value_tag_commit_temp;
 

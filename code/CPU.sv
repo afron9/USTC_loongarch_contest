@@ -1488,7 +1488,7 @@ module CPU(
     .enq_ready(stfulln),
     .handling_cacop(handling_cacop_d),
     .replay_uncache_load(rply),
-    .valid_buf2_sb(st_finish),
+    .fake_store_finish(st_finish),
     .d_rsize(d_rsize),
     .d_rlen(d_rlen),
     .d_wsize(d_wsize),

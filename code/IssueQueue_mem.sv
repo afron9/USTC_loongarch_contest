@@ -290,7 +290,7 @@ module IssueQueue_mem(
     assign iq_1_stBefore_prepare = 4'(iq_1_stBefore_pre - {3'h0, deq_valid & (io_enq_1_op[20] | deq_op[20])});
 
     assign iq_2_stBefore_pre = io_enq_2_op[20] 
-    ? 4'(memLeft + {2'h0, 2'(iq_enq_valid_0 | iq_enq_valid_1)}) 
+    ? 4'(memLeft + {2'h0,1'(iq_enq_valid_0 & iq_enq_valid_1),1'(iq_enq_valid_0 & ~iq_enq_valid_1)}) 
     : 4'(stLeft + {2'h0, 2'({1'h0, iq_enq_valid_1 & io_enq_1_op[20]} + 
     {1'h0, iq_enq_valid_0 & io_enq_0_op[20]})});
     assign iq_2_stBefore_prepare = 4'(iq_2_stBefore_pre - {3'h0, deq_valid & (io_enq_2_op[20] | deq_op[20])});
