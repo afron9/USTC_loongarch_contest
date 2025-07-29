@@ -3306,7 +3306,7 @@ module IssueQueue_mem(
         assign iq_0_7_finishn = ~iq_0_7_finish;
         assign iq_0_8_finishn = ~iq_0_8_finish;
 
-        assign deq_valid = |grant & ~miss & fulln & (stfulln | deq_op[20]);
+        assign deq_valid = |grant & ~miss & fulln & (stfulln | deq_op[19]);
         assign deq_prj = {`Preg_FL_Width{grant[0]}} & iq_0_0_prj |
                          {`Preg_FL_Width{grant[1]}} & iq_0_1_prj |
                          {`Preg_FL_Width{grant[2]}} & iq_0_2_prj |
