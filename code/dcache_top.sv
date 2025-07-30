@@ -129,8 +129,8 @@ module dcache_top (
   logic invalid_sc_w_commit, invalid_sc_w_infer;
   logic empty_of_commit, empty_of_not_finish;
 
-  assign cacop_en_commit = deq_cacop & (code[2:0] == 2'b01); 
-  assign cacop_en_icache = deq_cacop & (code[2:0] == 2'b00) & deq_valid;
+  assign cacop_en_commit = deq_cacop & (cacop_code[1:0] == 2'b01) & deq_valid; 
+  assign cacop_en_icache = deq_cacop & (cacop_code[1:0] == 2'b00) & deq_valid;
 
   assign invalid_sc_w_infer = llbit_check & ~llbit_value;
 
