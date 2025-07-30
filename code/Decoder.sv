@@ -269,13 +269,13 @@ module Decoder(
     assign op[13:0] = isALUReg ? alu_op_reg :
                         isALUImm ? alu_op_imm :
                         iscpucfg ? `cpucfg_op :
+                        isLoad | isStore ? mem_op[13:0] :
                         (isMULDIV|isPriv) ? muldiv_op :
-                        isBranch ? branch_op :
-                        isLoad | isStore ? mem_op[13:0] : 14'b0;
+                        isBranch ? branch_op : 14'b0;
     
     assign func =   isALUImm ? alu_func :
-                    (isMULDIV|isPriv) ? muldiv_func :
-                    pre_op[10] ? mem_func : 5'b0;
+                    pre_op[10] ? mem_func :
+                    (isMULDIV|isPriv) ? muldiv_func : 5'b0;
 
     assign imm = (isALUImm & pre_op[6]) ? alu_imm_ui5 :
                  isALUImm & pre_op[7] ?  alu_imm_sign_12 :

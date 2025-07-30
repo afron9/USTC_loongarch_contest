@@ -1447,9 +1447,11 @@ module CPU(
   assign handling_cacop = handling_cacop_i | handling_cacop_d;
 
   logic d_valid, i_valid;
+  logic cacop_en_icache;
+  logic [1:0] cacop_code_icache;
 
-  assign d_valid = mem_valid & (~(mem_op[12] & mem_op[20]) | mem_func[2]);
-  assign i_valid = (~(mem_op[12] & mem_op[20]) | ~mem_func[2]) & inst_req;
+  assign d_valid = mem_valid;
+  assign i_valid = inst_req;
 
   dcache_top  dcache_top_inst (
     .clk(clock),
@@ -1462,7 +1464,7 @@ module CPU(
     .commit(bke_sb_stCmt),
     .uncache_buf1_infer(uncache_d),
     .ptag_buf1_infer(paddr_d),
-    .cacop_code(mem_func[1:0]),
+    .cacop_code(mem_func),
     .refill_enable(refill_enable_d),
     .replace_enable(replace_enable_d),
     .axi_rdata(axi_rdata_d),
@@ -1496,7 +1498,9 @@ module CPU(
     .d_wstrb(d_wstrb),
     .tag_buf1_infer(vaddr_d),
     .error_badv_addr(badv_in),
-    .exception_ALE_buf2(badv_enable)
+    .exception_ALE_buf2(badv_enable),
+    .cacop_en_icache(cacop_en_icache),
+    .cacop_code_commit(cacop_code_icache)
   );
 
   icache # (
@@ -1511,8 +1515,8 @@ icache_inst (
   .flush(flush_frontend),
   .stall(stall_fq),
   .axi_rdata(axi_rdata_i),
-  .cacop_en(mem_op[12] & mem_op[20]),
-  .cacop_code(mem_func[1:0]),
+  .cacop_en(cacop_en_icache),
+  .cacop_code(cacop_code_icache),
   .refill_enable(refill_enable_i),
   .instr1(inst_0),
   .instr2(inst_1),

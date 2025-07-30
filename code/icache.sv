@@ -243,7 +243,7 @@ module icache #(
     .use_info(use_info)
   );
 
-  assign hit[0] = v[0] && (douta_tag_way0 == ptag_buf1);
+  assign hit[0] = v[0] && (douta_tag_way0 == ptag_buf0);
   assign hit[1] = v[1] && (douta_tag_way1 == ptag_buf1); 
 
   assign chosen_read_data = real_hit[0] ? read_data_way0 : read_data_way1;

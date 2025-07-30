@@ -361,7 +361,7 @@ assign exceptioninst = excep_valid_0 ? deq_0_bits_inst :
 
 assign ertn = deq_0_bits_op[17] & deq_0_bits_op[10] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
 assign is_ertn = deq_0_bits_op[17] & deq_0_bits_op[10] & deq_0_valid;
-assign wait_cacop = deq_0_bits_op[20] & deq_0_bits_op[13] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
+assign wait_cacop = deq_0_bits_op[20] & deq_0_bits_op[12] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
 
 assign wait_idle = deq_0_bits_op[17] & deq_0_bits_op[11] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
 assign is_idle = deq_1_bits_op[17] & deq_1_bits_op[11] & deq_0_valid;

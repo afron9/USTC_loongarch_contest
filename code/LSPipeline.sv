@@ -387,7 +387,7 @@ module LSPipeline(
     assign io_cmt_except = cmt_except_wb;
     assign io_cmt_wen = inst_valid_wb & ~rply_wb;
     assign io_cmt_wdata_complete = inst_valid_wb & ~cmt_op_wb[17] & ~rply_wb;
-    assign io_cmt_wdata_nxtCmtEn = inst_valid_wb & ~cmt_op_wb[20] & ~rply_wb;
+    assign io_cmt_wdata_nxtCmtEn = inst_valid_wb & ~cmt_op_wb[20] & ~cmt_op_wb[17] & ~rply_wb;
 
     assign io_rf_wr_prd = wb_prd;
     assign io_rf_wr_prdVld = wb_prdVld & ~rply_wb & inst_valid_wb; 

@@ -14,7 +14,7 @@ module decode_cache (
   assign load_type_infer[1] = code[7]; 
   assign store_type_sb[0] = code[1] & ~code[2];
   assign store_type_sb[1] = code[2];
-  assign cacop_en_sb = code[12];
+  assign cacop_en_sb = code[12] & valid;
   assign sign_extend_infer = code[5];
   assign valid_infer = (code[5] | code[10]) & valid;
   assign valid_sb = ~valid_infer & valid;

@@ -21,7 +21,7 @@ module dcache #(
   input  logic [31:0] wdata,
   input  logic cacop_en_sb,
   input  logic cacop_en_commit,
-  input  logic [1:0] cacop_code_sb,
+  input  logic [4:0] cacop_code_sb,
   input  logic [1:0] cacop_code,//传到这里的cacop_code是第4、3位
   input  logic uncache_commit,
   input  logic invalid_sc_w_commit,
@@ -64,7 +64,7 @@ module dcache #(
   output logic [3:0] enq_strb,
   output logic enq_uncache,
   output logic enq_cacop,
-  output logic [1:0] enq_cacop_code,
+  output logic [4:0] enq_cacop_code,
   output logic enq_invalid_sc_w,
   output logic replay_uncache_load,
   output logic fake_store_finish,
@@ -132,7 +132,7 @@ module dcache #(
   logic sign_extend_buf1_infer, sign_extend_buf2_infer;
   logic [1:0] byte_offset_buf1_commit, byte_offset_buf2_commit;
   logic cacop_en_buf1_sb, cacop_en_buf2_sb;
-  logic [1:0] cacop_code_buf1_sb, cacop_code_buf2_sb;
+  logic [4:0] cacop_code_buf1_sb, cacop_code_buf2_sb;
   logic invalid_sc_w_buf1_infer, invalid_sc_w_buf2_infer;
   logic exception_ALE_buf1;
 
@@ -318,7 +318,7 @@ module dcache #(
 
   //缓存CPU发来的请求信息
   register # (
-    .WIDTH(1+30+2+2+32+1+1+4+1+2+1+1+3+14+1)
+    .WIDTH(1+30+2+2+32+1+1+4+1+2+1+1+3+14+1+3)
   )
   request_buffer_1_infer (
     .clk(clk),
@@ -346,7 +346,7 @@ module dcache #(
 
   //这里记录上上个周期的请求信息，为了得到miss时需要写入cache的地址，但是如果是uncache请求就不需要写入
   register # (
-    .WIDTH(32+1+2+32+2+1+2+1+1+4+2+2+1+3+14+1)
+    .WIDTH(32+1+2+32+2+1+2+1+1+4+2+2+1+3+14+1+3)
   )
   request_buffer_2_infer (
     .clk(clk),

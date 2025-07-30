@@ -11,7 +11,7 @@ module dcache_top (
   input  logic         commit,
   input  logic         uncache_buf1_infer,
   input  logic [19:0]  ptag_buf1_infer,
-  input  logic [1:0]   cacop_code,
+  input  logic [4:0]   cacop_code,
   input  logic         refill_enable,
   input  logic         replace_enable,
   input  logic [127:0] axi_rdata,
@@ -43,7 +43,9 @@ module dcache_top (
   output logic [3:0]   d_wstrb,
   output logic [19:0]  tag_buf1_infer,
   output logic [31:0]  error_badv_addr,
-  output logic         exception_ALE_buf2
+  output logic         exception_ALE_buf2,
+  output logic         cacop_en_icache,
+  output logic [1:0]   cacop_code_commit
 );
 
   logic finish_sb;
@@ -54,8 +56,10 @@ module dcache_top (
   logic [$clog2(`D_CACHE_LINE_SIZE)-1:0] offset_infer, offset_commit;
   logic [1:0] byte_offset_infer, byte_offset_commit;
   logic cacop_finish;
-  logic [1:0] cacop_code_commit;
+  logic [4:0] deq_cacop_code;
   logic exception_ALE;
+
+  assign cacop_code_commit = deq_cacop_code[4:3];
 
   assign mem_exception = exception_ALE_buf2 ? `EXCEPT_WIDTH'b0010010 : `EXCEPT_WIDTH'h7c;
 
@@ -80,6 +84,9 @@ module dcache_top (
   logic [31:0] read_data;
   logic miss_commit;
   logic [3:0] strb_sb;
+  logic deq_valid;
+
+  assign valid_commit = deq_valid & ~cacop_en_icache;
 
   always @(*) begin
     if (store_type_sb[1]) begin
@@ -114,13 +121,16 @@ module dcache_top (
 
   logic valid_commit, enq_valid;
   logic [3:0] strb_commit, enq_strb;
-  logic cacop_en_commit, enq_cacop;
+  logic cacop_en_commit, enq_cacop, deq_cacop;
   logic uncache_commit, enq_uncache;
-  logic [1:0] enq_cacop_code;
+  logic [4:0] enq_cacop_code;
   logic enq_invalid_sc_w;
   logic [29:0] store_buffer_lookup_addr;
   logic invalid_sc_w_commit, invalid_sc_w_infer;
   logic empty_of_commit, empty_of_not_finish;
+
+  assign cacop_en_commit = deq_cacop & (code[2:0] == 2'b01); 
+  assign cacop_en_icache = deq_cacop & (code[2:0] == 2'b00) & deq_valid;
 
   assign invalid_sc_w_infer = llbit_check & ~llbit_value;
 
@@ -226,10 +236,10 @@ module dcache_top (
     .deq_data(wdata_commit),
     .deq_addr({tag_commit, index_commit, offset_commit, byte_offset_commit}),
     .deq_strb(strb_commit),
-    .deq_valid(valid_commit),//real的意思是排除掉了无效的SC.W
+    .deq_valid(deq_valid),//real的意思是排除掉了无效的SC.W
     .deq_uncache(uncache_commit),
-    .deq_cacop(cacop_en_commit),
-    .deq_cacop_code(cacop_code_commit),
+    .deq_cacop(deq_cacop),
+    .deq_cacop_code(deq_cacop_code),
     .deq_invalid_sc_w(invalid_sc_w_commit),
     .enq_ready(enq_ready),
     .read_data(read_data),

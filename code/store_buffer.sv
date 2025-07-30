@@ -1,4 +1,4 @@
-`define WIDTH 74 // 2位cacop_code + 1位llbit检测提醒 + 1位cacop使能 + 32位地址 + 32位数据 + 4位字节使能 + 1位非缓存标志 + 1位提交标识
+`define WIDTH 74 // 5位cacop_code + 1位llbit检测提醒 + 1位cacop使能 + 32位地址 + 32位数据 + 4位字节使能 + 1位非缓存标志 + 1位提交标识
 
 `define LOOKUP_ADDR 37:8
 `define STRB1 2
@@ -21,7 +21,7 @@ module store_buffer (
   input  logic        enq_uncache,
   input  logic        enq_cacop,
   input  logic        enq_invalid_sc_w,
-  input  logic [1:0]  enq_cacop_code,
+  input  logic [4:0]  enq_cacop_code,
   input  logic        commit,
   input  logic        finish,//成功写入内存的标志
   input  logic        flush,
@@ -33,7 +33,7 @@ module store_buffer (
   output logic        deq_valid,
   output logic        deq_uncache,
   output logic        deq_cacop,
-  output logic [1:0]  deq_cacop_code,
+  output logic [4:0]  deq_cacop_code,
   output logic        deq_invalid_sc_w,
   output logic        enq_ready,
   output logic [31:0] read_data,
