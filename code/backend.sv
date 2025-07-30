@@ -171,6 +171,8 @@ module backend(
     output logic [`EXCEPT_WIDTH-1:0] cmt_except_5,
     output logic [31:0] cmt_badv_5,
     output logic cmt_badv_wen,
+    output logic cmt_pass_mul,
+    output logic cmt_pass_ls,
     input logic [`Preg_FL_Width-1:0] cmt_rf_prj_6,
     input logic [`Preg_FL_Width-1:0] cmt_rf_prk_6,
     input logic [`Preg_FL_Width-1:0] cmt_rf_prd_6,
@@ -809,6 +811,7 @@ module backend(
     .cmt_wen(cmt_wen_2),
     .cmt_wdata_complete(cmt_wdata_complete_2),
     .cmt_wdata_nxtCmtEn(cmt_wdata_nxtCmtEn_2),
+
 
     .fwd_prd(fwd_prd_2),
     .fwd_prdVld(fwd_rdVld_2),
@@ -1580,6 +1583,7 @@ module backend(
     .cmt_rob_wen(cmt_wen_4),
     .cmt_rob_wdata_complete(cmt_wdata_complete_4),
     .cmt_rob_wdata_nxtCmtEn(cmt_wdata_nxtCmtEn_4),
+    .cmt_pass(cmt_pass_mul),
 
     .fwd_prj(fwd_prj_4),
     .fwd_prk(fwd_prk_4),
@@ -1985,6 +1989,7 @@ module backend(
     .io_cmt_wen(cmt_wen_5),
     .io_cmt_wdata_complete(cmt_wdata_complete_5),
     .io_cmt_wdata_nxtCmtEn(cmt_wdata_nxtCmtEn_5),
+    .io_cmt_pass(cmt_pass_ls),
 
     .fwd_prd(fwd_prd_5),
     .fwd_prj(fwd_prj_5),

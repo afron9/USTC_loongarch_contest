@@ -474,6 +474,8 @@ module CPU(
     logic [31:0] cmt_rf_prjdata_6;
     logic [31:0] cmt_rf_prkdata_6;
     logic [31:0] cmt_rf_prddata_6;
+    logic cmt_pass_mul;
+    logic cmt_pass_ls;
 
     // cmt_bke branch signals
     logic [5:0] rf_bdb_ridx_offset;
@@ -1168,6 +1170,8 @@ module CPU(
     .cmt_except_5(cmt_wdata_except_5),
     .cmt_badv_5(cmt_badv_5),
     .cmt_badv_wen(cmt_badv_wen),
+    .cmt_pass_mul(cmt_pass_mul),
+    .cmt_pass_ls(cmt_pass_ls),
     .cmt_rf_prj_6(cmt_rf_prj_6),
     .cmt_rf_prk_6(cmt_rf_prk_6),
     .cmt_rf_prd_6(cmt_rf_prd_6),
@@ -1293,6 +1297,8 @@ module CPU(
     .bke_rob_wdata_5_excep(cmt_wdata_except_5),
     .bke_rob_wdata_5_badv(cmt_badv_5),
     .bke_rob_wen_badv(cmt_badv_wen),
+    .cmt_pass_mul(cmt_pass_mul),
+    .cmt_pass_ls(cmt_pass_ls),
 
     // branch signals
     .bke_bdb_ridx_0_offset(rf_bdb_ridx_offset),

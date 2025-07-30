@@ -105,6 +105,8 @@
   input  logic  [`EXCEPT_WIDTH-1:0] bke_rob_wdata_5_excep, //connected
   input logic [31:0] bke_rob_wdata_5_badv, //connected
   input logic bke_rob_wen_badv,
+  input logic cmt_pass_mul,
+  input logic cmt_pass_ls,
 
   // branch execution stage 
   input  logic [5:0]  bke_bdb_ridx_0_offset,      //connected
@@ -328,12 +330,12 @@ assign bke_deq_st_qidx = deq_0_qidx;
 
 
 
-assign wait_ll = deq_0_bits_op[19] & deq_0_bits_op[9] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
+assign wait_ll = deq_0_bits_op[19] & deq_0_bits_op[9] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush & deq_0_bits_func[2];
 assign llbit_set = wait_ll;
 
-assign wait_time_tvl = deq_0_bits_op[16] & deq_0_bits_op[12] & ~deq_0_bits_func[0] & deq_0_bits_func[1] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
-assign wait_time_tvh = deq_0_bits_op[16] & deq_0_bits_op[12] & deq_0_bits_func[1] & deq_0_bits_func[0] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
-assign wait_time_tid = deq_0_bits_op[16] & deq_0_bits_op[12] & ~deq_0_bits_func[1] & deq_0_bits_func[0] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
+assign wait_time_tvl = deq_0_bits_op[16] & deq_0_bits_op[12] & ~deq_0_bits_func[0] & deq_0_bits_func[1] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush & deq_0_bits_func[2];
+assign wait_time_tvh = deq_0_bits_op[16] & deq_0_bits_op[12] & deq_0_bits_func[1] & deq_0_bits_func[0] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush & deq_0_bits_func[2];
+assign wait_time_tid = deq_0_bits_op[16] & deq_0_bits_op[12] & ~deq_0_bits_func[1] & deq_0_bits_func[0] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush & deq_0_bits_func[2];
 assign is_time_tvl = deq_0_bits_op[16] & deq_0_bits_op[12] & ~deq_0_bits_func[0] & deq_0_bits_func[1] & deq_0_valid;
 assign is_time_tvh = deq_0_bits_op[16] & deq_0_bits_op[12] & deq_0_bits_func[1] & deq_0_bits_func[0] & deq_0_valid;
 assign is_time_tid = deq_0_bits_op[16] & deq_0_bits_op[12] & ~deq_0_bits_func[1] & deq_0_bits_func[0] & deq_0_valid;
@@ -343,9 +345,9 @@ assign is_break_0 = deq_0_bits_op[15] & deq_0_bits_op[12] & deq_0_bits_func[0] &
 assign is_syscall_1 = deq_1_bits_op[15] & deq_1_bits_op[12] & deq_1_bits_func[1] & deq_1_valid;
 assign is_break_1 = deq_1_bits_op[15] & deq_1_bits_op[12] & deq_1_bits_func[0] & deq_1_valid;
 
-assign wait_csrrd = deq_0_bits_op[17] & deq_0_bits_op[7] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
-assign wait_csrwr = deq_0_bits_op[17] & deq_0_bits_op[8] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
-assign wait_csrxchg = deq_0_bits_op[17] & deq_0_bits_op[9] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
+assign wait_csrrd = deq_0_bits_op[17] & deq_0_bits_op[7] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush & deq_0_bits_func[2];
+assign wait_csrwr = deq_0_bits_op[17] & deq_0_bits_op[8] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush & deq_0_bits_func[2];
+assign wait_csrxchg = deq_0_bits_op[17] & deq_0_bits_op[9] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush & deq_0_bits_func[2];
 
 `ifdef DIFFTEST_EN
 logic excep_valid_0;
@@ -360,14 +362,14 @@ assign exceptioninst = excep_valid_0 ? deq_0_bits_inst :
                      excep_valid_1 ? deq_1_bits_inst : 32'h0;
 `endif
 
-assign ertn = deq_0_bits_op[17] & deq_0_bits_op[10] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
-assign is_ertn = deq_0_bits_op[17] & deq_0_bits_op[10] & deq_0_valid;
-assign wait_cacop = deq_0_bits_op[20] & deq_0_bits_op[12] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
+assign ertn = deq_0_bits_op[17] & deq_0_bits_op[10] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush & deq_0_bits_func[2];
+assign is_ertn = deq_0_bits_op[17] & deq_0_bits_op[10] & deq_0_valid & deq_0_bits_func[2];
+assign wait_cacop = deq_0_bits_op[20] & deq_0_bits_op[12] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush & deq_0_bits_func[2];
 
-assign wait_idle = deq_0_bits_op[17] & deq_0_bits_op[11] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
+assign wait_idle = deq_0_bits_op[17] & deq_0_bits_op[11] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush & deq_0_bits_func[2];
 assign is_idle = deq_1_bits_op[17] & deq_1_bits_op[11] & deq_0_valid;
 
-assign wait_tlb = deq_0_bits_op[17] & deq_0_bits_op[13] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush;
+assign wait_tlb = deq_0_bits_op[17] & deq_0_bits_op[13] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush & deq_0_bits_func[2];
 
 assign timerl = timer_64[31:0];
 assign timerh = timer_64[63:32];
@@ -381,7 +383,7 @@ assign cmt_result = {32{wait_time_tvl}} & timerl |
                     {32{wait_csrwr}} & csr_rdata |
                     {32{wait_csrxchg}} & csr_rdata;
 
-assign cmt_wen_prd = (wait_time_tvl | wait_time_tvh | wait_time_tid | wait_csrrd | wait_csrwr | wait_csrxchg) & deq_0_bits_rdVld ;
+assign cmt_wen_prd = (wait_time_tvl | wait_time_tvh | wait_time_tid | wait_csrrd | wait_csrwr | wait_csrxchg) & deq_0_bits_rdVld ; 
 
 assign cmt_src_prj = deq_0_bits_prj;
 assign cmt_src_prk = deq_0_bits_prk;
@@ -676,6 +678,8 @@ assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 |
     .io_wdata_5_excep(bke_rob_wdata_5_excep),       //yes
     .wdata_5_badv(bke_rob_wdata_5_badv),
     .bke_rob_wen_badv(bke_rob_wen_badv),
+    .cmt_pass_mul(cmt_pass_mul),    //yes
+    .cmt_pass_ls(cmt_pass_ls),    //yes
 
     // deq 0 signals
     .deq_0_valid(deq_0_valid),      //output retire successful instruction yes

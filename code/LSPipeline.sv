@@ -57,6 +57,7 @@ module LSPipeline(
     output logic io_cmt_wen,    //connected
     output logic io_cmt_wdata_complete, //connected
     output logic io_cmt_wdata_nxtCmtEn, //connected
+    output logic io_cmt_pass,
 
     output logic [`Preg_FL_Width-1:0] fwd_prd,  //connected
     output logic [`Preg_FL_Width-1:0] fwd_prj,  //connected
@@ -388,6 +389,7 @@ module LSPipeline(
     assign io_cmt_wen = inst_valid_wb & ~rply_wb;
     assign io_cmt_wdata_complete = inst_valid_wb & ~cmt_op_wb[17] & ~rply_wb;
     assign io_cmt_wdata_nxtCmtEn = inst_valid_wb & ~cmt_op_wb[20] & ~cmt_op_wb[17] & ~rply_wb;
+    assign io_cmt_pass = inst_valid_wb & ~rply_wb & cmt_op_wb[17];
 
     assign io_rf_wr_prd = wb_prd;
     assign io_rf_wr_prdVld = wb_prdVld & ~rply_wb & inst_valid_wb; 
