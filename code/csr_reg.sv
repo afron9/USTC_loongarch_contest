@@ -165,10 +165,10 @@ localparam BRK = 14'h100;//
 localparam DISABLE_CACHE = 14'h101;//
 localparam CPUCFG_1  = 14'h01;//
 localparam CPUCFG_2  = 14'h02;//
-localparam CPUCFG_10 = 14'h0a;//
-localparam CPUCFG_11 = 14'h0b;//
-localparam CPUCFG_12 = 14'h0c;//
-localparam CPUCFG_13 = 14'h0d;//
+localparam CPUCFG_10 = 14'h10;//
+localparam CPUCFG_11 = 14'h11;//
+localparam CPUCFG_12 = 14'h12;//
+localparam CPUCFG_13 = 14'h13;//
 
 reg [31:0] csr_crmd;
 reg [31:0] csr_prmd;
