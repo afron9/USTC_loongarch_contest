@@ -70,6 +70,8 @@ module ReorderBuffer(
     input logic [`EXCEPT_WIDTH-1:0] io_wdata_5_excep,
     input logic [31:0] wdata_5_badv,
     input logic bke_rob_wen_badv, // badv write enable
+    input logic cmt_pass_mul,
+    input logic cmt_pass_ls,
 
     // commit deq output signals
     // deq msg is valid
@@ -458,7 +460,9 @@ Clusterrob  Clusterrob_inst (
     .io_wdata_5_complete(wdata_5_complete),
     .io_wdata_5_nxtCmtEn(wdata_5_nxtCmtEn),
     .io_wdata_5_badv(wdata_5_badv),
-    .bke_rob_wen_badv(bke_rob_wen_badv)
+    .bke_rob_wen_badv(bke_rob_wen_badv),
+    .cmt_pass_mul(cmt_pass_mul),
+    .cmt_pass_ls(cmt_pass_ls)
   );
 
 endmodule

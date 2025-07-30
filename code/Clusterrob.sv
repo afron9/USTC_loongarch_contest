@@ -174,7 +174,9 @@ module Clusterrob(
     input logic io_wdata_5_complete,
     input logic io_wdata_5_nxtCmtEn,
     input logic [31:0] io_wdata_5_badv,
-    input logic bke_rob_wen_badv
+    input logic bke_rob_wen_badv,
+    input logic cmt_pass_mul,
+    input logic cmt_pass_ls
     
     );
     // the third rob
@@ -199,6 +201,8 @@ module Clusterrob(
     logic fifo_2_wen_badv;
     logic fifo_2_wdata_cmt_complete;
     logic fifo_2_wdata_cmt_nxtCmtEn;
+    logic fifo_2_cmt_pass_mul;
+    logic fifo_2_cmt_pass_ls;
 
   
 
@@ -255,6 +259,8 @@ module Clusterrob(
     logic fifo_1_wen_badv;
     logic fifo_1_wdata_cmt_complete;
     logic fifo_1_wdata_cmt_nxtCmtEn;
+    logic fifo_1_cmt_pass_mul;
+    logic fifo_1_cmt_pass_ls;
 
     // ?
     logic fifo_1_wen_0;
@@ -308,6 +314,8 @@ module Clusterrob(
     logic fifo_0_wen_cmt;
     logic fifo_0_wdata_cmt_complete;
     logic fifo_0_wdata_cmt_nxtCmtEn;
+    logic fifo_0_cmt_pass_mul;
+    logic fifo_0_cmt_pass_ls;
 
     // ?
     logic fifo_0_wen_0;
@@ -928,6 +936,8 @@ module Clusterrob(
     assign fifo_0_wen_5 = io_widx_5_qidx[0] & io_wen_5;
 
     assign fifo_0_wen_badv = io_widx_5_qidx[0] & bke_rob_wen_badv;
+    assign fifo_0_cmt_pass_ls = io_widx_5_qidx[0] & cmt_pass_ls;
+    assign fifo_0_cmt_pass_mul = io_widx_4_qidx[0] & cmt_pass_mul;
 
   
 
@@ -1005,7 +1015,9 @@ module Clusterrob(
     .io_flush(io_flush),
     .eptyn(fifo_0_eptyn),
     .io_wdata_5_badv(io_wdata_5_badv),
-    .bke_rob_wen_badv(fifo_0_wen_badv)
+    .bke_rob_wen_badv(fifo_0_wen_badv),
+    .cmt_pass_mul(fifo_0_cmt_pass_mul),
+    .cmt_pass_ls(fifo_0_cmt_pass_ls)
     
   );
 
@@ -1035,6 +1047,8 @@ module Clusterrob(
   assign fifo_1_wen_5 = io_widx_5_qidx[1] & io_wen_5;
 
   assign fifo_1_wen_badv = io_widx_5_qidx[1] & bke_rob_wen_badv;
+  assign fifo_1_cmt_pass_ls = io_widx_5_qidx[1] & cmt_pass_ls;
+  assign fifo_1_cmt_pass_mul = io_widx_4_qidx[1] & cmt_pass_mul;
 
 
   ROB_FIFO  ROB_FIFO_inst_1 (
@@ -1110,7 +1124,9 @@ module Clusterrob(
     .io_flush(io_flush),
     .eptyn(fifo_1_eptyn),
     .io_wdata_5_badv(io_wdata_5_badv),
-    .bke_rob_wen_badv(fifo_1_wen_badv)
+    .bke_rob_wen_badv(fifo_1_wen_badv),
+    .cmt_pass_mul(fifo_1_cmt_pass_mul),
+    .cmt_pass_ls(fifo_1_cmt_pass_ls)
   );
   assign fifo_2_enq_valid = ((enqPtr_0[2] & io_enq_valid_0) | (enqPtr_1[2] & io_enq_valid_1) | (enqPtr_2[2] & io_enq_valid_2)) & allEnqReady;
   assign fifo_2_enq_rdVld = (enqPtr_0[2] & io_enq_bits_rdVld_0) | (enqPtr_1[2] & io_enq_bits_rdVld_1) | (enqPtr_2[2] & io_enq_bits_rdVld_2);
@@ -1137,6 +1153,8 @@ module Clusterrob(
   assign fifo_2_wen_5 = io_widx_5_qidx[2] & io_wen_5;
 
   assign fifo_2_wen_badv = io_widx_5_qidx[2] & bke_rob_wen_badv;
+  assign fifo_2_cmt_pass_ls = io_widx_5_qidx[2] & cmt_pass_ls;
+  assign fifo_2_cmt_pass_mul = io_widx_4_qidx[2] & cmt_pass_mul;
 
 
   ROB_FIFO  ROB_FIFO_inst_2 (
@@ -1211,7 +1229,9 @@ module Clusterrob(
     .io_flush(io_flush),
     .eptyn(fifo_2_eptyn),
     .io_wdata_5_badv(io_wdata_5_badv),
-    .bke_rob_wen_badv(fifo_2_wen_badv)
+    .bke_rob_wen_badv(fifo_2_wen_badv),
+    .cmt_pass_mul(fifo_2_cmt_pass_mul),
+    .cmt_pass_ls(fifo_2_cmt_pass_ls)
   );
 
   assign io_enq_ready = allEnqReady;

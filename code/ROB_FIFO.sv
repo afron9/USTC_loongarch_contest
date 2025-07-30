@@ -105,7 +105,9 @@ input [`EXCEPT_WIDTH-1:0] io_wdata_5_excep,
 input io_flush,
 output logic eptyn,
 input logic [31:0] io_wdata_5_badv, // badv instruction
-input logic bke_rob_wen_badv // badv instruction
+input logic bke_rob_wen_badv, // badv instruction
+input logic cmt_pass_mul,
+input logic cmt_pass_ls
 
     );
 
@@ -1064,6 +1066,13 @@ always @(posedge clock) begin
             q_0_badv <= io_enq_bits_badv;
 
         end
+        else if(cmt_pass_mul & io_widx_4[0]) begin
+            q_0_func <= {q_0_func[4:3],1'b1,q_0_func[1:0]};
+        end
+        else if(cmt_pass_ls & io_widx_5[0]) begin
+            q_0_func <= {q_0_func[4:3],1'b1,q_0_func[1:0]};
+        end
+
         if(bke_rob_wen_badv & io_widx_5[0]) begin
             q_0_badv <= io_wdata_5_badv;
         end
@@ -1112,6 +1121,12 @@ always @(posedge clock) begin
             q_1_prk <= io_enq_bits_prk;
             q_1_inst <= io_enq_bits_inst;
             q_1_badv <= io_enq_bits_badv;
+        end
+        else if(cmt_pass_mul & io_widx_4[1]) begin
+            q_1_func <= {q_1_func[4:3],1'b1,q_1_func[1:0]};
+        end
+        else if(cmt_pass_ls & io_widx_5[1]) begin
+            q_1_func <= {q_1_func[4:3],1'b1,q_1_func[1:0]};
         end
         if(bke_rob_wen_badv & io_widx_5[1]) begin
             q_1_badv <= io_wdata_5_badv;
@@ -1162,9 +1177,16 @@ always @(posedge clock) begin
             q_2_inst <= io_enq_bits_inst;
             q_2_badv <= io_enq_bits_badv;
             end 
+        else if(cmt_pass_mul & io_widx_4[2]) begin
+            q_2_func <= {q_2_func[4:3],1'b1,q_2_func[1:0]};
+        end
+        else if(cmt_pass_ls & io_widx_5[2]) begin
+            q_2_func <= {q_2_func[4:3],1'b1,q_2_func[1:0]};
+        end
         if(bke_rob_wen_badv & io_widx_5[2]) begin
             q_2_badv <= io_wdata_5_badv;
         end
+
         if(io_wen_cmt & hptr[2]) begin
             q_2_complete <= io_wdata_cmt_complete;
             q_2_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1211,6 +1233,12 @@ always @(posedge clock) begin
             q_3_inst <= io_enq_bits_inst;
             q_3_badv <= io_enq_bits_badv;
     end
+    else if(cmt_pass_mul & io_widx_4[3]) begin
+            q_3_func <= {q_3_func[4:3],1'b1,q_3_func[1:0]};
+        end
+        else if(cmt_pass_ls & io_widx_5[3]) begin
+            q_3_func <= {q_3_func[4:3],1'b1,q_3_func[1:0]};
+        end
         if(bke_rob_wen_badv & io_widx_5[3]) begin
             q_3_badv <= io_wdata_5_badv;
         end
@@ -1262,6 +1290,12 @@ always @(posedge clock) begin
             q_4_badv <= io_enq_bits_badv;
 
         end
+        else if(cmt_pass_mul & io_widx_4[4]) begin
+            q_4_func <= {q_4_func[4:3],1'b1,q_4_func[1:0]};
+        end
+        else if(cmt_pass_ls & io_widx_5[4]) begin
+            q_4_func <= {q_4_func[4:3],1'b1,q_4_func[1:0]};
+        end
         if(bke_rob_wen_badv & io_widx_5[4]) begin
             q_4_badv <= io_wdata_5_badv;
         end
@@ -1311,6 +1345,12 @@ always @(posedge clock) begin
             q_5_inst <= io_enq_bits_inst;
             q_5_badv <= io_enq_bits_badv;
     end
+        else if(cmt_pass_mul & io_widx_4[5]) begin
+            q_5_func <= {q_5_func[4:3],1'b1,q_5_func[1:0]};
+        end
+        else if(cmt_pass_ls & io_widx_5[5]) begin
+            q_5_func <= {q_5_func[4:3],1'b1,q_5_func[1:0]};
+        end
         if(bke_rob_wen_badv & io_widx_5[5]) begin
             q_5_badv <= io_wdata_5_badv;
         end
@@ -1361,6 +1401,12 @@ always @(posedge clock) begin
             q_6_badv <= io_enq_bits_badv;
             q_6_inst <= io_enq_bits_inst;
     end
+        else if(cmt_pass_mul & io_widx_4[6]) begin
+            q_6_func <= {q_6_func[4:3],1'b1,q_6_func[1:0]};
+        end
+        else if(cmt_pass_ls & io_widx_5[6]) begin
+            q_6_func <= {q_6_func[4:3],1'b1,q_6_func[1:0]};
+        end
         if(bke_rob_wen_badv & io_widx_5[6]) begin
             q_6_badv <= io_wdata_5_badv;
         end
@@ -1410,6 +1456,12 @@ always @(posedge clock) begin
             q_7_badv <= io_enq_bits_badv;
             q_7_inst <= io_enq_bits_inst;
     end
+        else if(cmt_pass_mul & io_widx_4[7]) begin
+            q_7_func <= {q_7_func[4:3],1'b1,q_7_func[1:0]};
+        end
+        else if(cmt_pass_ls & io_widx_5[7]) begin
+            q_7_func <= {q_7_func[4:3],1'b1,q_7_func[1:0]};
+        end
         if(bke_rob_wen_badv & io_widx_5[7]) begin
             q_7_badv <= io_wdata_5_badv;
         end
@@ -1459,6 +1511,12 @@ always @(posedge clock) begin
             q_8_badv <= io_enq_bits_badv;
             q_8_inst <= io_enq_bits_inst;
     end
+        else if(cmt_pass_mul & io_widx_4[8]) begin
+            q_8_func <= {q_8_func[4:3],1'b1,q_8_func[1:0]};
+        end
+        else if(cmt_pass_ls & io_widx_5[8]) begin
+            q_8_func <= {q_8_func[4:3],1'b1,q_8_func[1:0]};
+        end
         if(bke_rob_wen_badv & io_widx_5[8]) begin
             q_8_badv <= io_wdata_5_badv;
         end
@@ -1508,6 +1566,12 @@ always @(posedge clock) begin
             q_9_badv <= io_enq_bits_badv;
             q_9_inst <= io_enq_bits_inst;
     end
+        else if(cmt_pass_mul & io_widx_4[9]) begin
+            q_9_func <= {q_9_func[4:3],1'b1,q_9_func[1:0]};
+        end
+        else if(cmt_pass_ls & io_widx_5[9]) begin
+            q_9_func <= {q_9_func[4:3],1'b1,q_9_func[1:0]};
+        end
         if(bke_rob_wen_badv & io_widx_5[9]) begin
             q_9_badv <= io_wdata_5_badv;
         end
@@ -1558,6 +1622,12 @@ always @(posedge clock) begin
             q_10_inst <= io_enq_bits_inst;
 
     end
+        else if(cmt_pass_mul & io_widx_4[10]) begin
+            q_10_func <= {q_10_func[4:3],1'b1,q_10_func[1:0]};
+        end
+        else if(cmt_pass_ls & io_widx_5[10]) begin
+            q_10_func <= {q_10_func[4:3],1'b1,q_10_func[1:0]};
+        end
         if(bke_rob_wen_badv & io_widx_5[10]) begin
             q_10_badv <= io_wdata_5_badv;
         end
@@ -1607,6 +1677,12 @@ always @(posedge clock) begin
             q_11_badv <= io_enq_bits_badv;
             q_11_inst <= io_enq_bits_inst;
     end
+        else if(cmt_pass_mul & io_widx_4[11]) begin
+            q_11_func <= {q_11_func[4:3],1'b1,q_11_func[1:0]};
+        end
+        else if(cmt_pass_ls & io_widx_5[11]) begin
+            q_11_func <= {q_11_func[4:3],1'b1,q_11_func[1:0]};
+        end
         if(bke_rob_wen_badv & io_widx_5[11]) begin
             q_11_badv <= io_wdata_5_badv;
         end
@@ -1656,6 +1732,12 @@ always @(posedge clock) begin
             q_12_badv <= io_enq_bits_badv;
             q_12_inst <= io_enq_bits_inst;
     end
+        else if(cmt_pass_mul & io_widx_4[12]) begin
+            q_12_func <= {q_12_func[4:3],1'b1,q_12_func[1:0]};
+        end
+        else if(cmt_pass_ls & io_widx_5[12]) begin
+            q_12_func <= {q_12_func[4:3],1'b1,q_12_func[1:0]};
+        end
         if(bke_rob_wen_badv & io_widx_5[12]) begin
             q_12_badv <= io_wdata_5_badv;
         end
@@ -1705,6 +1787,12 @@ always @(posedge clock) begin
             q_13_badv <= io_enq_bits_badv;
             q_13_inst <= io_enq_bits_inst;
     end
+        else if(cmt_pass_mul & io_widx_4[13]) begin
+            q_13_func <= {q_13_func[4:3],1'b1,q_13_func[1:0]};
+        end
+        else if(cmt_pass_ls & io_widx_5[13]) begin
+            q_13_func <= {q_13_func[4:3],1'b1,q_13_func[1:0]};
+        end
         if(bke_rob_wen_badv & io_widx_5[13]) begin
             q_13_badv <= io_wdata_5_badv;
         end

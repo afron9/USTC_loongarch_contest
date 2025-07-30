@@ -57,6 +57,7 @@ module MuldivPipeline(
     output logic cmt_rob_wen,     // connected
     output logic cmt_rob_wdata_complete,    // connected
     output logic cmt_rob_wdata_nxtCmtEn,    // connected
+    output logic cmt_pass,
 
     // forwarding signals
     output logic [`Preg_FL_Width-1:0] fwd_prj,
@@ -241,8 +242,9 @@ module MuldivPipeline(
     assign cmt_rob_widx_offset = deq_robIdx_offset_ex;
     assign cmt_rob_widx_qidx = deq_robIdx_qidx_ex;
     assign cmt_rob_wen = deq_valid & ready;
-    assign cmt_rob_wdata_complete = deq_valid & ready & ~deq_op_ex[17];
+    assign cmt_rob_wdata_complete = deq_valid & ready & ~deq_op_ex[17] & ~deq_op_ex[12];
     assign cmt_rob_wdata_nxtCmtEn = deq_valid & ready & ~deq_op_ex[17] & ~deq_op_ex[12];
+    assign cmt_pass = deq_valid & ready & (deq_op_ex[17] | deq_op_ex[12]);
 
     assign fwd_prd = deq_prd_ex;
     assign fwd_prdVld = deq_rdVld_ex & deq_valid & ready & ~deq_op_ex[17];
