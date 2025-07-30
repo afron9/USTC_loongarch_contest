@@ -1483,6 +1483,7 @@ module CPU(
     .uncache_load_is_latest(mem_islatest),
     .lower_read_willing(d_arready),
     .lower_write_willing(awready),
+    .miss_icache(icache_miss_0),
     .axi_wdata(axi_wdata_d),
     .axi_write_addr(axi_write_addr_d),
     .axi_read_addr(axi_read_addr_d),

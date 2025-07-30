@@ -22,6 +22,7 @@ module dcache_top (
   input  logic         uncache_load_is_latest,
   input  logic         lower_read_willing,
   input  logic         lower_write_willing,
+  input  logic         miss_icache,
   output logic         enq_ready,
   output logic [127:0] axi_wdata,
   output logic [31:0]  axi_write_addr,
@@ -85,8 +86,18 @@ module dcache_top (
   logic miss_commit;
   logic [3:0] strb_sb;
   logic deq_valid;
+  logic cacop_en_icache_buf, cacop_en_icache_temp;
 
-  assign valid_commit = deq_valid & ~cacop_en_icache;
+  assign cacop_en_icache = cacop_en_icache_buf | cacop_en_icache_temp;
+
+  always @(posedge clk) begin
+    if (! rstn) cacop_en_icache_buf <= 1'b0;
+    else if (cacop_en_icache_temp) cacop_en_icache_buf <= 1'b1;
+    else if (miss_icache) cacop_en_icache_buf <= cacop_en_icache_buf;
+    else cacop_en_icache_buf <= 1'b0;
+  end
+
+  assign valid_commit = deq_valid & ~cacop_en_icache_temp;
 
   always @(*) begin
     if (store_type_sb[1]) begin
@@ -130,7 +141,7 @@ module dcache_top (
   logic empty_of_commit, empty_of_not_finish;
 
   assign cacop_en_commit = deq_cacop & (cacop_code[1:0] == 2'b01) & deq_valid; 
-  assign cacop_en_icache = deq_cacop & (cacop_code[1:0] == 2'b00) & deq_valid;
+  assign cacop_en_icache_temp = deq_cacop & (cacop_code[1:0] == 2'b00) & deq_valid;
 
   assign invalid_sc_w_infer = llbit_check & ~llbit_value;
 

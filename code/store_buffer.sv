@@ -10,6 +10,7 @@
 `define WORD 69:38
 `define CACOP 70
 `define LLBIT_CHECK 71
+`define CACOP_CODE 73:72
 
 module store_buffer (
   input  logic        clk, rstn,
@@ -72,10 +73,13 @@ module store_buffer (
 
   logic real_commit, real_enq_valid; // 实际提交和入队标志，排除正在处理的cacop
 
+  logic i_cacop;
+  assign i_cacop = deq_cacop_code[1:0] == 2'b00 && deq_cacop && deq_valid;
+
   assign real_commit = commit & ~handling_cacop; // 实际提交标志，排除正在处理的cacop
   assign real_enq_valid = enq_valid & ~handling_cacop; // 实际入队标志，排除正在处理的cacop
 
-  assign cptr_next = finish ? ShiftAdd1(cptr) : cptr;
+  assign cptr_next = finish | i_cacop ? ShiftAdd1(cptr) : cptr;
   assign hptr_next = (deq_ready && eptyn) ? ShiftAdd1(hptr) : hptr;
   assign rptr_next = real_commit ? ShiftAdd1(rptr) : rptr;
   assign tptr_next = (real_enq_valid && fulln) ? ShiftAdd1(tptr) : tptr;
@@ -93,14 +97,14 @@ module store_buffer (
     end
     else if (real_commit) begin
       case (rptr)
-        8'b00000001: handling_cacop <= regs[0][`CACOP];
-        8'b00000010: handling_cacop <= regs[1][`CACOP];
-        8'b00000100: handling_cacop <= regs[2][`CACOP];
-        8'b00001000: handling_cacop <= regs[3][`CACOP];
-        8'b00010000: handling_cacop <= regs[4][`CACOP];
-        8'b00100000: handling_cacop <= regs[5][`CACOP];
-        8'b01000000: handling_cacop <= regs[6][`CACOP];
-        default: handling_cacop <= regs[7][`CACOP];
+        8'b00000001: handling_cacop <= regs[0][`CACOP] && regs[0][`CACOP_CODE] == 2'b01;
+        8'b00000010: handling_cacop <= regs[1][`CACOP] && regs[1][`CACOP_CODE] == 2'b01;
+        8'b00000100: handling_cacop <= regs[2][`CACOP] && regs[2][`CACOP_CODE] == 2'b01;
+        8'b00001000: handling_cacop <= regs[3][`CACOP] && regs[3][`CACOP_CODE] == 2'b01;
+        8'b00010000: handling_cacop <= regs[4][`CACOP] && regs[4][`CACOP_CODE] == 2'b01;
+        8'b00100000: handling_cacop <= regs[5][`CACOP] && regs[5][`CACOP_CODE] == 2'b01;
+        8'b01000000: handling_cacop <= regs[6][`CACOP] && regs[6][`CACOP_CODE] == 2'b01;
+        default: handling_cacop <= regs[7][`CACOP] && regs[7][`CACOP_CODE] == 2'b01;
       endcase
     end
   end
@@ -125,7 +129,7 @@ module store_buffer (
     if (! rstn) fulln <= 1'b1;
     else if (flush) fulln <= ~full_of_commit;
     else if (real_enq_valid) fulln <= ~(|(cptr_next & tptr_next));
-    else if (finish) fulln <= 1'b1;
+    else if (finish | i_cacop) fulln <= 1'b1;
   end
 
   always @(posedge clk) begin
@@ -144,18 +148,18 @@ module store_buffer (
   always @(posedge clk) begin
     if (! rstn | flush) full_of_commit <= 1'b0;
     else if (real_commit) full_of_commit <= (|(rptr_next & hptr_next));
-    else if (finish) full_of_commit <= 1'b0;
+    else if (finish | i_cacop) full_of_commit <= 1'b0;
   end
 
   always @(posedge clk) begin
     if (! rstn | flush) empty_of_commit <= 1'b1;
-    else if (finish) empty_of_commit <= (|(cptr_next & rptr_next));
+    else if (finish | i_cacop) empty_of_commit <= (|(cptr_next & rptr_next));
     else if (commit) empty_of_commit <= 1'b0;
   end
 
   always @(posedge clk) begin
     if (! rstn | flush) empty_of_not_finish <= 1'b1;
-    else if (finish) empty_of_not_finish <= (|(cptr_next & hptr_next));
+    else if (finish | i_cacop) empty_of_not_finish <= (|(cptr_next & hptr_next));
     else if (deq_ready & eptyn) empty_of_not_finish <= 1'b0;
   end
 
@@ -220,7 +224,7 @@ module store_buffer (
       endcase
     end
 
-    if (finish) begin
+    if (finish | i_cacop) begin
       case (cptr)
         8'b00000001: begin
           regs[0][0] <= 1'b0; // 清除提交标志

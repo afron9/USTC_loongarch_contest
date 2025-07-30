@@ -74,7 +74,7 @@ module icache #(
   assign cacop_code2_buf1 = cacop_code_buf1[1];
 
   logic next_miss, former_miss;
-  logic uncache_buf2, cacop_en_buf1;
+  logic uncache_buf2, cacop_en_buf1, cacop_en_buf2;
   logic clear_miss, bram_enable;
   logic [1:0] index_sel, v;
   logic [1:0] hit, hit_buf2_backup, real_hit;
@@ -153,14 +153,14 @@ module icache #(
   );
 
   register #(
-    .WIDTH(26+1+128+2+2+1+1)
+    .WIDTH(26+1+128+2+2+1+1+1)
   )
   register_2 (
     .clk(clk),
     .rstn(rstn & (~flush | miss)),
     .we(~miss & ~stall),
-    .din({ptag_buf1, index_buf1, exception_ADEF_buf1, index_sel[0] ? chosen_read_data_buf2_backup : chosen_read_data, use_info, offset_buf1, valid_buf1, uncache}),
-    .dout({ptag_buf2, index_buf2, exception_ADEF_buf2, chosen_read_data_buf2, use_info_buf2, offset_buf2, valid_buf2, uncache_buf2})
+    .din({ptag_buf1, index_buf1, exception_ADEF_buf1, index_sel[0] ? chosen_read_data_buf2_backup : chosen_read_data, use_info, offset_buf1, valid_buf1, uncache, cacop_en_buf1}),
+    .dout({ptag_buf2, index_buf2, exception_ADEF_buf2, chosen_read_data_buf2, use_info_buf2, offset_buf2, valid_buf2, uncache_buf2, cacop_en_buf2})
   );
 
   register #(
@@ -181,7 +181,7 @@ module icache #(
     .rstn(rstn),
     .refill_enable(refill_enable),
     .miss(miss),
-    .uncache(uncache_buf2 & valid_buf2),
+    .uncache(uncache_buf2 & valid_buf2 & ~cacop_en_buf2),
     .read_willing(read_willing),
     .lower_read_willing(lower_read_willing),
     .clear_miss(clear_miss),
