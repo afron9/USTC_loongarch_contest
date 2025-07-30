@@ -120,7 +120,7 @@ module icache #(
 
   assign cacop_operate_only_tag = cacop_en_buf1 & cacop_code0_buf1 & valid_buf1;
   assign data_table_write_en = {2{index_sel[1] & ~uncache_buf2 & ~have_flushed}} & ~use_info_buf2;
-  assign tag_table_write_en = index_sel[1] ? data_table_write_en : {cacop_victim_way_buf1, ~cacop_victim_way_buf1};
+  assign tag_table_write_en = index_sel[1] ? data_table_write_en : {cacop_victim_way_buf1, ~cacop_victim_way_buf1} & {2{cacop_operate_only_tag}};
   assign use_table_write_en = index_sel[1] ? ~use_info_buf2 & {2{~uncache_buf2 & ~have_flushed}} : real_hit & {2{~uncache_buf2 & ~have_flushed}};
   assign data_index_sel_value = index_sel[1] ? index_buf2 : index;
   assign use_index_sel_value = index_sel[1] ? index_buf2 : index_buf1;

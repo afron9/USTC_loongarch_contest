@@ -63,8 +63,8 @@ assign replace_enable_commit = (write_cs == WRITE_COMMIT) && replace_enable;
 
 assign axi_wdata = (write_cs == WRITE_INFER) ? axi_wdata_infer : axi_wdata_commit;
 
-assign axi_read_addr = (read_ns == READ_INFER) ? addr_read_infer : addr_read_commit;
-assign axi_write_addr = (write_ns == WRITE_INFER) ? addr_write_infer : addr_write_commit;
+assign axi_read_addr = (read_ns == READ_INFER || read_cs == READ_INFER) ? addr_read_infer : addr_read_commit;
+assign axi_write_addr = (write_ns == WRITE_INFER || write_cs == WRITE_INFER) ? addr_write_infer : addr_write_commit;
 
 assign lower_read_willing_infer = (read_cs == READ_INFER) && lower_read_willing;
 assign lower_read_willing_commit = (read_cs == READ_COMMIT) && lower_read_willing;
