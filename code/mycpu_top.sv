@@ -74,6 +74,12 @@ module core_top(
   output logic [31:0] debug0_wb_rf_wdata,
   output logic [3:0] debug0_wb_rf_wen
 
+  `ifdef DIFFTEST_EN
+  ,
+    output logic [31:0] pregs[0:67]
+
+  `endif
+
 
     );
     logic clock;
@@ -349,7 +355,7 @@ reg [31:0] cmt1_wdata;
 
 reg cmt_tlbfill_en;
 reg [31:0] cmt_rand_index;
-wire [31:0] pregs[0:67];
+// wire [31:0] pregs[0:67];
 wire [31:0] regs[0:31];
 wire time_jumpEn;
 wire csr_rstat;

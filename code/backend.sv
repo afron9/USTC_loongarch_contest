@@ -226,7 +226,7 @@ module backend(
 
     `ifdef DIFFTEST_EN
     ,
-    output logic[31:0] pregs[0:67]
+    output logic [31:0] pregs[0:67] // 
     `endif
 
     );
@@ -2085,6 +2085,11 @@ module backend(
     .debug0_rf_data(debug0_rf_data),
     .debug1_rf_num(debug1_rf_num),
     .debug1_rf_data(debug1_rf_data)
+
+    `ifdef DIFFTEST_EN
+    ,
+    .pregs(pregs)
+    `endif
   );
 
   forward  forward_inst (
