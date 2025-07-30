@@ -311,6 +311,7 @@ logic wait_csrrd;
 logic wait_csrwr;
 logic wait_csrxchg;
 logic wait_cacop;
+logic wait_cacop_reg;
 logic wait_idle;
 logic is_idle;
 logic [31:0] timerl;
@@ -403,6 +404,15 @@ always @(posedge clock) begin
   end
   else begin
     handling_cacop_reg <= handling_cacop;
+  end
+end
+
+always @(posedge clock) begin
+  if(reset | flush_idle) begin
+    wait_cacop_reg <= 1'b0;
+  end
+  else if (wait_cacop) begin
+    wait_cacop_reg <= ~handling_cacop;
   end
 end
 
@@ -605,7 +615,7 @@ assign fte_rnm_srat_prd_1 = deq_1_bits_prd;
 // signals related to store buffer
 assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 | 
                       deq_1_valid & deq_1_bits_op[20] & ~fault_jumpEn_1 | 
-                      wait_cacop & ~handling_cacop;
+                      wait_cacop & ~handling_cacop & ~wait_cacop_reg;
 
  BLevelPAdder  BLevelPAdder_inst_0 (
     .io_src1(deq_0_bits_pc),
