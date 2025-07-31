@@ -295,7 +295,7 @@ module dcache #(
   assign replay_uncache_load = valid_buf2_infer & ~uncache_load_is_latest_buf2 & uncache_buf2_infer;
 
   assign miss_next_infer = (~(|hit_infer) | (uncache_buf1_infer & uncache_load_is_latest_buf1)) & valid_buf1_infer & ~exception_ALE_buf1 & ~fake_miss1_infer;
-  assign miss_next_commit = (~(|hit_commit) | uncache_buf1_commit | (cacop_en_buf1_commit & (cacop_code1_buf1 & cacop_code1_dirty | (cacop_code2_buf1 & cacop_code2_dirty)))) & valid_buf1_commit & ~invalid_sc_w_buf1_commit & ~fake_miss1_commit;
+  assign miss_next_commit = (~(|hit_commit) | (uncache_buf1_commit & ~cacop_en_buf1_commit) | (cacop_en_buf1_commit & (cacop_code1_buf1 & cacop_code1_dirty | (cacop_code2_buf1 & cacop_code2_dirty)))) & valid_buf1_commit & ~invalid_sc_w_buf1_commit & ~fake_miss1_commit;
 
   always @(posedge clk) begin
     if (! rstn | flush_buf) able_complement_uncache_load <= empty_of_commit;
@@ -474,7 +474,8 @@ module dcache #(
   assign index_sel_value_data_commit = index_sel_for_read_commit[1] ? index_buf2_commit : index_buf1_commit;
   assign index_sel_value_reg_infer = index_sel_for_read_infer[1] ? index_buf2_infer : index_buf1_infer;
   assign index_sel_value_reg_commit = index_sel_value_data_commit;
-  assign index_sel_value_tag_commit = cacop_operate_only_tag ? index_buf1_commit : index_sel_value_tag_commit_temp;
+  //assign index_sel_value_tag_commit = cacop_operate_only_tag ? index_buf1_commit : index_sel_value_tag_commit_temp;
+  assign index_sel_value_tag_commit = index_sel_value_tag_commit_temp;
   assign strb_sel_value_commit = real_index_sel_commit[1] ? strb_buf2_commit : strb_buf1_commit;
   assign offset_sel_value_commit = offset_buf1_commit;
   assign data_table_write_en_infer = {2{index_sel_infer[1] & ~uncache_buf2_infer}} & ~use_table_data_buf2_infer & ~dirty_table_read_data_infer;
