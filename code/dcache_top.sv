@@ -46,7 +46,8 @@ module dcache_top (
   output logic [31:0]  error_badv_addr,
   output logic         exception_ALE_buf2,
   output logic         cacop_en_icache,
-  output logic [1:0]   cacop_code_commit
+  output logic [1:0]   cacop_code_commit,
+  output logic [31:0]  addr_diff
 );
 
   logic finish_sb;
@@ -224,7 +225,8 @@ module dcache_top (
     .d_wsize(d_wsize),
     .d_wlen(d_wlen),
     .d_wstrb(d_wstrb),
-    .tag_buf1_infer(tag_buf1_infer)
+    .tag_buf1_infer(tag_buf1_infer),
+    .addr_diff(addr_diff)
   );
 
   store_buffer  store_buffer_inst (
