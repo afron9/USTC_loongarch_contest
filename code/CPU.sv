@@ -491,7 +491,7 @@ module CPU(
     logic cmt_pass_ls;
     logic [31:0] cmt_wdata_diff;
     logic [31:0] cmt_vaddr_diff;
-    logic [31:0] cmt_paddr_diff;
+    // logic [31:0] cmt_paddr_diff;
 
     // cmt_bke branch signals
     logic [5:0] rf_bdb_ridx_offset;
@@ -526,7 +526,7 @@ module CPU(
     logic [31:0] badv_in;
     logic badv_enable;
     logic [31:0] cmt_badv_5;
-    logic [31:0] addr_diff;
+    // logic [31:0] addr_diff;
     logic [31:0] wdata_diff;
 
 
@@ -1192,7 +1192,7 @@ module CPU(
     .cmt_pass_ls(cmt_pass_ls),
     .cmt_wdata_diff(cmt_wdata_diff),
     .cmt_vaddr_diff(cmt_vaddr_diff),
-    .cmt_paddr_diff(cmt_paddr_diff),
+    // .cmt_paddr_diff(cmt_paddr_diff),
     .cmt_rf_prj_6(cmt_rf_prj_6),
     .cmt_rf_prk_6(cmt_rf_prk_6),
     .cmt_rf_prd_6(cmt_rf_prd_6),
@@ -1231,7 +1231,7 @@ module CPU(
     .st_finish(st_finish),
     .badv_in(badv_in),
     .badv_enable(badv_enable),
-    .addr_diff(addr_diff),
+    // .addr_diff(addr_diff),
     .wdata_diff(wdata_diff),
 
     .debug0_rf_num(fte_rnm_srat_prd_0),
@@ -1326,7 +1326,7 @@ module CPU(
     `ifdef DIFFTEST_EN
     .cmt_wdata_diff(cmt_wdata_diff),
     .cmt_vaddr_diff(cmt_vaddr_diff),
-    .cmt_paddr_diff(cmt_paddr_diff),
+    // .cmt_paddr_diff(cmt_paddr_diff),
     `endif
 
     // branch signals
@@ -1540,11 +1540,10 @@ module CPU(
     .d_wlen(d_wlen),
     .d_wstrb(d_wstrb),
     .tag_buf1_infer(vaddr_d),
-    .error_badv_addr(badv_in),
+    .error_physical_addr(badv_in),
     .exception_ALE_buf2(badv_enable),
     .cacop_en_icache(cacop_en_icache),
     .cacop_code_commit(cacop_code_icache),
-    .addr_diff(addr_diff),
     .wdata_diff(wdata_diff)
   );
 

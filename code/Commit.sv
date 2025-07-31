@@ -108,9 +108,9 @@
   input logic cmt_pass_mul,
   input logic cmt_pass_ls,
   `ifdef DIFFTEST_EN
-  output logic [31:0] cmt_wdata_diff,
-  output logic [31:0] cmt_vaddr_diff,
-  output logic [31:0] cmt_paddr_diff,
+  input logic [31:0] cmt_wdata_diff,
+  input logic [31:0] cmt_vaddr_diff,
+  // output logic [31:0] cmt_paddr_diff,
   `endif
 
   // branch execution stage 
@@ -338,12 +338,12 @@ logic cmt_flush;
 assign bke_deq_st_offset = deq_0_hptr;
 assign bke_deq_st_qidx = deq_0_qidx;
 `ifdef DIFFTEST_EN
-logic [31:0] deq_0_bits_paddr;
+logic [31:0] deq_0_bits_vaddr;
 assign isload = deq_0_bits_op[19] & deq_0_valid;
 assign isstore = deq_0_bits_op[20] & deq_0_valid;
 assign debug_wdata = deq_0_bits_imm;
-assign debug_vaddr = deq_0_bits_badv;
-assign debug_paddr = deq_0_bits_paddr;
+assign debug_vaddr = deq_0_bits_vaddr;
+assign debug_paddr = deq_0_bits_badv;
 `endif
 
 
@@ -697,6 +697,9 @@ assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 & ~is_ca
     .io_wdata_5_excep(bke_rob_wdata_5_excep),       //yes
     .wdata_5_badv(bke_rob_wdata_5_badv),
     .bke_rob_wen_badv(bke_rob_wen_badv),
+
+    .wdata_5_vaddr(cmt_vaddr_diff),
+    .wdata_5_wdata(cmt_wdata_diff),
     .cmt_pass_mul(cmt_pass_mul),    //yes
     .cmt_pass_ls(cmt_pass_ls),    //yes
 
@@ -719,6 +722,7 @@ assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 & ~is_ca
     .io_eptyn(eptyn),    //yes
     .deq_0_bits_inst(deq_0_bits_inst),  //yes
     .deq_0_bits_badv(deq_0_bits_badv),  //yes
+    .deq_0_bits_vaddr(deq_0_bits_vaddr),
     
 
     // deq 1 signals

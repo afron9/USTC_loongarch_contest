@@ -93,11 +93,11 @@ module LSPipeline(
     output logic cmt_badv_wen,  //connected
     input logic [31:0] badv_in, //connected
     input logic badv_enable,
-    input logic [31:0] addr_diff,
+    // input logic [31:0] addr_diff,
     input logic [31:0] wdata_diff,
     output logic [31:0] cmt_wdata_diff,
-    output logic [31:0] cmt_vaddr_diff,
-    output logic [31:0] cmt_paddr_diff
+    output logic [31:0] cmt_vaddr_diff
+    // output logic [31:0] cmt_paddr_diff
 
     );  
 
@@ -341,7 +341,7 @@ module LSPipeline(
             cmt_badv_5 <= 32'b0;
             cmt_vaddr_diff <= 32'b0;
             cmt_wdata_diff <= 32'b0;
-            cmt_paddr_diff <= 32'b0;
+            // cmt_paddr_diff <= 32'b0;
         end
         else if(flush) begin
             wb_prd <= `Preg_FL_Width'b0;
@@ -359,7 +359,7 @@ module LSPipeline(
             cmt_badv_5 <= 32'b0;
             cmt_vaddr_diff <= 32'b0;
             cmt_wdata_diff <= 32'b0;
-            cmt_paddr_diff <= 32'b0;
+            // cmt_paddr_diff <= 32'b0;
         end
         else if(st_finish | rdata_valid) begin
             wb_prd <= deq_wb_prd;
@@ -377,7 +377,7 @@ module LSPipeline(
             cmt_badv_5 <= badv_in; // connected
             cmt_vaddr_diff <= deq_vaddr;
             cmt_wdata_diff <= wdata_diff;
-            cmt_paddr_diff <= addr_diff;
+            // cmt_paddr_diff <= addr_diff;
         end
         else begin
             inst_valid_wb <= 1'b0;

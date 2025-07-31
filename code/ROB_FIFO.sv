@@ -39,7 +39,7 @@ input logic [`Preg_FL_Width-1:0] io_enq_bits_prj,
 input logic [`Preg_FL_Width-1:0] io_enq_bits_prk,
 input logic [31:0] io_enq_bits_inst, // instruction
 input logic [31:0]io_enq_bits_badv, // badv instruction
-input logic [31:0]io_enq_bits_paddr,
+input logic [31:0]io_enq_bits_vaddr,
 
 // enq address
 output logic [13:0] io_enqIdx,
@@ -63,7 +63,7 @@ output logic [`Preg_FL_Width-1:0] io_deq_bits_prj,
 output logic [`Preg_FL_Width-1:0] io_deq_bits_prk,
 output logic [31:0] io_deq_bits_inst, // instruction
 output logic [31:0] io_deq_bits_badv, // badv instruction
-output logic [31:0] io_deq_bits_paddr,
+output logic [31:0] io_deq_bits_vaddr,
 
 // 14位，读PC
 // input [13:0] io_ridx_0,
@@ -107,10 +107,11 @@ input [`EXCEPT_WIDTH-1:0] io_wdata_5_excep,
 input io_flush,
 output logic eptyn,
 input logic [31:0] io_wdata_5_badv, // badv instruction
-input logic [31:0] io_wdata_5_paddr,
+input logic [31:0] io_wdata_5_vaddr,
 input logic bke_rob_wen_badv, // badv instruction
 input logic cmt_pass_mul,
-input logic cmt_pass_ls
+input logic cmt_pass_ls,
+input logic [31:0] io_wdata_5_wdata
 
     );
 
@@ -129,7 +130,7 @@ input logic cmt_pass_ls
  logic [`Preg_FL_Width-1:0] q_0_prk;
  logic [31:0] q_0_inst; // instruction
     logic [31:0] q_0_badv; // badv instruction
-    logic [31:0] q_0_paddr;
+    logic [31:0] q_0_vaddr;
 
  logic [`EXCEPT_WIDTH-1:0] q_1_excep;
  logic  [31:0] q_1_pc;
@@ -146,7 +147,7 @@ input logic cmt_pass_ls
  logic [`Preg_FL_Width-1:0] q_1_prk;
     logic [31:0] q_1_inst; // instruction
     logic [31:0] q_1_badv; // badv instruction
-    logic [31:0] q_1_paddr;
+    logic [31:0] q_1_vaddr;
 
  logic [`EXCEPT_WIDTH-1:0] q_2_excep;
  logic  [31:0] q_2_pc;
@@ -163,7 +164,7 @@ input logic cmt_pass_ls
  logic [`Preg_FL_Width-1:0] q_2_prk;
     logic [31:0] q_2_inst; // instruction
         logic [31:0] q_2_badv; // badv instruction
-        logic [31:0] q_2_paddr;
+        logic [31:0] q_2_vaddr;
 
  logic [`EXCEPT_WIDTH-1:0] q_3_excep;
  logic  [31:0] q_3_pc;
@@ -180,7 +181,7 @@ input logic cmt_pass_ls
  logic [`Preg_FL_Width-1:0] q_3_prk;
     logic [31:0] q_3_inst; // instruction
         logic [31:0] q_3_badv; // badv instruction
-        logic [31:0] q_3_paddr;
+        logic [31:0] q_3_vaddr;
 
  logic [`EXCEPT_WIDTH-1:0] q_4_excep;
  logic  [31:0] q_4_pc;
@@ -197,7 +198,7 @@ input logic cmt_pass_ls
     logic [`Preg_FL_Width-1:0] q_4_prk;
     logic [31:0] q_4_inst; // instruction
     logic [31:0] q_4_badv; // badv instruction
-    logic [31:0] q_4_paddr;
+    logic [31:0] q_4_vaddr;
 
  logic [`EXCEPT_WIDTH-1:0] q_5_excep;
  logic  [31:0] q_5_pc;
@@ -214,7 +215,7 @@ input logic cmt_pass_ls
     logic [`Preg_FL_Width-1:0] q_5_prk;
     logic [31:0] q_5_inst; // instruction
     logic [31:0] q_5_badv; // badv instruction
-    logic [31:0] q_5_paddr;
+    logic [31:0] q_5_vaddr;
 
  logic [`EXCEPT_WIDTH-1:0] q_6_excep;
  logic  [31:0] q_6_pc;
@@ -231,7 +232,7 @@ input logic cmt_pass_ls
     logic [`Preg_FL_Width-1:0] q_6_prk;
     logic [31:0] q_6_inst; // instruction
     logic [31:0] q_6_badv; // badv instruction
-    logic [31:0] q_6_paddr;
+    logic [31:0] q_6_vaddr;
 
  logic [`EXCEPT_WIDTH-1:0] q_7_excep;
  logic  [31:0] q_7_pc;
@@ -248,7 +249,7 @@ input logic cmt_pass_ls
     logic [`Preg_FL_Width-1:0] q_7_prk;
     logic [31:0] q_7_inst; // instruction
     logic [31:0] q_7_badv; // badv instruction
-    logic [31:0] q_7_paddr;
+    logic [31:0] q_7_vaddr;
 
  logic [`EXCEPT_WIDTH-1:0] q_8_excep;
  logic  [31:0] q_8_pc;
@@ -265,7 +266,7 @@ input logic cmt_pass_ls
     logic [`Preg_FL_Width-1:0] q_8_prk;
     logic [31:0] q_8_inst; // instruction
     logic [31:0] q_8_badv; // badv instruction
-    logic [31:0] q_8_paddr;
+    logic [31:0] q_8_vaddr;
 
  logic [`EXCEPT_WIDTH-1:0] q_9_excep;
  logic  [31:0] q_9_pc;
@@ -282,7 +283,7 @@ input logic cmt_pass_ls
  logic [`Preg_FL_Width-1:0] q_9_prk;
     logic [31:0] q_9_inst; // instruction
     logic [31:0] q_9_badv; // badv instruction
-    logic [31:0] q_9_paddr;
+    logic [31:0] q_9_vaddr;
 
  logic [`EXCEPT_WIDTH-1:0] q_10_excep;
  logic  [31:0] q_10_pc;
@@ -299,7 +300,7 @@ input logic cmt_pass_ls
  logic [`Preg_FL_Width-1:0] q_10_prk;
     logic [31:0] q_10_inst; // instruction
     logic [31:0] q_10_badv; // badv instruction
-    logic [31:0] q_10_paddr;
+    logic [31:0] q_10_vaddr;
 
 
  logic [`EXCEPT_WIDTH-1:0] q_11_excep;
@@ -317,7 +318,7 @@ input logic cmt_pass_ls
     logic [`Preg_FL_Width-1:0] q_11_prk;
     logic [31:0] q_11_inst; // instruction
     logic [31:0] q_11_badv; // badv instruction
-    logic [31:0] q_11_paddr;
+    logic [31:0] q_11_vaddr;
 
  logic [`EXCEPT_WIDTH-1:0] q_12_excep;
  logic  [31:0] q_12_pc;
@@ -334,7 +335,7 @@ input logic cmt_pass_ls
     logic [`Preg_FL_Width-1:0] q_12_prk;
     logic [31:0] q_12_inst; // instruction
     logic [31:0] q_12_badv; // badv instruction
-    logic [31:0] q_12_paddr;
+    logic [31:0] q_12_vaddr;
 
  logic [`EXCEPT_WIDTH-1:0] q_13_excep;
  logic  [31:0] q_13_pc;
@@ -351,7 +352,7 @@ input logic cmt_pass_ls
     logic [`Preg_FL_Width-1:0] q_13_prk;
     logic [31:0] q_13_inst; // instruction
     logic [31:0] q_13_badv; // badv instruction
-    logic [31:0] q_13_paddr;
+    logic [31:0] q_13_vaddr;
 
  logic fulln;
 //  logic eptyn;
@@ -807,34 +808,34 @@ assign deq_bits_badv_11 = hptr[11] ? q_11_badv : 32'h0;
 assign deq_bits_badv_12 = hptr[12] ? q_12_badv : 32'h0;
 assign deq_bits_badv_13 = hptr[13] ? q_13_badv : 32'h0;
 
-logic [31:0] deq_bits_paddr_0;
-logic [31:0] deq_bits_paddr_1;
-logic [31:0] deq_bits_paddr_2;
-logic [31:0] deq_bits_paddr_3;
-logic [31:0] deq_bits_paddr_4;
-logic [31:0] deq_bits_paddr_5;
-logic [31:0] deq_bits_paddr_6;
-logic [31:0] deq_bits_paddr_7;
-logic [31:0] deq_bits_paddr_8;
-logic [31:0] deq_bits_paddr_9;
-logic [31:0] deq_bits_paddr_10;
-logic [31:0] deq_bits_paddr_11;
-logic [31:0] deq_bits_paddr_12;
-logic [31:0] deq_bits_paddr_13;
-assign deq_bits_paddr_0 = hptr[0] ? q_0_paddr : 32'h0;
-assign deq_bits_paddr_1 = hptr[1] ? q_1_paddr : 32'h0;
-assign deq_bits_paddr_2 = hptr[2] ? q_2_paddr : 32'h0;
-assign deq_bits_paddr_3 = hptr[3] ? q_3_paddr : 32'h0;
-assign deq_bits_paddr_4 = hptr[4] ? q_4_paddr : 32'h0;
-assign deq_bits_paddr_5 = hptr[5] ? q_5_paddr : 32'h0;
-assign deq_bits_paddr_6 = hptr[6] ? q_6_paddr : 32'h0;
-assign deq_bits_paddr_7 = hptr[7] ? q_7_paddr : 32'h0;
-assign deq_bits_paddr_8 = hptr[8] ? q_8_paddr : 32'h0;
-assign deq_bits_paddr_9 = hptr[9] ? q_9_paddr : 32'h0;
-assign deq_bits_paddr_10 = hptr[10] ? q_10_paddr : 32'h0;
-assign deq_bits_paddr_11 = hptr[11] ? q_11_paddr : 32'h0;
-assign deq_bits_paddr_12 = hptr[12] ? q_12_paddr : 32'h0;
-assign deq_bits_paddr_13 = hptr[13] ? q_13_paddr : 32'h0;
+logic [31:0] deq_bits_vaddr_0;
+logic [31:0] deq_bits_vaddr_1;
+logic [31:0] deq_bits_vaddr_2;
+logic [31:0] deq_bits_vaddr_3;
+logic [31:0] deq_bits_vaddr_4;
+logic [31:0] deq_bits_vaddr_5;
+logic [31:0] deq_bits_vaddr_6;
+logic [31:0] deq_bits_vaddr_7;
+logic [31:0] deq_bits_vaddr_8;
+logic [31:0] deq_bits_vaddr_9;
+logic [31:0] deq_bits_vaddr_10;
+logic [31:0] deq_bits_vaddr_11;
+logic [31:0] deq_bits_vaddr_12;
+logic [31:0] deq_bits_vaddr_13;
+assign deq_bits_vaddr_0 = hptr[0] ? q_0_vaddr : 32'h0;
+assign deq_bits_vaddr_1 = hptr[1] ? q_1_vaddr : 32'h0;
+assign deq_bits_vaddr_2 = hptr[2] ? q_2_vaddr : 32'h0;
+assign deq_bits_vaddr_3 = hptr[3] ? q_3_vaddr : 32'h0;
+assign deq_bits_vaddr_4 = hptr[4] ? q_4_vaddr : 32'h0;
+assign deq_bits_vaddr_5 = hptr[5] ? q_5_vaddr : 32'h0;
+assign deq_bits_vaddr_6 = hptr[6] ? q_6_vaddr : 32'h0;
+assign deq_bits_vaddr_7 = hptr[7] ? q_7_vaddr : 32'h0;
+assign deq_bits_vaddr_8 = hptr[8] ? q_8_vaddr : 32'h0;
+assign deq_bits_vaddr_9 = hptr[9] ? q_9_vaddr : 32'h0;
+assign deq_bits_vaddr_10 = hptr[10] ? q_10_vaddr : 32'h0;
+assign deq_bits_vaddr_11 = hptr[11] ? q_11_vaddr : 32'h0;
+assign deq_bits_vaddr_12 = hptr[12] ? q_12_vaddr : 32'h0;
+assign deq_bits_vaddr_13 = hptr[13] ? q_13_vaddr : 32'h0;
 
 
 logic hptrHighNxt;
@@ -892,7 +893,7 @@ always @(posedge clock) begin
         q_0_prj <= `Preg_FL_Width'h0;
         q_0_prk <= `Preg_FL_Width'h0;
         q_0_badv <= 32'h0;
-        q_0_paddr <= 32'0;
+        q_0_vaddr <= 32'h0;
         q_0_inst <= 32'h0;
         q_1_excep <= 7'b1111100;
         q_1_pc <= 32'h0;
@@ -908,7 +909,7 @@ always @(posedge clock) begin
         q_1_prj <= `Preg_FL_Width'h0;
         q_1_prk <= `Preg_FL_Width'h0;
         q_1_badv <= 32'h0;
-        q_1_paddr <= 32'h0;
+        q_1_vaddr <= 32'h0;
         q_1_inst <= 32'h0;
         q_2_excep <= 7'b1111100;
         q_2_pc <= 32'h0;
@@ -924,7 +925,7 @@ always @(posedge clock) begin
         q_2_prj <= `Preg_FL_Width'h0;
         q_2_prk <= `Preg_FL_Width'h0;
         q_2_badv <= 32'h0;
-        q_2_paddr <= 32'h0;
+        q_2_vaddr <= 32'h0;
         q_2_inst <= 32'h0;
         q_3_excep <= 7'b1111100;
         q_3_pc <= 32'h0;
@@ -940,7 +941,7 @@ always @(posedge clock) begin
         q_3_prj <= `Preg_FL_Width'h0;
         q_3_prk <= `Preg_FL_Width'h0;
         q_3_badv <= 32'h0;
-        q_3_paddr <= 32'h0;
+        q_3_vaddr <= 32'h0;
         q_3_inst <= 32'h0;
         q_4_excep <= 7'b1111100;
         q_4_pc <= 32'h0;
@@ -956,7 +957,7 @@ always @(posedge clock) begin
         q_4_prj <= `Preg_FL_Width'h0;
         q_4_prk <= `Preg_FL_Width'h0;
         q_4_badv <= 32'h0;
-        q_4_paddr <= 32'h0;
+        q_4_vaddr <= 32'h0;
         q_4_inst <= 32'h0;
         q_5_excep <= 7'b1111100;
         q_5_pc <= 32'h0;
@@ -972,7 +973,7 @@ always @(posedge clock) begin
         q_5_prj <= `Preg_FL_Width'h0;
         q_5_prk <= `Preg_FL_Width'h0;
         q_5_badv <= 32'h0;
-        q_5_paddr <= 32'h0;
+        q_5_vaddr <= 32'h0;
         q_5_inst <= 32'h0;
         q_6_excep <= 7'b1111100;
         q_6_pc <= 32'h0;
@@ -988,7 +989,7 @@ always @(posedge clock) begin
         q_6_prj <= `Preg_FL_Width'h0;
         q_6_prk <= `Preg_FL_Width'h0;
         q_6_badv <= 32'h0;
-        q_6_paddr <= 32'h0;
+        q_6_vaddr <= 32'h0;
         q_6_inst <= 32'h0;
         q_7_excep <= 7'b1111100;
         q_7_pc <= 32'h0;
@@ -1004,7 +1005,7 @@ always @(posedge clock) begin
         q_7_prj <= `Preg_FL_Width'h0;
         q_7_prk <= `Preg_FL_Width'h0;
         q_7_badv <= 32'h0;
-        q_7_paddr <= 32'h0;
+        q_7_vaddr <= 32'h0;
         q_7_inst <= 32'h0;
         q_8_excep <= 7'b1111100;
         q_8_pc <= 32'h0;
@@ -1020,7 +1021,7 @@ always @(posedge clock) begin
         q_8_prj <= `Preg_FL_Width'h0;
         q_8_prk <= `Preg_FL_Width'h0;
         q_8_badv <= 32'h0;
-        q_8_paddr <= 32'h0;
+        q_8_vaddr <= 32'h0;
         q_8_inst <= 32'h0;
         q_9_excep <= 7'b1111100;
         q_9_pc <= 32'h0;
@@ -1036,7 +1037,7 @@ always @(posedge clock) begin
         q_9_prj <= `Preg_FL_Width'h0;
         q_9_prk <= `Preg_FL_Width'h0;
         q_9_badv <= 32'h0;
-        q_9_paddr <= 32'h0;
+        q_9_vaddr <= 32'h0;
         q_9_inst <= 32'h0;
         q_10_excep <= 7'b1111100;
         q_10_pc <= 32'h0;
@@ -1052,7 +1053,7 @@ always @(posedge clock) begin
         q_10_prj <= `Preg_FL_Width'h0;
         q_10_prk <= `Preg_FL_Width'h0;
         q_10_badv <= 32'h0;
-        q_10_paddr <= 32'h0;
+        q_10_vaddr <= 32'h0;
         q_10_inst <= 32'h0;
         q_11_excep <= 7'b1111100;
         q_11_pc <= 32'h0;   
@@ -1068,7 +1069,7 @@ always @(posedge clock) begin
         q_11_prj <= `Preg_FL_Width'h0;
         q_11_prk <= `Preg_FL_Width'h0;
         q_11_badv <= 32'h0;
-        q_11_paddr <= 32'h0;
+        q_11_vaddr <= 32'h0;
         q_11_inst <= 32'h0;
         q_12_excep <= 7'b1111100;
         q_12_pc <= 32'h0;
@@ -1084,7 +1085,7 @@ always @(posedge clock) begin
         q_12_prj <= `Preg_FL_Width'h0;
         q_12_prk <= `Preg_FL_Width'h0;
         q_12_badv <= 32'h0;
-        q_12_paddr <= 32'h0;
+        q_12_vaddr <= 32'h0;
         q_12_inst <= 32'h0;
         q_13_excep <= 7'b1111100;
         q_13_pc <= 32'h0;
@@ -1100,7 +1101,7 @@ always @(posedge clock) begin
         q_13_prj <= `Preg_FL_Width'h0;
         q_13_prk <= `Preg_FL_Width'h0;
         q_13_badv <= 32'h0;
-        q_13_paddr <= 32'h0;
+        q_13_vaddr <= 32'h0;
         q_13_inst <= 32'h0;
         fulln <= 1'b1;
         eptyn <= 1'b0;
@@ -1124,7 +1125,7 @@ always @(posedge clock) begin
             q_0_prk <= io_enq_bits_prk;
             q_0_inst <= io_enq_bits_inst;
             q_0_badv <= io_enq_bits_badv;
-            q_0_paddr <= io_enq_bits_paddr;
+            q_0_vaddr <= 32'h0;
 
         end
         else if(cmt_pass_mul & io_widx_4[0]) begin
@@ -1134,9 +1135,6 @@ always @(posedge clock) begin
             q_0_func <= {q_0_func[4:3],1'b1,q_0_func[1:0]};
         end
 
-        if(bke_rob_wen_badv & io_widx_5[0]) begin
-            q_0_badv <= io_wdata_5_badv;
-        end
         if(io_wen_cmt & hptr[0]) begin
             q_0_complete <= io_wdata_cmt_complete;
             q_0_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1145,7 +1143,9 @@ always @(posedge clock) begin
             q_0_complete <= io_wdata_5_complete;
             q_0_nxtCmtEn <= io_wdata_5_nxtCmtEn;
             q_0_excep <= io_wdata_5_excep;
-            q_0_paddr <= io_wdata_5_paddr;
+            q_0_vaddr <= io_wdata_5_vaddr;
+            q_0_badv <= io_wdata_5_badv;
+            q_0_imm <= io_wdata_5_wdata;
         end
         else if(io_wen_4 & io_widx_4[0]) begin
             q_0_complete <= io_wdata_4_complete;
@@ -1183,7 +1183,7 @@ always @(posedge clock) begin
             q_1_prk <= io_enq_bits_prk;
             q_1_inst <= io_enq_bits_inst;
             q_1_badv <= io_enq_bits_badv;
-            q_1_paddr <= io_enq_bits_paddr;
+            q_1_vaddr <= 32'h0;
         end
         else if(cmt_pass_mul & io_widx_4[1]) begin
             q_1_func <= {q_1_func[4:3],1'b1,q_1_func[1:0]};
@@ -1191,9 +1191,7 @@ always @(posedge clock) begin
         else if(cmt_pass_ls & io_widx_5[1]) begin
             q_1_func <= {q_1_func[4:3],1'b1,q_1_func[1:0]};
         end
-        if(bke_rob_wen_badv & io_widx_5[1]) begin
-            q_1_badv <= io_wdata_5_badv;
-        end
+      
         if(io_wen_cmt & hptr[1]) begin
             q_1_complete <= io_wdata_cmt_complete;
             q_1_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1202,7 +1200,9 @@ always @(posedge clock) begin
             q_1_complete <= io_wdata_5_complete;
             q_1_nxtCmtEn <= io_wdata_5_nxtCmtEn;
             q_1_excep <= io_wdata_5_excep;
-            q_1_paddr <= io_wdata_5_paddr;
+            q_1_vaddr <= io_wdata_5_vaddr;
+            q_1_badv <= io_wdata_5_badv;
+            q_1_imm <= io_wdata_5_wdata;
         end
         else if(io_wen_4 & io_widx_4[1]) begin
             q_1_complete <= io_wdata_4_complete;
@@ -1240,7 +1240,7 @@ always @(posedge clock) begin
             q_2_prk <= io_enq_bits_prk;
             q_2_inst <= io_enq_bits_inst;
             q_2_badv <= io_enq_bits_badv;
-            q_2_paddr <= io_enq_bits_paddr;
+            q_2_vaddr <= 32'h0;
             end 
         else if(cmt_pass_mul & io_widx_4[2]) begin
             q_2_func <= {q_2_func[4:3],1'b1,q_2_func[1:0]};
@@ -1248,10 +1248,7 @@ always @(posedge clock) begin
         else if(cmt_pass_ls & io_widx_5[2]) begin
             q_2_func <= {q_2_func[4:3],1'b1,q_2_func[1:0]};
         end
-        if(bke_rob_wen_badv & io_widx_5[2]) begin
-            q_2_badv <= io_wdata_5_badv;
-        end
-
+       
         if(io_wen_cmt & hptr[2]) begin
             q_2_complete <= io_wdata_cmt_complete;
             q_2_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1260,7 +1257,9 @@ always @(posedge clock) begin
             q_2_complete <= io_wdata_5_complete;
             q_2_nxtCmtEn <= io_wdata_5_nxtCmtEn;
             q_2_excep <= io_wdata_5_excep;
-            q_2_paddr <= io_wdata_5_paddr;
+            q_2_vaddr <= io_wdata_5_vaddr;
+            q_2_badv <= io_wdata_5_badv;
+            q_2_imm <= io_wdata_5_wdata;
         end
         else if(io_wen_4 & io_widx_4[2]) begin
             q_2_complete <= io_wdata_4_complete;
@@ -1298,16 +1297,13 @@ always @(posedge clock) begin
             q_3_prk <= io_enq_bits_prk;
             q_3_inst <= io_enq_bits_inst;
             q_3_badv <= io_enq_bits_badv;
-            q_3_paddr <= io_enq_bits_paddr;
+            q_3_vaddr <= 32'h0;
     end
     else if(cmt_pass_mul & io_widx_4[3]) begin
             q_3_func <= {q_3_func[4:3],1'b1,q_3_func[1:0]};
         end
         else if(cmt_pass_ls & io_widx_5[3]) begin
             q_3_func <= {q_3_func[4:3],1'b1,q_3_func[1:0]};
-        end
-        if(bke_rob_wen_badv & io_widx_5[3]) begin
-            q_3_badv <= io_wdata_5_badv;
         end
         if(io_wen_cmt & hptr[3]) begin
             q_3_complete <= io_wdata_cmt_complete;
@@ -1317,7 +1313,9 @@ always @(posedge clock) begin
             q_3_complete <= io_wdata_5_complete;
             q_3_nxtCmtEn <= io_wdata_5_nxtCmtEn;
             q_3_excep <= io_wdata_5_excep;
-            q_3_paddr <= io_wdata_5_paddr;
+            q_3_vaddr <= io_wdata_5_vaddr;
+            q_3_badv <= io_wdata_5_badv;
+            q_3_imm <= io_wdata_5_wdata;
         end
         else if(io_wen_4 & io_widx_4[3]) begin
             q_3_complete <= io_wdata_4_complete;
@@ -1356,7 +1354,7 @@ always @(posedge clock) begin
             q_4_prk <= io_enq_bits_prk;
             q_4_inst <= io_enq_bits_inst;
             q_4_badv <= io_enq_bits_badv;
-            q_4_paddr <= io_enq_bits_paddr;
+            q_4_vaddr <= 32'h0;
 
         end
         else if(cmt_pass_mul & io_widx_4[4]) begin
@@ -1365,9 +1363,7 @@ always @(posedge clock) begin
         else if(cmt_pass_ls & io_widx_5[4]) begin
             q_4_func <= {q_4_func[4:3],1'b1,q_4_func[1:0]};
         end
-        if(bke_rob_wen_badv & io_widx_5[4]) begin
-            q_4_badv <= io_wdata_5_badv;
-        end
+      
         if(io_wen_cmt & hptr[4]) begin
             q_4_complete <= io_wdata_cmt_complete;
             q_4_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1376,7 +1372,9 @@ always @(posedge clock) begin
             q_4_complete <= io_wdata_5_complete;
             q_4_nxtCmtEn <= io_wdata_5_nxtCmtEn;
             q_4_excep <= io_wdata_5_excep;
-            q_4_paddr <= io_wdata_5_paddr;
+            q_4_vaddr <= io_wdata_5_vaddr;
+            q_4_badv <= io_wdata_5_badv;
+            q_4_imm <= io_wdata_5_wdata;
         end
         else if(io_wen_4 & io_widx_4[4]) begin
             q_4_complete <= io_wdata_4_complete;
@@ -1414,7 +1412,7 @@ always @(posedge clock) begin
             q_5_prk <= io_enq_bits_prk;
             q_5_inst <= io_enq_bits_inst;
             q_5_badv <= io_enq_bits_badv;
-            q_5_paddr <= io_enq_bits_paddr;
+            q_5_vaddr <= 32'h0;
     end
         else if(cmt_pass_mul & io_widx_4[5]) begin
             q_5_func <= {q_5_func[4:3],1'b1,q_5_func[1:0]};
@@ -1422,9 +1420,7 @@ always @(posedge clock) begin
         else if(cmt_pass_ls & io_widx_5[5]) begin
             q_5_func <= {q_5_func[4:3],1'b1,q_5_func[1:0]};
         end
-        if(bke_rob_wen_badv & io_widx_5[5]) begin
-            q_5_badv <= io_wdata_5_badv;
-        end
+        
         if(io_wen_cmt & hptr[5]) begin
             q_5_complete <= io_wdata_cmt_complete;
             q_5_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1433,7 +1429,9 @@ always @(posedge clock) begin
             q_5_complete <= io_wdata_5_complete;
             q_5_nxtCmtEn <= io_wdata_5_nxtCmtEn;
             q_5_excep <= io_wdata_5_excep;
-            q_5_paddr <= io_wdata_5_paddr;
+            q_5_vaddr <= io_wdata_5_vaddr;
+            q_5_badv <= io_wdata_5_badv;
+            q_5_imm <= io_wdata_5_wdata;
         end
         else if(io_wen_4 & io_widx_4[5]) begin
             q_5_complete <= io_wdata_4_complete;
@@ -1472,7 +1470,7 @@ always @(posedge clock) begin
             q_6_prk <= io_enq_bits_prk;
             q_6_badv <= io_enq_bits_badv;
             q_6_inst <= io_enq_bits_inst;
-                        q_6_paddr <= io_enq_bits_paddr;
+            q_6_vaddr <= 32'h0;
     end
         else if(cmt_pass_mul & io_widx_4[6]) begin
             q_6_func <= {q_6_func[4:3],1'b1,q_6_func[1:0]};
@@ -1480,9 +1478,7 @@ always @(posedge clock) begin
         else if(cmt_pass_ls & io_widx_5[6]) begin
             q_6_func <= {q_6_func[4:3],1'b1,q_6_func[1:0]};
         end
-        if(bke_rob_wen_badv & io_widx_5[6]) begin
-            q_6_badv <= io_wdata_5_badv;
-        end
+      
         if(io_wen_cmt & hptr[6]) begin
             q_6_complete <= io_wdata_cmt_complete;
             q_6_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1491,7 +1487,9 @@ always @(posedge clock) begin
             q_6_complete <= io_wdata_5_complete;
             q_6_nxtCmtEn <= io_wdata_5_nxtCmtEn;
             q_6_excep <= io_wdata_5_excep;
-            q_6_paddr <= io_wdata_5_paddr;
+            q_6_vaddr <= io_wdata_5_vaddr;
+            q_6_badv <= io_wdata_5_badv;
+            q_6_imm <= io_wdata_5_wdata;
         end
         else if(io_wen_4 & io_widx_4[6]) begin
             q_6_complete <= io_wdata_4_complete;    
@@ -1529,7 +1527,7 @@ always @(posedge clock) begin
             q_7_prk <= io_enq_bits_prk;
             q_7_badv <= io_enq_bits_badv;
             q_7_inst <= io_enq_bits_inst;
-            q_7_paddr <= io_enq_bits_paddr;
+            q_7_vaddr <= 32'h0;
     end
         else if(cmt_pass_mul & io_widx_4[7]) begin
             q_7_func <= {q_7_func[4:3],1'b1,q_7_func[1:0]};
@@ -1537,9 +1535,7 @@ always @(posedge clock) begin
         else if(cmt_pass_ls & io_widx_5[7]) begin
             q_7_func <= {q_7_func[4:3],1'b1,q_7_func[1:0]};
         end
-        if(bke_rob_wen_badv & io_widx_5[7]) begin
-            q_7_badv <= io_wdata_5_badv;
-        end
+       
         if(io_wen_cmt & hptr[7]) begin
             q_7_complete <= io_wdata_cmt_complete;
             q_7_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1548,7 +1544,9 @@ always @(posedge clock) begin
             q_7_complete <= io_wdata_5_complete;
             q_7_nxtCmtEn <= io_wdata_5_nxtCmtEn;
             q_7_excep <= io_wdata_5_excep;
-            q_7_paddr <= io_wdata_5_paddr;
+            q_7_vaddr <= io_wdata_5_vaddr;
+            q_7_badv <= io_wdata_5_badv;
+            q_7_imm <= io_wdata_5_wdata;
         end
         else if(io_wen_4 & io_widx_4[7]) begin
             q_7_complete <= io_wdata_4_complete;
@@ -1586,7 +1584,7 @@ always @(posedge clock) begin
             q_8_prk <= io_enq_bits_prk;
             q_8_badv <= io_enq_bits_badv;
             q_8_inst <= io_enq_bits_inst;
-            q_8_paddr <= io_enq_bits_paddr;
+            q_8_vaddr <= 32'h0;
     end
         else if(cmt_pass_mul & io_widx_4[8]) begin
             q_8_func <= {q_8_func[4:3],1'b1,q_8_func[1:0]};
@@ -1594,9 +1592,7 @@ always @(posedge clock) begin
         else if(cmt_pass_ls & io_widx_5[8]) begin
             q_8_func <= {q_8_func[4:3],1'b1,q_8_func[1:0]};
         end
-        if(bke_rob_wen_badv & io_widx_5[8]) begin
-            q_8_badv <= io_wdata_5_badv;
-        end
+       
         if(io_wen_cmt & hptr[8]) begin
             q_8_complete <= io_wdata_cmt_complete;
             q_8_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1605,7 +1601,9 @@ always @(posedge clock) begin
             q_8_complete <= io_wdata_5_complete;
             q_8_nxtCmtEn <= io_wdata_5_nxtCmtEn;
             q_8_excep <= io_wdata_5_excep;
-            q_8_paddr <= io_wdata_5_paddr;
+            q_8_vaddr <= io_wdata_5_vaddr;
+            q_8_badv <= io_wdata_5_badv;
+            q_8_imm <= io_wdata_5_wdata;
         end
         else if(io_wen_4 & io_widx_4[8]) begin
             q_8_complete <= io_wdata_4_complete;
@@ -1643,7 +1641,7 @@ always @(posedge clock) begin
             q_9_prk <= io_enq_bits_prk;
             q_9_badv <= io_enq_bits_badv;
             q_9_inst <= io_enq_bits_inst;
-            q_9_paddr <= io_enq_bits_paddr;
+            q_9_vaddr <= 32'h0;
     end
         else if(cmt_pass_mul & io_widx_4[9]) begin
             q_9_func <= {q_9_func[4:3],1'b1,q_9_func[1:0]};
@@ -1651,9 +1649,7 @@ always @(posedge clock) begin
         else if(cmt_pass_ls & io_widx_5[9]) begin
             q_9_func <= {q_9_func[4:3],1'b1,q_9_func[1:0]};
         end
-        if(bke_rob_wen_badv & io_widx_5[9]) begin
-            q_9_badv <= io_wdata_5_badv;
-        end
+       
         if(io_wen_cmt & hptr[9]) begin
             q_9_complete <= io_wdata_cmt_complete;
             q_9_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1662,7 +1658,9 @@ always @(posedge clock) begin
             q_9_complete <= io_wdata_5_complete;
             q_9_nxtCmtEn <= io_wdata_5_nxtCmtEn;
             q_9_excep <= io_wdata_5_excep;
-            q_9_paddr <= io_wdata_5_paddr;
+            q_9_vaddr <= io_wdata_5_vaddr;
+            q_9_badv <= io_wdata_5_badv;
+            q_9_imm <= io_wdata_5_wdata;
         end
         else if(io_wen_4 & io_widx_4[9]) begin
             q_9_complete <= io_wdata_4_complete;
@@ -1700,7 +1698,7 @@ always @(posedge clock) begin
             q_10_prk <= io_enq_bits_prk;
             q_10_badv <= io_enq_bits_badv;
             q_10_inst <= io_enq_bits_inst;
-            q_10_paddr <= io_enq_bits_paddr;
+            q_10_vaddr <= 32'h0;
 
     end
         else if(cmt_pass_mul & io_widx_4[10]) begin
@@ -1709,9 +1707,7 @@ always @(posedge clock) begin
         else if(cmt_pass_ls & io_widx_5[10]) begin
             q_10_func <= {q_10_func[4:3],1'b1,q_10_func[1:0]};
         end
-        if(bke_rob_wen_badv & io_widx_5[10]) begin
-            q_10_badv <= io_wdata_5_badv;
-        end
+       
         if(io_wen_cmt & hptr[10]) begin
             q_10_complete <= io_wdata_cmt_complete;
             q_10_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1720,7 +1716,9 @@ always @(posedge clock) begin
             q_10_complete <= io_wdata_5_complete;
             q_10_nxtCmtEn <= io_wdata_5_nxtCmtEn;
             q_10_excep <= io_wdata_5_excep;
-            q_10_paddr <= io_wdata_5_paddr;
+            q_10_vaddr <= io_wdata_5_vaddr;
+            q_10_badv <= io_wdata_5_badv;
+            q_10_imm <= io_wdata_5_wdata;
         end
         else if(io_wen_4 & io_widx_4[10]) begin
             q_10_complete <= io_wdata_4_complete;
@@ -1758,7 +1756,7 @@ always @(posedge clock) begin
             q_11_prk <= io_enq_bits_prk;
             q_11_badv <= io_enq_bits_badv;
             q_11_inst <= io_enq_bits_inst;
-            q_11_paddr <= io_enq_bits_paddr;
+            q_11_vaddr <= 32'h0;
     end
         else if(cmt_pass_mul & io_widx_4[11]) begin
             q_11_func <= {q_11_func[4:3],1'b1,q_11_func[1:0]};
@@ -1766,9 +1764,7 @@ always @(posedge clock) begin
         else if(cmt_pass_ls & io_widx_5[11]) begin
             q_11_func <= {q_11_func[4:3],1'b1,q_11_func[1:0]};
         end
-        if(bke_rob_wen_badv & io_widx_5[11]) begin
-            q_11_badv <= io_wdata_5_badv;
-        end
+       
         if(io_wen_cmt & hptr[11]) begin
             q_11_complete <= io_wdata_cmt_complete;
             q_11_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1777,7 +1773,9 @@ always @(posedge clock) begin
             q_11_complete <= io_wdata_5_complete;
             q_11_nxtCmtEn <= io_wdata_5_nxtCmtEn;
             q_11_excep <= io_wdata_5_excep;
-            q_11_paddr <= io_wdata_5_paddr;
+            q_11_vaddr <= io_wdata_5_vaddr;
+            q_11_badv <= io_wdata_5_badv;
+            q_11_imm <= io_wdata_5_wdata;
         end 
         else if(io_wen_4 & io_widx_4[11]) begin
             q_11_complete <= io_wdata_4_complete;
@@ -1815,7 +1813,7 @@ always @(posedge clock) begin
             q_12_prk <= io_enq_bits_prk;
             q_12_badv <= io_enq_bits_badv;
             q_12_inst <= io_enq_bits_inst;
-            q_12_paddr <= io_enq_bits_paddr;
+            q_12_vaddr <= 32'h0;
     end
         else if(cmt_pass_mul & io_widx_4[12]) begin
             q_12_func <= {q_12_func[4:3],1'b1,q_12_func[1:0]};
@@ -1823,9 +1821,7 @@ always @(posedge clock) begin
         else if(cmt_pass_ls & io_widx_5[12]) begin
             q_12_func <= {q_12_func[4:3],1'b1,q_12_func[1:0]};
         end
-        if(bke_rob_wen_badv & io_widx_5[12]) begin
-            q_12_badv <= io_wdata_5_badv;
-        end
+        
         if(io_wen_cmt & hptr[12]) begin
             q_12_complete <= io_wdata_cmt_complete;
             q_12_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1834,7 +1830,9 @@ always @(posedge clock) begin
             q_12_complete <= io_wdata_5_complete;
             q_12_nxtCmtEn <= io_wdata_5_nxtCmtEn;
             q_12_excep <= io_wdata_5_excep;
-            q_12_paddr <= io_wdata_5_paddr;
+            q_12_vaddr <= io_wdata_5_vaddr;
+            q_12_badv <= io_wdata_5_badv;
+            q_12_imm <= io_wdata_5_wdata;
         end
         else if(io_wen_4 & io_widx_4[12]) begin
             q_12_complete <= io_wdata_4_complete;   
@@ -1872,7 +1870,7 @@ always @(posedge clock) begin
             q_13_prk <= io_enq_bits_prk;
             q_13_badv <= io_enq_bits_badv;
             q_13_inst <= io_enq_bits_inst;
-            q_13_paddr <= io_enq_bits_paddr;
+            q_13_vaddr <= 32'h0;
     end
         else if(cmt_pass_mul & io_widx_4[13]) begin
             q_13_func <= {q_13_func[4:3],1'b1,q_13_func[1:0]};
@@ -1880,9 +1878,7 @@ always @(posedge clock) begin
         else if(cmt_pass_ls & io_widx_5[13]) begin
             q_13_func <= {q_13_func[4:3],1'b1,q_13_func[1:0]};
         end
-        if(bke_rob_wen_badv & io_widx_5[13]) begin
-            q_13_badv <= io_wdata_5_badv;
-        end
+       
         if(io_wen_cmt & hptr[13]) begin
             q_13_complete <= io_wdata_cmt_complete;
             q_13_nxtCmtEn <= io_wdata_cmt_nxtCmtEn;
@@ -1891,7 +1887,9 @@ always @(posedge clock) begin
             q_13_complete <= io_wdata_5_complete;
             q_13_nxtCmtEn <= io_wdata_5_nxtCmtEn;
             q_13_excep <= io_wdata_5_excep;
-            q_13_paddr <= io_wdata_5_paddr;
+            q_13_vaddr <= io_wdata_5_vaddr;
+            q_13_badv <= io_wdata_5_badv;
+            q_13_imm <= io_wdata_5_wdata;
         end
         else if(io_wen_4 & io_widx_4[13]) begin
             q_13_complete <= io_wdata_4_complete;
@@ -2143,20 +2141,20 @@ assign io_deq_bits_badv = deq_bits_badv_0 |
                           deq_bits_badv_11|
                           deq_bits_badv_12|
                           deq_bits_badv_13;
-assign io_deq_bits_paddr = deq_bits_paddr_0 |
-                          deq_bits_paddr_1 |
-                          deq_bits_paddr_2 |
-                          deq_bits_paddr_3 |
-                          deq_bits_paddr_4 |
-                          deq_bits_paddr_5 |
-                          deq_bits_paddr_6 |
-                          deq_bits_paddr_7 |
-                          deq_bits_paddr_8 |
-                          deq_bits_paddr_9 |
-                          deq_bits_paddr_10|
-                          deq_bits_paddr_11|
-                          deq_bits_paddr_12|
-                          deq_bits_paddr_13;
+assign io_deq_bits_vaddr = deq_bits_vaddr_0 |
+                          deq_bits_vaddr_1 |
+                          deq_bits_vaddr_2 |
+                          deq_bits_vaddr_3 |
+                          deq_bits_vaddr_4 |
+                          deq_bits_vaddr_5 |
+                          deq_bits_vaddr_6 |
+                          deq_bits_vaddr_7 |
+                          deq_bits_vaddr_8 |
+                          deq_bits_vaddr_9 |
+                          deq_bits_vaddr_10|
+                          deq_bits_vaddr_11|
+                          deq_bits_vaddr_12|
+                          deq_bits_vaddr_13;
 
 assign io_deq_bits_inst = deq_bits_inst_0 |
                           deq_bits_inst_1 |

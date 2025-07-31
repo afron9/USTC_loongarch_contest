@@ -43,11 +43,10 @@ module dcache_top (
   output logic [7:0]   d_wlen,
   output logic [3:0]   d_wstrb,
   output logic [19:0]  tag_buf1_infer,
-  output logic [31:0]  error_badv_addr,
+  output logic [31:0]  error_physical_addr,
   output logic         exception_ALE_buf2,
   output logic         cacop_en_icache,
   output logic [1:0]   cacop_code_commit,
-  output logic [31:0]  addr_diff,
   output logic [31:0]  wdata_diff
 );
 
@@ -117,7 +116,7 @@ module dcache_top (
   logic [31:0] enq_addr;
   logic [31:0] enq_data;
 
-  assign error_badv_addr = enq_addr;
+  assign error_physical_addr = enq_addr;
   assign exception_ALE = ((load_type_infer[1] | store_type_sb[1]) & (|byte_offset_infer)) | ((load_type_infer[0] | store_type_sb[0]) & byte_offset_infer[0]);
 
   decode_cache  decode_cache_inst (
@@ -227,7 +226,6 @@ module dcache_top (
     .d_wlen(d_wlen),
     .d_wstrb(d_wstrb),
     .tag_buf1_infer(tag_buf1_infer),
-    .addr_diff(addr_diff),
     .wdata_diff(wdata_diff)
   );
 

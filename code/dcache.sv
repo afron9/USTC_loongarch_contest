@@ -76,7 +76,6 @@ module dcache #(
   output logic [3:0] d_wstrb,
   output logic [19:0] tag_buf1_infer,
   output logic finish_sb,
-  output logic [31:0] addr_diff,
   output logic [31:0] wdata_diff
 );
 
@@ -770,6 +769,6 @@ module dcache #(
   assign d_rlen = {6'b0, {2{~uncache_buf2_infer}}};
   assign d_wlen = {6'b0, {2{~uncache_buf2_commit}}};
 
-  assign addr_diff = {ptag_buf2_infer, index_buf2_infer, offset_buf2_infer, byte_offset_buf2_infer}; 
+  //assign addr_diff = {ptag_buf2_infer, index_buf2_infer, offset_buf2_infer, byte_offset_buf2_infer}; 
 
 endmodule
