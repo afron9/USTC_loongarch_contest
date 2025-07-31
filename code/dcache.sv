@@ -479,7 +479,7 @@ module dcache #(
   assign index_sel_value_tag_commit = index_sel_value_tag_commit_temp;
   assign strb_sel_value_commit = real_index_sel_commit[1] ? strb_buf2_commit : strb_buf1_commit;
   assign offset_sel_value_commit = offset_buf1_commit;
-  assign data_table_write_en_infer = {2{index_sel_infer[1] & ~uncache_buf2_infer}} & ~use_table_data_buf2_infer & ~dirty_table_read_data_infer;
+  assign data_table_write_en_infer = {2{index_sel_infer[1] & ~uncache_buf2_infer & ~axi_forbid}} & ~use_table_data_buf2_infer & ~dirty_table_read_data_buf2_infer;
   assign data_table_write_data_commit = wdata_buf1_masked;
   assign tag_table_write_en_infer = data_table_write_en_infer;
   assign v_table_write_en_infer = data_table_write_en_infer;
@@ -615,10 +615,10 @@ module dcache #(
   //   former_index_sel0_commit <= index_sel_commit[0];
   // end
 
-  assign hit_infer[0] = (read_tag_way0_infer == ptag_buf2_infer) & v_infer[0]; 
-  assign hit_infer[1] = (read_tag_way1_infer == ptag_buf2_infer) & v_infer[1];
-  assign hit_commit[0] = (read_tag_way0_commit == tag_buf2_commit) & v_commit[0];
-  assign hit_commit[1] = (read_tag_way1_commit == tag_buf2_commit) & v_commit[1];
+  assign hit_infer[0] = (read_tag_way0_infer == ptag_buf1_infer) & v_infer[0]; 
+  assign hit_infer[1] = (read_tag_way1_infer == ptag_buf1_infer) & v_infer[1];
+  assign hit_commit[0] = (read_tag_way0_commit == tag_buf1_commit) & v_commit[0];
+  assign hit_commit[1] = (read_tag_way1_commit == tag_buf1_commit) & v_commit[1];
 
   assign dirty_infer = use_table_data_buf2_infer[0] ? dirty_table_read_data_buf2_infer[0] : dirty_table_read_data_buf2_infer[1];
   assign dirty_commit = use_table_data_buf2_commit[0] ? dirty_table_read_data_buf2_commit[0] : dirty_table_read_data_buf2_commit[1];

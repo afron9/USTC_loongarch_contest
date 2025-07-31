@@ -283,12 +283,46 @@ wire [31:0] debug_wb_inst;
   wire [31:0]rand_index_diff;
   wire [6:0]reg_logic[0:31];
 
+  reg [31:0]regs_r[0:31];
+
 always @(posedge aclk) begin
     if (reset) begin
         {cmt0_valid, cmt_cnt_inst, cmt_timer_64, cmt_inst_ld_en, cmt_ld_paddr, cmt_ld_vaddr, cmt_inst_st_en, cmt_st_paddr, cmt_st_vaddr, cmt_st_data, cmt_csr_rstat_en, cmt_csr_data} <= 0;
         {cmt0_wen, cmt0_wdest, cmt0_wdata, cmt0_pc, cmt0_inst, cmt1_valid, cmt1_wen, cmt1_wdest, cmt1_wdata, cmt1_pc, cmt1_inst} <= 0;
         {trap, trap_code, cycleCnt, instrCnt} <= 0;
         {exceptionPC_reg, exceptioninst_reg} <= 0;
+        regs_r[0] <= 0;
+        regs_r[1] <= 0;
+        regs_r[2] <= 0;
+        regs_r[3] <= 0;
+        regs_r[4] <= 0;
+        regs_r[5] <= 0;
+        regs_r[6] <= 0;
+        regs_r[7] <= 0;
+        regs_r[8] <= 0;
+        regs_r[9] <= 0;
+        regs_r[10] <= 0;
+        regs_r[11] <= 0;
+        regs_r[12] <= 0;
+        regs_r[13] <= 0;
+        regs_r[14] <= 0;
+        regs_r[15] <= 0;
+        regs_r[16] <= 0;
+        regs_r[17] <= 0;
+        regs_r[18] <= 0;
+        regs_r[19] <= 0;
+        regs_r[20] <= 0;
+        regs_r[21] <= 0;
+        regs_r[22] <= 0;
+        regs_r[23] <= 0;
+        regs_r[24] <= 0;
+        regs_r[25] <= 0;
+        regs_r[26] <= 0;
+        regs_r[27] <= 0;
+        regs_r[28] <= 0;
+        regs_r[29] <= 0;
+        regs_r[30] <= 0;
+        regs_r[31] <= 0;
     end else if (~trap) begin
         cmt0_valid       <= debug_valid0          ;
         cmt_cnt_inst    <= time_jumpEn              ;
@@ -329,6 +363,38 @@ always @(posedge aclk) begin
         trap_code       <= regs[10][7:0]            ;
         cycleCnt        <= cycleCnt + 1             ;
         instrCnt        <= instrCnt + inst_valid_diff;
+        regs_r[0]       <= regs[0]                  ;
+        regs_r[1]       <= regs[1]                  ;
+        regs_r[2]       <= regs[2]                  ;
+        regs_r[3]       <= regs[3]                  ;
+        regs_r[4]       <= regs[4]                  ;
+        regs_r[5]       <= regs[5]                  ;
+        regs_r[6]       <= regs[6]                  ;
+        regs_r[7]       <= regs[7]                  ;
+        regs_r[8]       <= regs[8]                  ;
+        regs_r[9]       <= regs[9]                  ;
+        regs_r[10]      <= regs[10]                 ;
+        regs_r[11]      <= regs[11]                 ;
+        regs_r[12]      <= regs[12]                 ;
+        regs_r[13]      <= regs[13]                 ;
+        regs_r[14]      <= regs[14]                 ;
+        regs_r[15]      <= regs[15]                 ;
+        regs_r[16]      <= regs[16]                 ;
+        regs_r[17]      <= regs[17]                 ;
+        regs_r[18]      <= regs[18]                 ;
+        regs_r[19]      <= regs[19]                 ;
+        regs_r[20]      <= regs[20]                 ;
+        regs_r[21]      <= regs[21]                 ;
+        regs_r[22]      <= regs[22]                 ;
+        regs_r[23]      <= regs[23]                 ;
+        regs_r[24]      <= regs[24]                 ;
+        regs_r[25]      <= regs[25]                 ;
+        regs_r[26]      <= regs[26]                 ;
+        regs_r[27]      <= regs[27]                 ;
+        regs_r[28]      <= regs[28]                 ;
+        regs_r[29]      <= regs[29]                 ;
+        regs_r[30]      <= regs[30]                 ;
+        regs_r[31]      <= regs[31]                 ;
     end
 end
 

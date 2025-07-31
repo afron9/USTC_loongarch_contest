@@ -309,6 +309,7 @@ logic is_break_0;
 logic is_syscall_1;
 logic is_break_1;
 logic is_ertn;
+logic is_cacop;
 logic wait_csrrd;
 logic wait_csrwr;
 logic wait_csrxchg;
@@ -363,8 +364,9 @@ assign exceptioninst = excep_valid_0 ? deq_0_bits_inst :
 `endif
 
 assign ertn = deq_0_bits_op[17] & deq_0_bits_op[10] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush & deq_0_bits_func[2];
-assign is_ertn = deq_0_bits_op[17] & deq_0_bits_op[10] & deq_0_valid & deq_0_bits_func[2];
+assign is_ertn = deq_0_bits_op[17] & deq_0_bits_op[10] & deq_0_valid;
 assign wait_cacop = deq_0_bits_op[20] & deq_0_bits_op[12] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush & deq_0_bits_func[2];
+assign is_cacop = deq_0_bits_op[20] & deq_0_bits_op[12] & deq_0_valid;
 
 assign wait_idle = deq_0_bits_op[17] & deq_0_bits_op[11] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush & deq_0_bits_func[2];
 assign is_idle = deq_1_bits_op[17] & deq_1_bits_op[11] & deq_0_valid;
@@ -615,9 +617,9 @@ assign fte_rnm_srat_prd_0 = deq_0_bits_prd;
 assign fte_rnm_srat_prd_1 = deq_1_bits_prd;
 
 // signals related to store buffer
-assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 | 
+assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 & ~is_cacop| 
                       deq_1_valid & deq_1_bits_op[20] & ~fault_jumpEn_1 | 
-                      wait_cacop & ~handling_cacop & ~wait_cacop_reg;
+                      wait_cacop & ~handling_cacop & ~wait_cacop_reg & ~handling_cacop_reg;
 
  BLevelPAdder  BLevelPAdder_inst_0 (
     .io_src1(deq_0_bits_pc),

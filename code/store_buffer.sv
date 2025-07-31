@@ -147,7 +147,7 @@ module store_buffer (
 
   always @(posedge clk) begin
     if (! rstn | flush) full_of_commit <= 1'b0;
-    else if (real_commit) full_of_commit <= (|(rptr_next & hptr_next));
+    else if (real_commit) full_of_commit <= (|(rptr_next & cptr_next));
     else if (finish | i_cacop) full_of_commit <= 1'b0;
   end
 
