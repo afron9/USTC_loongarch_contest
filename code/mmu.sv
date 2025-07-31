@@ -34,6 +34,7 @@ module mmu #(
                      | (vaddr_i[WIDTH-1:WIDTH-3]==DMW1_VSEG & ((~(|CRMD_PLA) & DMW1_PLV0) | (&CRMD_PLA & DMW1_PLV3)) & ~(|DMW1_MAT)));
   //                    | ~(|TLB_MAT_i);
 
+
   assign uncache_d = (CRMD_DA & ~(|CRMD_DATM)) | 
                      (CRMD_PG & (vaddr_d[WIDTH-1:WIDTH-3]==DMW0_VSEG & ((~(|CRMD_PLA) & DMW0_PLV0) | (&CRMD_PLA & DMW0_PLV3)) & ~(|DMW0_MAT))
                      | (vaddr_d[WIDTH-1:WIDTH-3]==DMW1_VSEG & ((~(|CRMD_PLA) & DMW1_PLV0) | (&CRMD_PLA & DMW1_PLV3)) & ~(|DMW1_MAT)));
