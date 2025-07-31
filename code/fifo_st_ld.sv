@@ -100,7 +100,7 @@ module fifo_st_ld (
         deq_cmt_robIdx_qidx_wb = cmt_robIdx_qidx_wb[0];
         deq_cmt_op_wb = cmt_op_wb[0];
         deq_cmt_iqidx = cmt_iqidx[0];
-        deq_vaddr = vaddr[0]
+        deq_vaddr = vaddr[0];
       end
       8'b00000010: begin
         deq_wb_prd = wb_prd[1];

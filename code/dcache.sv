@@ -479,7 +479,7 @@ module dcache #(
   assign index_sel_value_tag_commit = index_sel_value_tag_commit_temp;
   assign strb_sel_value_commit = real_index_sel_commit[1] ? strb_buf2_commit : strb_buf1_commit;
   assign offset_sel_value_commit = offset_buf1_commit;
-  assign data_table_write_en_infer = {2{index_sel_infer[1] & ~uncache_buf2_infer}} & ~use_table_data_buf2_infer & ~dirty_table_read_data_buf2_infer;
+  assign data_table_write_en_infer = {2{index_sel_infer[1] & ~uncache_buf2_infer & ~axi_forbid}} & ~use_table_data_buf2_infer & ~dirty_table_read_data_buf2_infer;
   assign data_table_write_data_commit = wdata_buf1_masked;
   assign tag_table_write_en_infer = data_table_write_en_infer;
   assign v_table_write_en_infer = data_table_write_en_infer;
@@ -684,7 +684,7 @@ module dcache #(
 
   logic axi_forbid;
 
-  assign axi_forbid = use_table_data_buf2_infer[0] ? dirty_table_read_data_buf2_infer[1] : dirty_table_read_data_buf2_infer[0];
+  assign axi_forbid = use_table_data_buf2_infer[0] ? dirty_table_read_data_infer[1] : dirty_table_read_data_infer[0];
 
   assign rdata_temp1 = uncache_buf2_infer ? axi_rdata_buf[31:0] : axi_rdata_temp[31:0];
   assign rdata_temp2 = index_sel_infer[0] & ~axi_forbid ? rdata_temp1 : rdata_sel_value_buf2;
