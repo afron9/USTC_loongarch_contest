@@ -142,6 +142,19 @@ module CPU(
     output [31:0] exceptioninst
     `endif
   );
+
+  // debug signals
+
+  logic [31:0] debug_data;
+  logic [31:0] debug_vaddr;
+  logic [31:0] debug_paddr;
+
+  assign ld_paddr_diff = debug_paddr;
+  assign ld_vaddr_diff = debug_vaddr;
+  assign st_paddr_diff = debug_paddr;
+  assign st_vaddr_diff = debug_vaddr;
+  assign st_data_diff = debug_data;
+
     logic llbit;
     logic [1:0] plv;
     logic interrupt_en;
@@ -476,6 +489,9 @@ module CPU(
     logic [31:0] cmt_rf_prddata_6;
     logic cmt_pass_mul;
     logic cmt_pass_ls;
+    logic [31:0] cmt_wdata_diff;
+    logic [31:0] cmt_vaddr_diff;
+    logic [31:0] cmt_paddr_diff;
 
     // cmt_bke branch signals
     logic [5:0] rf_bdb_ridx_offset;
@@ -510,6 +526,8 @@ module CPU(
     logic [31:0] badv_in;
     logic badv_enable;
     logic [31:0] cmt_badv_5;
+    logic [31:0] addr_diff;
+    logic [31:0] wdata_diff;
 
 
     // csr signals
@@ -1172,6 +1190,9 @@ module CPU(
     .cmt_badv_wen(cmt_badv_wen),
     .cmt_pass_mul(cmt_pass_mul),
     .cmt_pass_ls(cmt_pass_ls),
+    .cmt_wdata_diff(cmt_wdata_diff),
+    .cmt_vaddr_diff(cmt_vaddr_diff),
+    .cmt_paddr_diff(cmt_paddr_diff),
     .cmt_rf_prj_6(cmt_rf_prj_6),
     .cmt_rf_prk_6(cmt_rf_prk_6),
     .cmt_rf_prd_6(cmt_rf_prd_6),
@@ -1210,6 +1231,8 @@ module CPU(
     .st_finish(st_finish),
     .badv_in(badv_in),
     .badv_enable(badv_enable),
+    .addr_diff(addr_diff),
+    .wdata_diff(wdata_diff),
 
     .debug0_rf_num(fte_rnm_srat_prd_0),
     .debug1_rf_num(fte_rnm_srat_prd_1),
@@ -1299,6 +1322,12 @@ module CPU(
     .bke_rob_wen_badv(cmt_badv_wen),
     .cmt_pass_mul(cmt_pass_mul),
     .cmt_pass_ls(cmt_pass_ls),
+
+    `ifdef DIFFTEST_EN
+    .cmt_wdata_diff(cmt_wdata_diff),
+    .cmt_vaddr_diff(cmt_vaddr_diff),
+    .cmt_paddr_diff(cmt_paddr_diff),
+    `endif
 
     // branch signals
     .bke_bdb_ridx_0_offset(rf_bdb_ridx_offset),
@@ -1428,8 +1457,15 @@ module CPU(
     .deq_1_valid(debug1_valid),
     .time_jumpEn(time_jumpEn)
 
+
+
     `ifdef DIFFTEST_EN
     , 
+    .isload(inst_ld_en_diff),
+    .isstore(inst_st_en_diff),
+    .debug_data(debug_data),
+    .debug_vaddr(debug_vaddr),
+    .debug_paddr(debug_paddr),
     .csr_rstat(csr_rstat),
     .excp_valid(excp_valid),
     .exceptionPC(exceptionPC),
@@ -1507,7 +1543,9 @@ module CPU(
     .error_badv_addr(badv_in),
     .exception_ALE_buf2(badv_enable),
     .cacop_en_icache(cacop_en_icache),
-    .cacop_code_commit(cacop_code_icache)
+    .cacop_code_commit(cacop_code_icache),
+    .addr_diff(addr_diff),
+    .wdata_diff(wdata_diff)
   );
 
   icache # (

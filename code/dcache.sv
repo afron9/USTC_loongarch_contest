@@ -76,7 +76,8 @@ module dcache #(
   output logic [3:0] d_wstrb,
   output logic [19:0] tag_buf1_infer,
   output logic finish_sb,
-  output logic [31:0] addr_diff
+  output logic [31:0] addr_diff,
+  output logic [31:0] wdata_diff
 );
 
   logic miss_infer, miss_commit;
@@ -471,6 +472,8 @@ module dcache #(
   end
 
   logic [1:0] cacop_v_table_write_en;
+
+  assign wdata_diff = wdata_buf2_masked;
 
   assign index_sel_value_data_commit = index_sel_for_read_commit[1] ? index_buf2_commit : index_buf1_commit;
   assign index_sel_value_reg_infer = index_sel_for_read_infer[1] ? index_buf2_infer : index_buf1_infer;

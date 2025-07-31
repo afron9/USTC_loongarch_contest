@@ -92,7 +92,12 @@ module LSPipeline(
     output logic [31:0] cmt_badv_5,  //connected
     output logic cmt_badv_wen,  //connected
     input logic [31:0] badv_in, //connected
-    input logic badv_enable
+    input logic badv_enable,
+    input logic [31:0] addr_diff,
+    input logic [31:0] wdata_diff,
+    output logic [31:0] cmt_wdata_diff,
+    output logic [31:0] cmt_vaddr_diff,
+    output logic [31:0] cmt_paddr_diff
 
     );  
 
@@ -165,6 +170,7 @@ module LSPipeline(
     logic [21:0] deq_cmt_op_wb;
     logic [8:0] deq_cmt_iqidx;  // added for iqidx
     logic badv_enable_wb;
+    logic [31:0] deq_vaddr;
 
     always @ (posedge clock)    begin
         if(reset) begin
@@ -333,6 +339,9 @@ module LSPipeline(
             pc_wb <= 32'b0;
             badv_enable_wb <= 1'b0;
             cmt_badv_5 <= 32'b0;
+            cmt_vaddr_diff <= 32'b0;
+            cmt_wdata_diff <= 32'b0;
+            cmt_paddr_diff <= 32'b0;
         end
         else if(flush) begin
             wb_prd <= `Preg_FL_Width'b0;
@@ -348,6 +357,9 @@ module LSPipeline(
             pc_wb <= 32'b0;
             badv_enable_wb <= 1'b0;
             cmt_badv_5 <= 32'b0;
+            cmt_vaddr_diff <= 32'b0;
+            cmt_wdata_diff <= 32'b0;
+            cmt_paddr_diff <= 32'b0;
         end
         else if(st_finish | rdata_valid) begin
             wb_prd <= deq_wb_prd;
@@ -363,6 +375,9 @@ module LSPipeline(
             pc_wb <= deq_pc_wb;
             badv_enable_wb <= badv_enable;
             cmt_badv_5 <= badv_in; // connected
+            cmt_vaddr_diff <= deq_vaddr;
+            cmt_wdata_diff <= wdata_diff;
+            cmt_paddr_diff <= addr_diff;
         end
         else begin
             inst_valid_wb <= 1'b0;
@@ -388,7 +403,8 @@ module LSPipeline(
     assign io_cmt_except = cmt_except_wb;
     assign io_cmt_wen = inst_valid_wb & ~rply_wb;
     assign io_cmt_wdata_complete = inst_valid_wb & ~cmt_op_wb[17] & ~rply_wb;
-    assign io_cmt_wdata_nxtCmtEn = inst_valid_wb & ~cmt_op_wb[20] & ~cmt_op_wb[17] & ~rply_wb;
+    // assign io_cmt_wdata_nxtCmtEn = inst_valid_wb & ~cmt_op_wb[20] & ~cmt_op_wb[17] & ~rply_wb;
+    assign io_cmt_wdata_nxtCmtEn = 1'b0;
     assign io_cmt_pass = inst_valid_wb & ~rply_wb & cmt_op_wb[17];
 
     assign io_rf_wr_prd = wb_prd;
@@ -418,6 +434,8 @@ module LSPipeline(
     .enq_cmt_robIdx_qidx_wb(cal_robIdx_qidx),
     .enq_cmt_op_wb(cal_op),
     .enq_cmt_iqidx(cal_id),
+    .enq_vaddr(vaddr),
+
     .deq_valid(deq_valid),
     .deq_ready(deq_ready),
     .deq_wb_prd(deq_wb_prd),
@@ -427,6 +445,7 @@ module LSPipeline(
     .deq_cmt_robIdx_qidx_wb(deq_cmt_robIdx_qidx_wb),
     .deq_cmt_op_wb(deq_cmt_op_wb),
     .deq_cmt_iqidx(deq_cmt_iqidx),
+    .deq_vaddr(deq_vaddr),
     .flush(flush)
   );
 

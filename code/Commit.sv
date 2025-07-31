@@ -107,6 +107,11 @@
   input logic bke_rob_wen_badv,
   input logic cmt_pass_mul,
   input logic cmt_pass_ls,
+  `ifdef DIFFTEST_EN
+  output logic [31:0] cmt_wdata_diff,
+  output logic [31:0] cmt_vaddr_diff,
+  output logic [31:0] cmt_paddr_diff,
+  `endif
 
   // branch execution stage 
   input  logic [5:0]  bke_bdb_ridx_0_offset,      //connected
@@ -240,7 +245,11 @@
   output logic time_jumpEn
 `ifdef  DIFFTEST_EN
 ,
-
+  output logic isload,
+  output logic isstore,
+  output logic [31:0] debug_wdata,
+  output logic [31:0] debug_vaddr,
+  output logic [31:0] debug_paddr,
   output logic csr_rstat,
   output logic excp_valid,
   output logic [31:0] exceptionPC,
@@ -328,6 +337,14 @@ logic cmt_flush;
 
 assign bke_deq_st_offset = deq_0_hptr;
 assign bke_deq_st_qidx = deq_0_qidx;
+`ifdef DIFFTEST_EN
+logic [31:0] deq_0_bits_paddr;
+assign isload = deq_0_bits_op[19] & deq_0_valid;
+assign isstore = deq_0_bits_op[20] & deq_0_valid;
+assign debug_wdata = deq_0_bits_imm;
+assign debug_vaddr = deq_0_bits_badv;
+assign debug_paddr = deq_0_bits_paddr;
+`endif
 
 
 
