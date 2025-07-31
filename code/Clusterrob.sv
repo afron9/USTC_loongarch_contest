@@ -71,6 +71,9 @@ module Clusterrob(
     input logic [31:0] io_enq_bits_badv_0,
     input logic [31:0] io_enq_bits_badv_1,
     input logic [31:0] io_enq_bits_badv_2,
+    input logic [31:0] io_enq_bits_paddr_0,
+    input logic [31:0] io_enq_bits_paddr_1,
+    input logic [31:0] io_enq_bits_paddr_2,
 
     // offset represents the location of the specific rob
     output logic [13:0] io_enqIdx_0_offset,
@@ -111,6 +114,7 @@ module Clusterrob(
     output logic io_eptyn,
     output logic [31:0] io_deq_0_bits_badv,
     output logic [31:0] io_deq_0_bits_inst,
+    output logic io_deq_0_bits_paddr,
 
     // rob number 1 signals
     
@@ -174,6 +178,7 @@ module Clusterrob(
     input logic io_wdata_5_complete,
     input logic io_wdata_5_nxtCmtEn,
     input logic [31:0] io_wdata_5_badv,
+    input logic [31:0] io_wdata_5_paddr,
     input logic bke_rob_wen_badv,
     input logic cmt_pass_mul,
     input logic cmt_pass_ls
@@ -195,6 +200,7 @@ module Clusterrob(
     logic [`Preg_FL_Width-1:0] fifo_2_enq_prk;
     logic [31:0] fifo_2_enq_inst;
     logic [31:0] fifo_2_enq_badv;
+    logic [31:0] fifo_2_enq_paddr;
 
     logic fifo_2_deq_ready;
     logic fifo_2_wen_cmt;
@@ -236,6 +242,7 @@ module Clusterrob(
     logic fifo_2_eptyn;
     logic [31:0] fifo_2_deq_inst;
     logic [31:0] fifo_2_deq_badv;
+    logic [31:0] fifo_2_deq_paddr;
 
     // the second rob
     
@@ -253,6 +260,7 @@ module Clusterrob(
     logic [`Preg_FL_Width-1:0] fifo_1_enq_prk;
     logic [31:0] fifo_1_enq_inst;
     logic [31:0] fifo_1_enq_badv;
+    logic [31:0] fifo_1_enq_paddr;
 
     logic fifo_1_deq_ready;
     logic fifo_1_wen_cmt;
@@ -292,6 +300,7 @@ module Clusterrob(
     logic fifo_1_eptyn;
     logic [31:0] fifo_1_deq_inst;
     logic [31:0] fifo_1_deq_badv;
+    logic [31:0] fifo_1_deq_paddr;
  
 // the first rob
     
@@ -309,6 +318,7 @@ module Clusterrob(
     logic [`Preg_FL_Width-1:0] fifo_0_enq_prk;
     logic [31:0] fifo_0_enq_inst;
     logic [31:0] fifo_0_enq_badv;
+    logic [31:0] fifo_0_enq_paddr;
 
     logic fifo_0_deq_ready;
     logic fifo_0_wen_cmt;
@@ -350,6 +360,7 @@ module Clusterrob(
     logic fifo_0_eptyn;
     logic [31:0] fifo_0_deq_inst;
     logic [31:0] fifo_0_deq_badv;
+    logic [31:0] fifo_0_deq_paddr;
 
     logic allEnqReady;
     assign allEnqReady = fifo_0_enq_ready & fifo_1_enq_ready & fifo_2_enq_ready;
@@ -394,6 +405,10 @@ module Clusterrob(
     logic [31:0] fifo_0_ptr_0_enq_badv;
     logic [31:0] fifo_0_ptr_1_enq_badv;
     logic [31:0] fifo_0_ptr_2_enq_badv;
+    logic [31:0] fifo_0_ptr_0_enq_paddr;
+    logic [31:0] fifo_0_ptr_1_enq_paddr;
+    logic [31:0] fifo_0_ptr_2_enq_paddr;
+
 
     
 
@@ -433,6 +448,9 @@ module Clusterrob(
     logic [31:0] fifo_1_ptr_0_enq_badv;
     logic [31:0] fifo_1_ptr_1_enq_badv;
     logic [31:0] fifo_1_ptr_2_enq_badv;
+    logic [31:0] fifo_1_ptr_0_enq_paddr;
+    logic [31:0] fifo_1_ptr_1_enq_paddr;
+    logic [31:0] fifo_1_ptr_2_enq_paddr;
 
     logic [31:0] fifo_2_ptr_0_enq_pc;
     logic [31:0] fifo_2_ptr_1_enq_pc;
@@ -470,6 +488,9 @@ module Clusterrob(
     logic [31:0] fifo_2_ptr_0_enq_badv;
     logic [31:0] fifo_2_ptr_1_enq_badv;
     logic [31:0] fifo_2_ptr_2_enq_badv;
+    logic [31:0] fifo_2_ptr_0_enq_paddr;
+    logic [31:0] fifo_2_ptr_1_enq_paddr;
+    logic [31:0] fifo_2_ptr_2_enq_paddr;
 
     logic [13:0] enqIdx_0_offset_0;
     logic [13:0] enqIdx_0_offset_1;
@@ -531,6 +552,10 @@ module Clusterrob(
     assign fifo_0_ptr_1_enq_badv = enqPtr_1[0] ? io_enq_bits_badv_1 : 32'h0;
     assign fifo_0_ptr_2_enq_badv = enqPtr_2[0] ? io_enq_bits_badv_2 : 32'h0;
 
+    assign fifo_0_ptr_0_enq_paddr = enqPtr_0[0] ? io_enq_bits_paddr_0 : 32'h0;
+    assign fifo_0_ptr_1_enq_paddr = enqPtr_1[0] ? io_enq_bits_paddr_1 : 32'h0;
+    assign fifo_0_ptr_2_enq_paddr = enqPtr_2[0] ? io_enq_bits_paddr_2 : 32'h0;
+
     assign fifo_1_ptr_0_enq_pc = enqPtr_0[1] ? io_enq_bits_pc_0 : 32'h0;
     assign fifo_1_ptr_1_enq_pc = enqPtr_1[1] ? io_enq_bits_pc_1 : 32'h0;
     assign fifo_1_ptr_2_enq_pc = enqPtr_2[1] ? io_enq_bits_pc_2 : 32'h0;
@@ -579,6 +604,10 @@ module Clusterrob(
     assign fifo_1_ptr_1_enq_badv = enqPtr_1[1] ? io_enq_bits_badv_1 : 32'h0;
     assign fifo_1_ptr_2_enq_badv = enqPtr_2[1] ? io_enq_bits_badv_2 : 32'h0;
 
+    assign fifo_1_ptr_0_enq_paddr = enqPtr_0[1] ? io_enq_bits_paddr_0 : 32'h0;
+    assign fifo_1_ptr_1_enq_paddr = enqPtr_1[1] ? io_enq_bits_paddr_1 : 32'h0;
+    assign fifo_1_ptr_2_enq_paddr = enqPtr_2[1] ? io_enq_bits_paddr_2 : 32'h0;
+
     assign fifo_2_ptr_0_enq_pc = enqPtr_0[2] ? io_enq_bits_pc_0 : 32'h0;
     assign fifo_2_ptr_1_enq_pc = enqPtr_1[2] ? io_enq_bits_pc_1 : 32'h0;
     assign fifo_2_ptr_2_enq_pc = enqPtr_2[2] ? io_enq_bits_pc_2 : 32'h0;
@@ -626,6 +655,10 @@ module Clusterrob(
     assign fifo_2_ptr_0_enq_badv = enqPtr_0[2] ? io_enq_bits_badv_0 : 32'h0;
     assign fifo_2_ptr_1_enq_badv = enqPtr_1[2] ? io_enq_bits_badv_1 : 32'h0;
     assign fifo_2_ptr_2_enq_badv = enqPtr_2[2] ? io_enq_bits_badv_2 : 32'h0;
+
+    assign fifo_2_ptr_0_enq_paddr = enqPtr_0[2] ? io_enq_bits_paddr_0 : 32'h0;
+    assign fifo_2_ptr_1_enq_paddr = enqPtr_1[2] ? io_enq_bits_paddr_1 : 32'h0;
+    assign fifo_2_ptr_2_enq_paddr = enqPtr_2[2] ? io_enq_bits_paddr_2 : 32'h0;
 
     assign enqIdx_0_offset_0 = enqPtr_0[0] ? fifo_0_enqIdx : 14'h0;
     assign enqIdx_0_offset_1 = enqPtr_0[1] ? fifo_1_enqIdx : 14'h0;
@@ -683,6 +716,10 @@ module Clusterrob(
     logic [31:0] deq_0_ptr_0_badv;
     logic [31:0] deq_0_ptr_1_badv;
     logic [31:0] deq_0_ptr_2_badv;
+
+    logic [31:0] deq_0_ptr_0_paddr;
+    logic [31:0] deq_0_ptr_1_paddr;
+    logic [31:0] deq_0_ptr_2_paddr;
 
     logic [31:0] deq_1_ptr_0_pc;
     logic [31:0] deq_1_ptr_1_pc;
@@ -782,6 +819,10 @@ module Clusterrob(
     assign deq_0_ptr_0_badv = deqPtr_0[0] ? fifo_0_deq_badv : 32'h0;
     assign deq_0_ptr_1_badv = deqPtr_0[1] ? fifo_1_deq_badv : 32'h0;
     assign deq_0_ptr_2_badv = deqPtr_0[2] ? fifo_2_deq_badv : 32'h0;
+
+    assign deq_0_ptr_0_paddr = deqPtr_0[0] ? fifo_0_deq_paddr : 32'h0;
+    assign deq_0_ptr_1_paddr = deqPtr_0[1] ? fifo_1_deq_paddr : 32'h0;
+    assign deq_0_ptr_2_paddr = deqPtr_0[2] ? fifo_2_deq_paddr : 32'h0;
 
     assign deq_1_ptr_0_pc = deqPtr_1[0] ? fifo_0_deq_pc : 32'h0;
     assign deq_1_ptr_1_pc = deqPtr_1[1] ? fifo_1_deq_pc : 32'h0;
@@ -925,6 +966,7 @@ module Clusterrob(
     assign fifo_0_enq_prk = fifo_0_ptr_0_enq_prk | fifo_0_ptr_1_enq_prk | fifo_0_ptr_2_enq_prk;
     assign fifo_0_enq_inst = fifo_0_ptr_0_enq_inst | fifo_0_ptr_1_enq_inst | fifo_0_ptr_2_enq_inst;
     assign fifo_0_enq_badv = fifo_0_ptr_0_enq_badv | fifo_0_ptr_1_enq_badv | fifo_0_ptr_2_enq_badv;
+    assign fifo_0_enq_paddr = fifo_0_ptr_0_enq_paddr | fifo_0_ptr_1_enq_paddr | fifo_0_ptr_2_enq_paddr;
     assign fifo_0_deq_ready = (deqPtr_0[0] & io_deq_0_ready) | (deqPtr_1[0] & io_deq_1_ready);
 
 
@@ -963,6 +1005,7 @@ module Clusterrob(
     .io_enqHigh(fifo_0_enqHigh),    //output
     .io_enq_bits_inst(fifo_0_enq_inst),
     .io_enq_bits_badv(fifo_0_enq_badv),
+    .io_enq_bits_paddr(fifo_0_enq_paddr),
 
     .io_deq_ready(fifo_0_deq_ready),
     .io_deq_valid(fifo_0_deq_valid),
@@ -982,6 +1025,7 @@ module Clusterrob(
     .io_deq_bits_prk(fifo_0_deq_prk),
     .io_deq_bits_inst(fifo_0_deq_inst),
     .io_deq_bits_badv(fifo_0_deq_badv),
+    .io_deq_bits_paddr(fifo_0_deq_paddr),
 
     .io_widx_0(io_widx_0_offset),
     .io_widx_1(io_widx_1_offset),
@@ -1015,6 +1059,7 @@ module Clusterrob(
     .io_flush(io_flush),
     .eptyn(fifo_0_eptyn),
     .io_wdata_5_badv(io_wdata_5_badv),
+    .io_wdata_5_paddr(io_wdata_5_paddr),
     .bke_rob_wen_badv(fifo_0_wen_badv),
     .cmt_pass_mul(fifo_0_cmt_pass_mul),
     .cmt_pass_ls(fifo_0_cmt_pass_ls)
@@ -1037,6 +1082,7 @@ module Clusterrob(
   assign fifo_1_enq_prk = fifo_1_ptr_0_enq_prk | fifo_1_ptr_1_enq_prk | fifo_1_ptr_2_enq_prk;
   assign fifo_1_enq_inst = fifo_1_ptr_0_enq_inst | fifo_1_ptr_1_enq_inst | fifo_1_ptr_2_enq_inst;
   assign fifo_1_enq_badv = fifo_1_ptr_0_enq_badv | fifo_1_ptr_1_enq_badv | fifo_1_ptr_2_enq_badv;
+    assign fifo_1_enq_paddr = fifo_1_ptr_0_enq_paddr | fifo_1_ptr_1_enq_paddr | fifo_1_ptr_2_enq_paddr;
   assign fifo_1_deq_ready = (deqPtr_0[1] & io_deq_0_ready) | (deqPtr_1[1] & io_deq_1_ready);
 
   assign fifo_1_wen_0 = io_widx_0_qidx[1] & io_wen_0;
@@ -1071,6 +1117,7 @@ module Clusterrob(
     .io_enqHigh(fifo_1_enqHigh),
     .io_enq_bits_inst(fifo_1_enq_inst),
     .io_enq_bits_badv(fifo_1_enq_badv),
+    .io_enq_bits_paddr(fifo_1_enq_paddr),
 
     .io_deq_ready(fifo_1_deq_ready),
     .io_deq_valid(fifo_1_deq_valid),
@@ -1090,6 +1137,7 @@ module Clusterrob(
     .io_deq_bits_prk(fifo_1_deq_prk),
     .io_deq_bits_inst(fifo_1_deq_inst),
     .io_deq_bits_badv(fifo_1_deq_badv),
+    .io_deq_bits_paddr(fifo_1_deq_paddr),
 
     .io_widx_0(io_widx_0_offset),
     .io_widx_1(io_widx_1_offset),
@@ -1124,6 +1172,7 @@ module Clusterrob(
     .io_flush(io_flush),
     .eptyn(fifo_1_eptyn),
     .io_wdata_5_badv(io_wdata_5_badv),
+    .io_wdata_5_paddr(io_wdata_5_paddr),
     .bke_rob_wen_badv(fifo_1_wen_badv),
     .cmt_pass_mul(fifo_1_cmt_pass_mul),
     .cmt_pass_ls(fifo_1_cmt_pass_ls)
@@ -1142,6 +1191,7 @@ module Clusterrob(
   assign fifo_2_enq_prk = fifo_2_ptr_0_enq_prk | fifo_2_ptr_1_enq_prk | fifo_2_ptr_2_enq_prk;
   assign fifo_2_enq_inst = fifo_2_ptr_0_enq_inst | fifo_2_ptr_1_enq_inst | fifo_2_ptr_2_enq_inst;
   assign fifo_2_enq_badv = fifo_2_ptr_0_enq_badv | fifo_2_ptr_1_enq_badv | fifo_2_ptr_2_enq_badv;
+    assign fifo_2_enq_paddr = fifo_2_ptr_0_enq_paddr | fifo_2_ptr_1_enq_paddr | fifo_2_ptr_2_enq_paddr;
   assign fifo_2_deq_ready = (deqPtr_0[2] & io_deq_0_ready) | (deqPtr_1[2] & io_deq_1_ready);
 
 
@@ -1177,6 +1227,7 @@ module Clusterrob(
     .io_enqHigh(fifo_2_enqHigh),
     .io_enq_bits_inst(fifo_2_enq_inst),
     .io_enq_bits_badv(fifo_2_enq_badv),
+    .io_enq_bits_paddr(fifo_2_enq_paddr),
     
     .io_deq_ready(fifo_2_deq_ready),
     .io_deq_valid(fifo_2_deq_valid),
@@ -1196,6 +1247,7 @@ module Clusterrob(
     .io_deq_bits_prk(fifo_2_deq_prk),
     .io_deq_bits_inst(fifo_2_deq_inst),
     .io_deq_bits_badv(fifo_2_deq_badv),
+    .io_deq_bits_paddr(fifo_2_deq_paddr),
 
     .io_widx_0(io_widx_0_offset),
     .io_widx_1(io_widx_1_offset),
@@ -1229,6 +1281,7 @@ module Clusterrob(
     .io_flush(io_flush),
     .eptyn(fifo_2_eptyn),
     .io_wdata_5_badv(io_wdata_5_badv),
+    .io_wdata_5_paddr(io_wdata_5_paddr),
     .bke_rob_wen_badv(fifo_2_wen_badv),
     .cmt_pass_mul(fifo_2_cmt_pass_mul),
     .cmt_pass_ls(fifo_2_cmt_pass_ls)
@@ -1264,6 +1317,7 @@ module Clusterrob(
   assign io_deq_0_bits_prk = deq_0_ptr_0_prk | deq_0_ptr_1_prk | deq_0_ptr_2_prk;
   assign io_deq_0_bits_inst = deq_0_ptr_0_inst | deq_0_ptr_1_inst | deq_0_ptr_2_inst;
   assign io_deq_0_bits_badv = deq_0_ptr_0_badv | deq_0_ptr_1_badv | deq_0_ptr_2_badv;
+    assign io_deq_0_bits_paddr = deq_0_ptr_0_paddr | deq_0_ptr_1_paddr | deq_0_ptr_2_paddr;
 
   assign io_deq_1_valid = deq_1_valid_select;
   assign io_deq_1_bits_excep = deq_1_ptr_0_excep | deq_1_ptr_1_excep | deq_1_ptr_2_excep;

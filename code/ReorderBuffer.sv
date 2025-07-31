@@ -70,6 +70,7 @@ module ReorderBuffer(
     input logic [`EXCEPT_WIDTH-1:0] io_wdata_5_excep,
     input logic [31:0] wdata_5_badv,
     input logic bke_rob_wen_badv, // badv write enable
+    input [31:0]logic wdata_5_paddr,
     input logic cmt_pass_mul,
     input logic cmt_pass_ls,
 
@@ -93,6 +94,7 @@ module ReorderBuffer(
     output logic io_eptyn,
     output logic [31:0] deq_0_bits_inst,
     output logic [31:0] deq_0_bits_badv, // badv for commit 0
+    output logic [31:0] deq_0_bits_paddr,
 
     output logic deq_1_valid,
     output logic deq_1_bits_rdVld,
@@ -129,6 +131,7 @@ module ReorderBuffer(
     input logic [`Preg_FL_Width-1:0] enq_bits_prk_0,
     input logic [31:0] enq_bits_inst_0,
     input logic [31:0] enq_bits_badv_0,
+    input logic [31:0] enq_bits_paddr_0,
 
     input logic enq_valid_1,
     input logic [`EXCEPT_WIDTH-1:0] enq_bits_excep_1,
@@ -144,6 +147,7 @@ module ReorderBuffer(
     input logic [`Preg_FL_Width-1:0] enq_bits_prk_1,
     input logic [31:0] enq_bits_inst_1,
     input logic [31:0] enq_bits_badv_1,
+    input logic [31:0] enq_bits_paddr_1,
 
 
     input logic enq_valid_2,
@@ -160,6 +164,7 @@ module ReorderBuffer(
     input logic [`Preg_FL_Width-1:0] enq_bits_prk_2,
     input logic [31:0] enq_bits_inst_2,
     input logic [31:0] enq_bits_badv_2,
+    input logic [31:0] enq_bits_paddr_2,
 
     // enqueue index signals
     output logic [13:0] enqIdx_0_offset,
@@ -224,12 +229,22 @@ logic [31:0] badv_0;
 logic [31:0] badv_1;
 logic [31:0] badv_2;
 
+logic [31:0] paddr_0;
+logic [31:0] paddr_1;
+logic [31:0] paddr_2;
+
 assign badv_0 = enq_valid_0 ? enq_bits_badv_0 :
                 enq_valid_1 ? enq_bits_badv_1 :
                 enq_valid_2 ? enq_bits_badv_2 : 32'b0;
 assign badv_1 = (enq_valid_0 & enq_valid_1) ? enq_bits_badv_1 :
                 (enq_valid_2 & (enq_valid_1 | enq_valid_0)) ? enq_bits_badv_2 : 32'b0;
 assign badv_2 = (enq_valid_0 & enq_valid_1 & enq_valid_2) ? enq_bits_badv_2 : 32'b0;
+assign paddr_0 = enq_valid_0 ? enq_bits_paddr_0 :
+                enq_valid_1 ? enq_bits_paddr_1 :
+                enq_valid_2 ? enq_bits_paddr_2 : 32'b0;
+assign paddr_1 = (enq_valid_0 & enq_valid_1) ? enq_bits_paddr_1 : 
+                (enq_valid_2 & (enq_valid_1 | enq_valid_0)) ? enq_bits_paddr_2 : 32'b0;
+assign paddr_2 = (enq_valid_0 & enq_valid_1 & enq_valid_2) ? enq_bits_paddr_2 : 32'b0;
 
 
 assign inst_0 = enq_valid_0 ? enq_bits_inst_0 :
@@ -371,6 +386,9 @@ Clusterrob  Clusterrob_inst (
     .io_enq_bits_badv_0(badv_0),
     .io_enq_bits_badv_1(badv_1),
     .io_enq_bits_badv_2(badv_2),
+    .io_enq_bits_paddr_0(paddr_0),
+    .io_enq_bits_paddr_1(paddr_1),
+    .io_enq_bits_paddr_2(paddr_2),
     .io_enqIdx_0_offset(enqIdx_0_offset),
     .io_enqIdx_0_qidx(enqIdx_0_qidx),
     .io_enqIdx_0_high(enqIdx_0_high),
@@ -405,6 +423,7 @@ Clusterrob  Clusterrob_inst (
     .io_eptyn(io_eptyn),
     .io_deq_0_bits_badv(deq_0_bits_badv),
     .io_deq_0_bits_inst(deq_0_bits_inst),
+    .io_deq_0_bits_paddr(deq_0_bits_paddr),
 
     .io_deq_1_ready(deq_1_valid),   //input : allowed to retire
     .io_deq_1_valid(rob_deq_1_valid),
@@ -461,6 +480,7 @@ Clusterrob  Clusterrob_inst (
     .io_wdata_5_nxtCmtEn(wdata_5_nxtCmtEn),
     .io_wdata_5_badv(wdata_5_badv),
     .bke_rob_wen_badv(bke_rob_wen_badv),
+    .io_wdata_5_paddr(wdata_5_paddr),
     .cmt_pass_mul(cmt_pass_mul),
     .cmt_pass_ls(cmt_pass_ls)
   );
