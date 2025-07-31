@@ -1619,6 +1619,8 @@ mmu # (
     .CRMD_DATM(datm_out),
     .DMW0_PSEG(dmw0_out[27:25]),
     .DMW1_PSEG(dmw1_out[27:25]),
+    .DMW0_MAT(dmw0_out[5:4]),
+    .DMW1_MAT(dmw1_out[5:4]),
     .DMW0_VSEG(dmw0_out[31:29]),
     .DMW1_VSEG(dmw1_out[31:29]),
     .CRMD_PLA(plv),

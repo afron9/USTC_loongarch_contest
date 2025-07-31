@@ -12,6 +12,8 @@ module mmu #(
   input  logic [1:0]       CRMD_DATM,
   input  logic [2:0]       DMW0_PSEG,
   input  logic [2:0]       DMW1_PSEG,
+  input  logic [1:0]       DMW0_MAT,
+  input  logic [1:0]       DMW1_MAT,
   input  logic [2:0]       DMW0_VSEG,
   input  logic [2:0]       DMW1_VSEG,
   input  logic [1:0]       CRMD_PLA,
@@ -28,13 +30,13 @@ module mmu #(
 );
 
   assign uncache_i = (CRMD_DA & ~(|CRMD_DATF)) | 
-                     (CRMD_PG & (vaddr_i[WIDTH-1:WIDTH-3]==DMW0_VSEG & ((~(|CRMD_PLA) & DMW0_PLV0) | (&CRMD_PLA & DMW0_PLV3)))
-                     | (vaddr_i[WIDTH-1:WIDTH-3]==DMW1_VSEG & ((~(|CRMD_PLA) & DMW1_PLV0) | (&CRMD_PLA & DMW1_PLV3))));
+                     (CRMD_PG & (vaddr_i[WIDTH-1:WIDTH-3]==DMW0_VSEG & ((~(|CRMD_PLA) & DMW0_PLV0) | (&CRMD_PLA & DMW0_PLV3)) & ~(|DMW0_MAT))
+                     | (vaddr_i[WIDTH-1:WIDTH-3]==DMW1_VSEG & ((~(|CRMD_PLA) & DMW1_PLV0) | (&CRMD_PLA & DMW1_PLV3)) & ~(|DMW1_MAT)));
   //                    | ~(|TLB_MAT_i);
 
   assign uncache_d = (CRMD_DA & ~(|CRMD_DATM)) | 
-                     (CRMD_PG & (vaddr_d[WIDTH-1:WIDTH-3]==DMW0_VSEG & ((~(|CRMD_PLA) & DMW0_PLV0) | (&CRMD_PLA & DMW0_PLV3)))
-                     | (vaddr_d[WIDTH-1:WIDTH-3]==DMW1_VSEG & ((~(|CRMD_PLA) & DMW1_PLV0) | (&CRMD_PLA & DMW1_PLV3))));
+                     (CRMD_PG & (vaddr_d[WIDTH-1:WIDTH-3]==DMW0_VSEG & ((~(|CRMD_PLA) & DMW0_PLV0) | (&CRMD_PLA & DMW0_PLV3)) & ~(|DMW0_MAT))
+                     | (vaddr_d[WIDTH-1:WIDTH-3]==DMW1_VSEG & ((~(|CRMD_PLA) & DMW1_PLV0) | (&CRMD_PLA & DMW1_PLV3)) & ~(|DMW1_MAT)));
   //                    | ~(|TLB_MAT_d);
 
   // assign uncache_i = 1'b0;
