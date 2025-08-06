@@ -136,6 +136,20 @@ input logic cmt_srat_flush,
 input logic cmt_fl_flush,
 input logic cmt_fq_flush
 
+  ,
+    input [31:0] cmt_btb_jumpTgt,
+    input [31:0] cmt_pc,
+    input cmt_flush,
+    input [1:0] cmt_predType,
+    input cmt_jumpEn,
+    output logic [1:0] io_jumpType_0,
+    output logic [1:0] io_jumpType_1,
+    output logic [1:0] io_jumpType_2,
+
+    output logic [31:0] io_jumpTgt_0,
+    output logic [31:0] io_jumpTgt_1,
+    output logic [31:0] io_jumpTgt_2
+
     `ifdef DIFFTEST_EN
     ,
     output logic [6:0]reg_logic[0:31]
@@ -145,6 +159,8 @@ input logic cmt_fq_flush
     );
 
    
+
+
    
     logic [31:0] pre_dest;
     logic [31:0] npc;
@@ -153,6 +169,87 @@ input logic cmt_fq_flush
     logic [31:0] pc_out_1;
     logic [31:0] pc_out_2;
     assign flush = flush_npc | flush_pre;
+
+
+
+    wire[31:0]npc_pr;
+    wire npc_flush;
+
+    logic [31:0] btb_jumpTgt_0;
+    logic [31:0] btb_jumpTgt_1;
+    logic [31:0] btb_jumpTgt_2;
+    logic [31:0] btb_jumpTgt_3;
+
+    logic [31:0] btb_jumpTgt_0_T1;
+    logic [31:0] btb_jumpTgt_1_T1;
+    logic [31:0] btb_jumpTgt_2_T1;
+    logic [31:0] btb_jumpTgt_3_T1;
+
+    logic [31:0] btb_jumpTgt_0_T2;
+    logic [31:0] btb_jumpTgt_1_T2;
+    logic [31:0] btb_jumpTgt_2_T2;
+    logic [31:0] btb_jumpTgt_3_T2;
+
+    logic [31:0] btb_jumpTgt_0_T3;
+    logic [31:0] btb_jumpTgt_1_T3;
+    logic [31:0] btb_jumpTgt_2_T3;
+    logic [31:0] btb_jumpTgt_3_T3;
+
+    logic [31:0] btb_jumpTgt_0_out;
+    logic [31:0] btb_jumpTgt_1_out;
+    logic [31:0] btb_jumpTgt_2_out;
+    logic [31:0] btb_jumpTgt_3_out;
+
+    logic [3:0] pc_validMask;
+    logic [3:0] pc_validMask_T1;
+    logic [3:0] pc_validMask_T2;
+    logic [3:0] pc_validMask_T3;
+    logic pd_gs_isBr_0;
+    logic pd_gs_isBr_1;
+    logic pd_gs_isBr_2;
+    logic pd_gs_isBr_3;
+    logic pd_gs_jumpEn_0;
+    logic pd_gs_jumpEn_1;
+    logic pd_gs_jumpEn_2;
+    logic pd_gs_jumpEn_3;
+    logic [1:0] pd_ras_predType;
+    logic [31:0] pd_ras_pc;
+    logic pd_flush;
+
+
+
+
+
+    predict  predict_inst (
+    .clk(clock),
+    .rst(reset),
+    .pc(npc),
+    .btb_jumpTgt_0(btb_jumpTgt_0),
+    .btb_jumpTgt_1(btb_jumpTgt_1),
+    .btb_jumpTgt_2(btb_jumpTgt_2),
+    .btb_jumpTgt_3(btb_jumpTgt_3),
+    .pc_validMask(pc_validMask),
+    .npc_flush(npc_flush),
+    .npc_pr(npc_pr),
+    .pd_gs_isBr_0(pd_gs_isBr_0),
+    .pd_gs_isBr_1(pd_gs_isBr_1),
+    .pd_gs_isBr_2(pd_gs_isBr_2),
+    .pd_gs_isBr_3(pd_gs_isBr_3),
+    .pd_gs_jumpEn_0(pd_gs_jumpEn_0),
+    .pd_gs_jumpEn_1(pd_gs_jumpEn_1),
+    .pd_gs_jumpEn_2(pd_gs_jumpEn_2),
+    .pd_gs_jumpEn_3(pd_gs_jumpEn_3),
+    .pd_ras_predType(pd_ras_predType),
+    .pd_ras_pc(pd_ras_pc),
+    .pd_flush(pd_flush),
+    .cmt_btb_jumpTgt(cmt_btb_jumpTgt),
+    .cmt_pc(cmt_pc),
+    .cmt_flush(cmt_flush),
+    .cmt_predType(cmt_predType),
+    .cmt_jumpEn(cmt_jumpEn),
+    .Stall(stall_fq)
+  );
+    
 
     fronted_back  fronted_back_inst (
     .llbit(llbit),
@@ -280,11 +377,41 @@ input logic cmt_fq_flush
     .cmt_fl_flush(cmt_fl_flush),
     .cmt_fq_flush(cmt_fq_flush)
 
+    ,
+    .btb_jumpTgt_0(btb_jumpTgt_0_out),
+    .btb_jumpTgt_1(btb_jumpTgt_1_out),
+    .btb_jumpTgt_2(btb_jumpTgt_2_out),
+    .btb_jumpTgt_3(btb_jumpTgt_3_out),
+    .pc_validMask(pc_validMask_T3),
+
+    .pd_gs_isBr_0(pd_gs_isBr_0),
+    .pd_gs_isBr_1(pd_gs_isBr_1),
+    .pd_gs_isBr_2(pd_gs_isBr_2),
+    .pd_gs_isBr_3(pd_gs_isBr_3),
+    .pd_gs_jumpEn_0(pd_gs_jumpEn_0),
+    .pd_gs_jumpEn_1(pd_gs_jumpEn_1),
+    .pd_gs_jumpEn_2(pd_gs_jumpEn_2),
+    .pd_gs_jumpEn_3(pd_gs_jumpEn_3),
+
+    .pd_ras_predType(pd_ras_predType),
+    .pd_ras_pc(pd_ras_pc),
+    // output [31:0] pd_ras_returnOffset,
+    .pd_flush(pd_flush),
+
+    .io_jumpType_0(io_jumpType_0),
+    .io_jumpType_1(io_jumpType_1),
+    .io_jumpType_2(io_jumpType_2),
+
+    .io_jumpTgt_0(io_jumpTgt_0),
+    .io_jumpTgt_1(io_jumpTgt_1),
+    .io_jumpTgt_2(io_jumpTgt_2)
+
     `ifdef DIFFTEST_EN
     ,
     .reg_logic(reg_logic)
     `endif
   );
+
 
   npc # (
     .initial_addr_next(32'h1c000010)
@@ -299,6 +426,10 @@ input logic cmt_fq_flush
     .flush_br(flush_npc),
     .flush_pre(flush_pre),
     .npc(npc)
+    ,
+    .npc_pr(npc_pr),
+    .npc_flush(npc_flush)
+    // .npc_flush(1'b0)
   );
 
   pc # (
@@ -313,6 +444,18 @@ input logic cmt_fq_flush
     .miss(icache_miss_2),
     .pc(pc),
     .inst_req(inst_req)
+    ,
+    
+    .btb_jumpTgt_0(btb_jumpTgt_0),
+    .btb_jumpTgt_1(btb_jumpTgt_1),
+    .btb_jumpTgt_2(btb_jumpTgt_2),
+    .btb_jumpTgt_3(btb_jumpTgt_3),
+    .btb_jumpTgt_0_out(btb_jumpTgt_0_T1),
+    .btb_jumpTgt_1_out(btb_jumpTgt_1_T1),
+    .btb_jumpTgt_2_out(btb_jumpTgt_2_T1),
+    .btb_jumpTgt_3_out(btb_jumpTgt_3_T1),
+    .pc_validMask(pc_validMask),
+    .pc_validMask_out(pc_validMask_T1)
   );
 
   pc1  pc1_inst (
@@ -323,6 +466,18 @@ input logic cmt_fq_flush
     .flush(flush),
     .miss(icache_miss_3),
     .pc_out(pc_out_1)
+        ,
+    
+    .btb_jumpTgt_0(btb_jumpTgt_0_T1),
+    .btb_jumpTgt_1(btb_jumpTgt_1_T1),
+    .btb_jumpTgt_2(btb_jumpTgt_2_T1),
+    .btb_jumpTgt_3(btb_jumpTgt_3_T1),
+    .btb_jumpTgt_0_out(btb_jumpTgt_0_T2),
+    .btb_jumpTgt_1_out(btb_jumpTgt_1_T2),
+    .btb_jumpTgt_2_out(btb_jumpTgt_2_T2),
+    .btb_jumpTgt_3_out(btb_jumpTgt_3_T2),
+    .pc_validMask(pc_validMask_T1),
+    .pc_validMask_out(pc_validMask_T2)
   );
 
   
@@ -334,5 +489,53 @@ input logic cmt_fq_flush
     .flush(flush),
     .miss(icache_miss_4),  
     .pc_out(pc_out_2)
+
+    ,
+    .btb_jumpTgt_0(btb_jumpTgt_0_T2),
+    .btb_jumpTgt_1(btb_jumpTgt_1_T2),
+    .btb_jumpTgt_2(btb_jumpTgt_2_T2),
+    .btb_jumpTgt_3(btb_jumpTgt_3_T2),
+    .btb_jumpTgt_0_out(btb_jumpTgt_0_T3),
+    .btb_jumpTgt_1_out(btb_jumpTgt_1_T3),
+    .btb_jumpTgt_2_out(btb_jumpTgt_2_T3),
+    .btb_jumpTgt_3_out(btb_jumpTgt_3_T3),
+    .pc_validMask(pc_validMask_T2),
+    .pc_validMask_out(pc_validMask_T3)
   );
+
+
+  always @(*) begin
+    case (pc_out_2[3:2])
+      2'b00: begin
+        btb_jumpTgt_0_out = btb_jumpTgt_0_T3;
+        btb_jumpTgt_1_out = btb_jumpTgt_1_T3;
+        btb_jumpTgt_2_out = btb_jumpTgt_2_T3;
+        btb_jumpTgt_3_out = btb_jumpTgt_3_T3;
+      end
+      2'b01: begin
+        btb_jumpTgt_0_out = 32'b0;
+        btb_jumpTgt_1_out = btb_jumpTgt_0_T3;
+        btb_jumpTgt_2_out = btb_jumpTgt_1_T3;
+        btb_jumpTgt_3_out = btb_jumpTgt_2_T3;
+      end
+      2'b10: begin
+        btb_jumpTgt_0_out = 32'b0;
+        btb_jumpTgt_1_out = 32'b0;
+        btb_jumpTgt_2_out = btb_jumpTgt_0_T3;
+        btb_jumpTgt_3_out = btb_jumpTgt_1_T3;
+      end
+      2'b11: begin
+        btb_jumpTgt_0_out = 32'b0;
+        btb_jumpTgt_1_out = 32'b0;
+        btb_jumpTgt_2_out = 32'b0;
+        btb_jumpTgt_3_out = btb_jumpTgt_0_T3;
+      end
+      default: begin
+        btb_jumpTgt_0_out = 32'b0;
+        btb_jumpTgt_1_out = 32'b0;
+        btb_jumpTgt_2_out = 32'b0;
+        btb_jumpTgt_3_out = 32'b0;
+      end
+    endcase
+  end
 endmodule

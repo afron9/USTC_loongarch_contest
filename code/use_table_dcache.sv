@@ -7,7 +7,7 @@ module use_table_dcache #(
   input  logic [$clog2(DEPTH)-1:0] infer_addr,
   input  logic [$clog2(DEPTH)-1:0] commit_addr,
   output logic [1:0]               infer_use, //read_data默认读出way0的use位
-  output logic [1:0]               commit_use //commit_data默认读出way0的use位
+  output logic [1:0]               commit_use //commit_data默认读出way0的use位,
 );
 //异步读，同步写
   logic [1:0] regs [DEPTH-1:0];
@@ -27,5 +27,7 @@ module use_table_dcache #(
   //读优先
   assign infer_use = regs[infer_addr];
   assign commit_use = regs[commit_addr];
+
+  assign debug_use = regs[8'he8]; // Debug output for way 0
   
 endmodule

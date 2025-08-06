@@ -18,6 +18,10 @@ module miss_arbitrate #(
   input  logic [WIDTH-1:0] axi_wdata_commit,
   input  logic             lower_read_willing,
   input  logic             lower_write_willing,
+  input  logic             uncache_buf2_infer,
+  input  logic             uncache_buf2_commit,
+  input  logic [2:0]       d_rsize_infer,
+  input  logic [3:0]       d_wstrb_commit,
   output logic             read_willing,
   output logic             write_willing,
   output logic             refill_enable_infer,
@@ -30,7 +34,11 @@ module miss_arbitrate #(
   output logic             lower_read_willing_infer,
   output logic             lower_read_willing_commit,
   output logic             lower_write_willing_infer,
-  output logic             lower_write_willing_commit
+  output logic             lower_write_willing_commit,
+  output logic [7:0]       d_rlen,
+  output logic [7:0]       d_wlen,
+  output logic [2:0]       d_rsize,
+  output logic [3:0]       d_wstrb
 );
 
 localparam READ_IDLE = 2'b00,
@@ -70,6 +78,12 @@ assign lower_read_willing_infer = (read_cs == READ_INFER) && lower_read_willing;
 assign lower_read_willing_commit = (read_cs == READ_COMMIT) && lower_read_willing;
 assign lower_write_willing_infer = (write_cs == WRITE_INFER) && lower_write_willing;
 assign lower_write_willing_commit = (write_cs == WRITE_COMMIT) && lower_write_willing;
+
+assign d_rlen = (read_cs == READ_INFER) ? {6'b0, {2{~uncache_buf2_infer}}} : 8'h03;
+assign d_wlen = (write_cs == WRITE_INFER) ? 8'h03 : {6'b0, {2{~uncache_buf2_commit}}};
+
+assign d_rsize = (read_cs == READ_INFER) ? d_rsize_infer : 3'b010; // default to 4 bytes
+assign d_wstrb = (write_cs == WRITE_INFER) ? 4'b1111 : d_wstrb_commit; // default to full write
 
 always @(*) begin
   case (read_cs)

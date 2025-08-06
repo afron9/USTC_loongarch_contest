@@ -71,5 +71,5 @@ module br_top(
     assign pc_addr = jirl ? src1 : pc; // 
     assign nextpc = JumpEn ? (pc_addr + imm) : (pc + 32'h4); 
     assign wdata = pc + 32'h4;
-    assign predFail = (predPc != nextpc); // 分支预测失败
+    assign predFail = (predPc != (nextpc - pc)); // 分支预测失败
 endmodule

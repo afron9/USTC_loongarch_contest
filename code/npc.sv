@@ -30,6 +30,10 @@ module npc#(parameter initial_addr_next = 32'h1c000000)(
     input wire  flush_br,
     input wire flush_pre,
     output reg [31:0] npc
+
+    ,
+    input wire [31:0] npc_pr, //前端传来的npc
+    input wire npc_flush //前端传来的flush信号
     );
 
     always @(posedge clk) begin
@@ -44,6 +48,9 @@ module npc#(parameter initial_addr_next = 32'h1c000000)(
         end
         else if(stall | miss) begin
             npc <= npc;
+        end
+        else if(npc_flush)begin
+            npc <= npc_pr;
         end
         else begin
             npc <= {npc[31:4], 4'b0} + 32'h00000010;

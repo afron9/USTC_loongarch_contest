@@ -142,19 +142,6 @@ module CPU(
     output [31:0] exceptioninst
     `endif
   );
-
-  // debug signals
-
-  logic [31:0] debug_data;
-  logic [31:0] debug_vaddr;
-  logic [31:0] debug_paddr;
-
-  assign ld_paddr_diff = debug_paddr;
-  assign ld_vaddr_diff = debug_vaddr;
-  assign st_paddr_diff = debug_paddr;
-  assign st_vaddr_diff = debug_vaddr;
-  assign st_data_diff = debug_data;
-
     logic llbit;
     logic [1:0] plv;
     logic interrupt_en;
@@ -489,9 +476,6 @@ module CPU(
     logic [31:0] cmt_rf_prddata_6;
     logic cmt_pass_mul;
     logic cmt_pass_ls;
-    logic [31:0] cmt_wdata_diff;
-    logic [31:0] cmt_vaddr_diff;
-    // logic [31:0] cmt_paddr_diff;
 
     // cmt_bke branch signals
     logic [5:0] rf_bdb_ridx_offset;
@@ -526,8 +510,6 @@ module CPU(
     logic [31:0] badv_in;
     logic badv_enable;
     logic [31:0] cmt_badv_5;
-    // logic [31:0] addr_diff;
-    logic [31:0] wdata_diff;
 
 
     // csr signals
@@ -578,6 +560,23 @@ module CPU(
     logic [31:0] cpucfg_data1;
     logic [13:0] cpucfg_addr2;
     logic [31:0] cpucfg_data2;
+
+    logic [31:0] cmt_btb_jumpTgt;
+    logic [31:0] cmt_pc;
+    logic cmt_flush;
+    logic [1:0] cmt_predType;
+    logic cmt_jumpEn;
+    logic [1:0] io_jumpType_0;
+    logic [1:0] io_jumpType_1;
+    logic [1:0] io_jumpType_2;
+
+    logic [31:0] io_jumpTgt_0;
+    logic [31:0] io_jumpTgt_1;
+    logic [31:0] io_jumpTgt_2;
+
+    logic [1:0] dsp_cmt_predType_0;
+    logic [1:0] dsp_cmt_predType_1;
+    logic [1:0] dsp_cmt_predType_2;
 
 
 
@@ -804,6 +803,22 @@ module CPU(
         .cmt_srat_flush(fte_rnm_srat_flush),
         .cmt_fl_flush(fte_rnm_fList_flush),
         .cmt_fq_flush(fte_fq_flush)
+
+        ,
+
+        .io_jumpType_0(io_jumpType_0),
+        .io_jumpType_1(io_jumpType_1),
+        .io_jumpType_2(io_jumpType_2),
+
+        .io_jumpTgt_0(io_jumpTgt_0),
+        .io_jumpTgt_1(io_jumpTgt_1),
+        .io_jumpTgt_2(io_jumpTgt_2),
+
+        .cmt_btb_jumpTgt(cmt_btb_jumpTgt),
+        .cmt_pc(cmt_pc),
+        .cmt_flush(cmt_flush),
+        .cmt_predType(cmt_predType),
+        .cmt_jumpEn(cmt_jumpEn)
 
         `ifdef DIFFTEST_EN
         ,
@@ -1037,6 +1052,18 @@ module CPU(
     .prk_1_lpv(prk_1_lpv),
     .prk_2_ready(prk_2_ready),
     .prk_2_lpv(prk_2_lpv)
+
+    ,
+    .io_jumpType_0(io_jumpType_0),
+    .io_jumpType_1(io_jumpType_1),
+    .io_jumpType_2(io_jumpType_2),
+    .io_jumpTgt_0(io_jumpTgt_0),
+    .io_jumpTgt_1(io_jumpTgt_1),
+    .io_jumpTgt_2(io_jumpTgt_2),
+    
+    .dsp_cmt_predType_0(dsp_cmt_predType_0),
+    .dsp_cmt_predType_1(dsp_cmt_predType_1),
+    .dsp_cmt_predType_2(dsp_cmt_predType_2)
   );
 
   backend  backend_inst (
@@ -1190,9 +1217,6 @@ module CPU(
     .cmt_badv_wen(cmt_badv_wen),
     .cmt_pass_mul(cmt_pass_mul),
     .cmt_pass_ls(cmt_pass_ls),
-    .cmt_wdata_diff(cmt_wdata_diff),
-    .cmt_vaddr_diff(cmt_vaddr_diff),
-    // .cmt_paddr_diff(cmt_paddr_diff),
     .cmt_rf_prj_6(cmt_rf_prj_6),
     .cmt_rf_prk_6(cmt_rf_prk_6),
     .cmt_rf_prd_6(cmt_rf_prd_6),
@@ -1231,8 +1255,6 @@ module CPU(
     .st_finish(st_finish),
     .badv_in(badv_in),
     .badv_enable(badv_enable),
-    // .addr_diff(addr_diff),
-    .wdata_diff(wdata_diff),
 
     .debug0_rf_num(fte_rnm_srat_prd_0),
     .debug1_rf_num(fte_rnm_srat_prd_1),
@@ -1245,6 +1267,33 @@ module CPU(
     `endif
   );
 
+  wire [31:0] probe0;
+  wire [31:0] probe1;
+  wire [31:0] probe2;
+  wire [31:0] probe3;
+  wire probe4;
+  wire probe5;
+  wire probe6;
+  wire probe7;
+  wire [31:0] probe8;
+  wire [31:0] probe9;
+  wire [31:0] probe10;
+
+  // ila_0 ila_0_inst (
+  //   .clk(clock),
+  //   .probe0(probe0),
+  //   .probe1(probe1),
+  //   .probe2(probe2),
+  //   .probe3(probe3),
+  //   .probe4(probe4),
+  //   .probe5(probe5),
+  //   .probe6(probe6),
+  //   .probe7(probe7),
+  //   .probe8(probe8),
+  //   .probe9(probe9),
+  //   .probe10(probe10)
+  // );
+    
   Commit  Commit_inst (
     .clock(clock),
     .reset(reset),
@@ -1322,12 +1371,6 @@ module CPU(
     .bke_rob_wen_badv(cmt_badv_wen),
     .cmt_pass_mul(cmt_pass_mul),
     .cmt_pass_ls(cmt_pass_ls),
-
-    `ifdef DIFFTEST_EN
-    .cmt_wdata_diff(cmt_wdata_diff),
-    .cmt_vaddr_diff(cmt_vaddr_diff),
-    // .cmt_paddr_diff(cmt_paddr_diff),
-    `endif
 
     // branch signals
     .bke_bdb_ridx_0_offset(rf_bdb_ridx_offset),
@@ -1456,16 +1499,19 @@ module CPU(
     .deq_0_valid(debug0_valid),
     .deq_1_valid(debug1_valid),
     .time_jumpEn(time_jumpEn)
+    ,
+    .cmt_btb_jumpTgt(cmt_btb_jumpTgt),
+    .cmt_pc(cmt_pc),
+    .cmt_flush_(cmt_flush),
+    .cmt_predType(cmt_predType),
+    .cmt_jumpEn(cmt_jumpEn),
 
-
+    .dsp_bdb_enq_0_bits_predType(dsp_cmt_predType_0),
+    .dsp_bdb_enq_1_bits_predType(dsp_cmt_predType_1),
+    .dsp_bdb_enq_2_bits_predType(dsp_cmt_predType_2)
 
     `ifdef DIFFTEST_EN
     , 
-    .isload(inst_ld_en_diff),
-    .isstore(inst_st_en_diff),
-    .debug_data(debug_data),
-    .debug_vaddr(debug_vaddr),
-    .debug_paddr(debug_paddr),
     .csr_rstat(csr_rstat),
     .excp_valid(excp_valid),
     .exceptionPC(exceptionPC),
@@ -1540,11 +1586,10 @@ module CPU(
     .d_wlen(d_wlen),
     .d_wstrb(d_wstrb),
     .tag_buf1_infer(vaddr_d),
-    .error_physical_addr(badv_in),
+    .error_badv_addr(badv_in),
     .exception_ALE_buf2(badv_enable),
     .cacop_en_icache(cacop_en_icache),
-    .cacop_code_commit(cacop_code_icache),
-    .wdata_diff(wdata_diff)
+    .cacop_code_commit(cacop_code_icache)
   );
 
   icache # (

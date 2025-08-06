@@ -1,4 +1,4 @@
-`define WIDTH 74 // 5位cacop_code + 1位llbit检测提醒 + 1位cacop使能 + 32位地址 + 32位数据 + 4位字节使能 + 1位非缓存标志 + 1位提交标识
+`define WIDTH 77 // 5位cacop_code + 1位llbit检测提醒 + 1位cacop使能 + 32位地址 + 32位数据 + 4位字节使能 + 1位非缓存标志 + 1位提交标识
 
 `define LOOKUP_ADDR 37:8
 `define STRB1 2

@@ -53,6 +53,16 @@ module icache #(
   logic valid_buf1, valid_buf2;
 
   logic miss;
+  logic forward_forbid_miss;
+  logic stall_buf;
+
+  //logic [1:0] hit_buf;
+
+  always @(posedge clk) begin
+    if (! rstn) stall_buf <= 1'b0;
+    else if (stall) stall_buf <= 1'b1;
+    else stall_buf <= 1'b0;
+  end
 
   assign miss0 = miss;
   assign miss1 = miss;
@@ -61,6 +71,8 @@ module icache #(
   assign miss4 = miss;
 
   logic have_flushed;
+
+  logic [31:0] addr_buf1, addr_buf2;
 
   assign offset = addr[5:4];
   assign index = addr[$clog2(I_CACHE_LINE_NUM)+5:6];
@@ -84,7 +96,7 @@ module icache #(
   logic [1:0] data_table_write_en, use_table_write_en, tag_table_write_en, v_table_write_en;
   logic [25-$clog2(I_CACHE_LINE_NUM):0] tag_table_write_data;
 
-  assign real_hit = index_sel[0] ? hit_buf2_backup | ({2{(ptag_buf1 == ptag_buf2 && index_buf1 == index_buf2 && valid_buf2)}} & use_info_buf2) : hit;
+  assign real_hit = (index_sel[0] | (~stall & stall_buf)) ? hit_buf2_backup : hit;
 
   always @(posedge clk) begin
     if (! rstn | (~miss)) have_flushed <= 1'b0;
@@ -127,40 +139,42 @@ module icache #(
   assign tag_index_sel_value = cacop_operate_only_tag ? index_buf1 : data_index_sel_value;
   assign tag_table_write_data = cacop_operate_only_tag ? {(26-$clog2(I_CACHE_LINE_NUM)){1'b0}} : ptag_buf2;
 
+  logic forward_enable;
+
   assign handling_cacop = cacop_en_buf1;
 
-  assign next_miss = ((~(|real_hit)) | uncache) & valid_buf1 & ~exception_ADEF_buf1 & ~flush;
+  assign next_miss = ((~(|real_hit)) | uncache) & valid_buf1 & ~exception_ADEF_buf1 & ~flush & ~forward_forbid_miss;
 
   always @(posedge clk) begin
     if (! rstn) miss <= 1'b0;
     else if (miss) miss <= ~clear_miss;
-    else miss <= next_miss;
+    else miss <= next_miss & ~stall;
 
     if (! rstn) former_miss <= 1'b0;
-    else if (former_miss) former_miss <= ~clear_miss;
+    // else if (former_miss) former_miss <= ~clear_miss;
     else former_miss <= miss | stall;
   end
 
   register #(
-    .WIDTH(26+1+1+1+2+1+2)
+    .WIDTH(26+1+1+1+2+1+2+32)
   ) 
   register_1 (
     .clk(clk),
     .rstn(rstn & ~flush),
     .we(~miss & ~stall),
-    .din({vtag, index, exception_ADEF, cacop_victim_way, cacop_en, cacop_code, offset, valid}),
-    .dout({vtag_buf1, index_buf1, exception_ADEF_buf1, cacop_victim_way_buf1, cacop_en_buf1, cacop_code_buf1, offset_buf1, valid_buf1})
+    .din({vtag, index, exception_ADEF, cacop_victim_way, cacop_en, cacop_code, offset, valid, addr}),
+    .dout({vtag_buf1, index_buf1, exception_ADEF_buf1, cacop_victim_way_buf1, cacop_en_buf1, cacop_code_buf1, offset_buf1, valid_buf1, addr_buf1})
   );
 
   register #(
-    .WIDTH(26+1+128+2+2+1+1+1)
+    .WIDTH(26+1+128+2+2+1+1+1+32)
   )
   register_2 (
     .clk(clk),
     .rstn(rstn & (~flush | miss)),
     .we(~miss & ~stall),
-    .din({ptag_buf1, index_buf1, exception_ADEF_buf1, index_sel[0] ? chosen_read_data_buf2_backup : chosen_read_data, use_info, offset_buf1, valid_buf1, uncache, cacop_en_buf1}),
-    .dout({ptag_buf2, index_buf2, exception_ADEF_buf2, chosen_read_data_buf2, use_info_buf2, offset_buf2, valid_buf2, uncache_buf2, cacop_en_buf2})
+    .din({ptag_buf1, index_buf1, exception_ADEF_buf1, (index_sel[0] | (~stall & stall_buf)) ? chosen_read_data_buf2_backup : chosen_read_data, use_info, offset_buf1, valid_buf1, uncache, cacop_en_buf1, addr_buf1}),
+    .dout({ptag_buf2, index_buf2, exception_ADEF_buf2, chosen_read_data_buf2, use_info_buf2, offset_buf2, valid_buf2, uncache_buf2, cacop_en_buf2, addr_buf2})
   );
 
   register #(
@@ -169,19 +183,19 @@ module icache #(
   register_3 (
     .clk(clk),
     .rstn(rstn & ~flush),
-    .we(~former_miss),
-    .din({hit, chosen_read_data}),
+    .we(~former_miss & (stall | miss)),
+    .din({real_hit, chosen_read_data}),
     .dout({hit_buf2_backup, chosen_read_data_buf2_backup_temp})
   );
 
-  assign chosen_read_data_buf2_backup = (ptag_buf1 == ptag_buf2) ? instr_temp_backup : chosen_read_data_buf2_backup_temp;
+  assign chosen_read_data_buf2_backup = chosen_read_data_buf2_backup_temp;
 
   icache_FSM  icache_FSM_inst (
     .clk(clk),
     .rstn(rstn),
     .refill_enable(refill_enable),
     .miss(miss),
-    .uncache(uncache_buf2 & valid_buf2 & ~cacop_en_buf2),
+    .uncache(uncache_buf2 & valid_buf2 & ~cacop_en_buf2 & ~stall),
     .read_willing(read_willing),
     .lower_read_willing(lower_read_willing),
     .clear_miss(clear_miss),
@@ -253,7 +267,7 @@ module icache #(
 
   always @(posedge clk) begin
     if (! rstn) axi_rdata_buf <= 512'b0;
-    else axi_rdata_buf <= axi_rdata;
+    else if (clear_miss) axi_rdata_buf <= axi_rdata;
   end
 
   always @(*) begin
@@ -274,11 +288,51 @@ module icache #(
     endcase
   end
 
-  assign instr = index_sel[0] ? instr_temp : chosen_read_data_buf2;
+  logic [127:0] instr_temp_backup_for_stall;
+  logic have_stalled;
+
+  logic from_axi_temp, from_axi;
+
+  always @(posedge clk) begin
+    if (! rstn) from_axi_temp <= 1'b0;
+    else if (stall) begin
+      if (index_sel[0]) from_axi_temp <= 1'b1;
+      else from_axi_temp <= from_axi_temp;
+    end
+    else from_axi_temp <= 1'b0;
+  end
+
+  assign from_axi = from_axi_temp | (index_sel[0]);
+
+  always @(posedge clk) begin
+    if (! rstn) instr_temp_backup_for_stall <= 128'b0;
+    else if (index_sel[0]) instr_temp_backup_for_stall <= instr_temp_backup;
+    // if (! rstn) have_stalled <= 1'b0;
+    // else if (stall) begin
+    //   if (index_sel[0]) have_stalled <= 1'b1;
+    //   else have_stalled <= have_stalled;
+    // end
+    // else have_stalled <= 1'b0;
+  end
+
+  assign instr = from_axi ? instr_temp : ((forward_enable) ? instr_temp_backup_for_stall : chosen_read_data_buf2);
 
   assign axi_read_addr = {ptag_buf2, index_buf2, 6'b0};
 
-  assign instr_valid = valid_buf2 & ~miss & ~have_flushed;
+  always @(posedge clk) begin
+    if (! rstn) forward_enable <= 1'b0;
+    else if (valid_buf2 & index_sel[0]) forward_enable <= (ptag_buf1 == ptag_buf2) && (index_buf1 == index_buf2) && ~uncache;
+    else if (((~from_axi & stall_buf) | ~stall_buf) & ~stall) forward_enable <= 1'b0;
+  end
+
+  always @(posedge clk) begin
+    if (! rstn) forward_forbid_miss <= 1'b0;
+    else if (valid_buf2 & index_sel[1]) forward_forbid_miss <= (ptag_buf1 == ptag_buf2) && (index_buf1 == index_buf2) && ~uncache;
+    else if (stall) forward_forbid_miss <= forward_forbid_miss;
+    else forward_forbid_miss <= 1'b0;
+  end
+
+  assign instr_valid = valid_buf2 & ~miss & ~have_flushed & ~stall;
 
   assign i_rlen = 8'd15;
 

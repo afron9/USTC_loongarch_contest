@@ -135,8 +135,8 @@ module MuldivPipeline(
             // imm_rf <= 32'b0;
             robIdx_offset_rf <= 14'b0;
             robIdx_qidx_rf <= 3'b0;
-            prjlpv_rf <= 3'b0;
-            prklpv_rf <= 3'b0;
+            // prjlpv_rf <= 3'b0;
+            // prklpv_rf <= 3'b0;
             inst_valid_rf <= 1'b0;
 
         end 
@@ -150,8 +150,8 @@ module MuldivPipeline(
             // imm_rf <= 32'b0;
             robIdx_offset_rf <= 14'b0;
             robIdx_qidx_rf <= 3'b0;
-            prjlpv_rf <= 3'b0;
-            prklpv_rf <= 3'b0;
+            // prjlpv_rf <= 3'b0;
+            // prklpv_rf <= 3'b0;
             inst_valid_rf <= 1'b0;
 
         end 
@@ -165,10 +165,21 @@ module MuldivPipeline(
             // imm_rf <= imm;
             robIdx_offset_rf <= robIdx_offset;
             robIdx_qidx_rf <= robIdx_qidx;
-            prjlpv_rf <= {prjlpv[1:0],1'b0}; 
-            prklpv_rf <= {prklpv[1:0],1'b0};
+            // prjlpv_rf <= {prjlpv[1:0],1'b0}; 
+            // prklpv_rf <= {prklpv[1:0],1'b0};
             inst_valid_rf <= inst_valid;
 
+        end
+    end
+
+    always @ (posedge clock)    begin
+        if(reset | flush)   begin
+            prjlpv_rf <= 3'b0;
+            prklpv_rf <= 3'b0;
+        end
+        else begin
+           prjlpv_rf <= {prjlpv[1:0],1'b0}; 
+        prklpv_rf <= {prklpv[1:0],1'b0};
         end
     end
 

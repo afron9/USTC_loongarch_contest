@@ -33,7 +33,7 @@ module dcache_FSM_for_commit (
   assign index_sel[0] = (cs == CLEAR_MISS);
   assign index_sel[1] = clear_miss;
   assign index_sel_for_read[0] = (cs == CLEAR_MISS);
-  assign index_sel_for_read[1] = (cs == REFILL) || clear_miss;
+  assign index_sel_for_read[1] = (cs == REFILL);
   assign bram_enable = ~((cs == REFILL && ~refill_enable) || (cs == REPLACE && ~replace_enable));
   assign fake_miss1 = (cs == CLEAR_MISS);
   assign clear_dirty = (cs == REPLACE & ~replace_enable);

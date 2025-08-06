@@ -22,6 +22,8 @@ module data_table_dcache #(
   output logic [127:0]                read_data_way1_infer,
   output logic [127:0]                read_data_way0_commit,
   output logic [127:0]                read_data_way1_commit
+  // output logic [127:0]                debug_data_way0,
+  // output logic [127:0]                debug_data_way1
 );
 
   logic [WIDTH/8-1:0] we_infer_way0, we_infer_way1;

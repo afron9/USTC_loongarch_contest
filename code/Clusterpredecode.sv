@@ -46,7 +46,27 @@ module Clusterpredecode(
     output logic enq_valid_1,
     output logic enq_valid_2,
     output logic enq_valid_3
+
+    ,
+    input logic [3:0] pc_validMask,
+    input logic [31:0] btb_jumpTgt_0,
+    input logic [31:0] btb_jumpTgt_1,
+    input logic [31:0] btb_jumpTgt_2,
+    input logic [31:0] btb_jumpTgt_3,
+    output logic pd_gs_isBr_0,
+    output logic pd_gs_isBr_1,
+    output logic pd_gs_isBr_2,
+    output logic pd_gs_isBr_3,
+    output logic pd_gs_jumpEn_0,
+    output logic pd_gs_jumpEn_1,
+    output logic pd_gs_jumpEn_2,
+    output logic pd_gs_jumpEn_3,
+    output logic [1:0] pd_ras_predType,
+    output logic [31:0] pd_ras_pc,
+    output logic pd_flush
     );
+
+    
 
     logic enq_valid;
 
@@ -96,6 +116,11 @@ module Clusterpredecode(
     logic [`Fetch_Queue_Width-1:0] pre_data_1;
     logic [`Fetch_Queue_Width-1:0] pre_data_2;
     logic [`Fetch_Queue_Width-1:0] pre_data_3;
+
+    logic [1:0] pd_gs_jumpType_0;
+    logic [1:0] pd_gs_jumpType_1;
+    logic [1:0] pd_gs_jumpType_2;
+    logic [1:0] pd_gs_jumpType_3;
 
     // true request to the fetch queue
     assign counter_bit_0 = enq_ready & (enq_valid_pre_0 | enq_valid_pre_1 | enq_valid_pre_2 | enq_valid_pre_3);
@@ -252,41 +277,66 @@ module Clusterpredecode(
     predecode  predecode_inst_0 (
         .pc(pc_0_T), // pc
         .inst(inst_0),
-        .r_cache_valid(r_cache_valid_0),
+        .r_cache_valid(r_cache_valid_0& pc_validMask[0]),
         .msg(pre_data_0),
         .is_b(is_b_0),
         .pre_dest(pre_dest_0),
         .inst_valid(inst_valid_0)
+
+        ,
+
+        .pd_gs_isBr(pd_gs_isBr_0),
+        .pd_gs_jumpEn(pd_gs_jumpEn_0),
+        .pd_gs_jumpType(pd_gs_jumpType_0),
+        .btb_jumpTgt(btb_jumpTgt_0)
       );
 
       predecode  predecode_inst_1 (
         .pc(pc_1_T), // pc + 4
         .inst(inst_1),
-        .r_cache_valid(r_cache_valid_1),
+        .r_cache_valid(r_cache_valid_1& pc_validMask[1]),
         .msg(pre_data_1),
         .is_b(is_b_1),
         .pre_dest(pre_dest_1),
         .inst_valid(inst_valid_1)
+
+        ,
+        .pd_gs_isBr(pd_gs_isBr_1),
+        .pd_gs_jumpEn(pd_gs_jumpEn_1),
+        .pd_gs_jumpType(pd_gs_jumpType_1),
+        .btb_jumpTgt(btb_jumpTgt_1)
       );
 
       predecode  predecode_inst_2 (
     .pc(pc_2_T),      //pc + 8
     .inst(inst_2),
-    .r_cache_valid(r_cache_valid_2),
+    .r_cache_valid(r_cache_valid_2& pc_validMask[2]),
     .msg(pre_data_2),
     .is_b(is_b_2),
     .pre_dest(pre_dest_2),
     .inst_valid(inst_valid_2)
+
+    ,
+    .pd_gs_isBr(pd_gs_isBr_2),
+    .pd_gs_jumpEn(pd_gs_jumpEn_2),
+    .pd_gs_jumpType(pd_gs_jumpType_2),
+    .btb_jumpTgt(btb_jumpTgt_2)
   );
 
   predecode  predecode_inst_3 (
     .pc(pc_3_T),  //pc + 12
     .inst(inst_3),
-    .r_cache_valid(r_cache_valid_3),
+    .r_cache_valid(r_cache_valid_3& pc_validMask[3]),
     .msg(pre_data_3),
     .is_b(is_b_3),
     .pre_dest(pre_dest_3),
     .inst_valid(inst_valid_3)
+
+    ,
+    .pd_gs_isBr(pd_gs_isBr_3),
+    .pd_gs_jumpEn(pd_gs_jumpEn_3),
+    .pd_gs_jumpType(pd_gs_jumpType_3),
+    .btb_jumpTgt(btb_jumpTgt_3)
   );
 
 
@@ -346,5 +396,18 @@ module Clusterpredecode(
                       {`Fetch_Queue_Width{inst_valid_3&((inst_valid_0&inst_valid_1&~inst_valid_2)|(~inst_valid_1&inst_valid_0&inst_valid_2)|(inst_valid_2&~inst_valid_0&inst_valid_1))}}& pre_data_3;
 
   assign fq_data_3_T = {`Fetch_Queue_Width{inst_valid_0&inst_valid_1&inst_valid_2&inst_valid_3}}& pre_data_3;
+
+
+  assign pd_flush = flush_pre | (&pd_gs_jumpType_0) | (&pd_gs_jumpType_1) | (&pd_gs_jumpType_2) | (&pd_gs_jumpType_3);
+
+  assign pd_ras_predType = pd_gs_jumpEn_0? pd_gs_jumpType_0 :
+                          pd_gs_jumpEn_1? pd_gs_jumpType_1 :
+                          pd_gs_jumpEn_2? pd_gs_jumpType_2 :
+                          pd_gs_jumpEn_3? pd_gs_jumpType_3 : 2'b0;
+
+  assign pd_ras_pc = pd_gs_jumpEn_0? pc_0_T :
+                     pd_gs_jumpEn_1? pc_1_T :
+                     pd_gs_jumpEn_2? pc_2_T :
+                     pd_gs_jumpEn_3? pc_3_T : 32'b0;
 
 endmodule

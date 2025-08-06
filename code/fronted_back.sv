@@ -129,6 +129,33 @@ module fronted_back(
   input logic cmt_fl_flush,
   input logic cmt_fq_flush            //input flush signal for fetch queue
 
+  ,
+    input [31:0] btb_jumpTgt_0,
+    input [31:0] btb_jumpTgt_1,
+    input [31:0] btb_jumpTgt_2,
+    input [31:0] btb_jumpTgt_3,
+    input [3:0] pc_validMask,
+
+    output pd_gs_isBr_0,
+    output pd_gs_isBr_1,
+    output pd_gs_isBr_2,
+    output pd_gs_isBr_3,
+    output pd_gs_jumpEn_0,
+    output pd_gs_jumpEn_1,
+    output pd_gs_jumpEn_2,
+    output pd_gs_jumpEn_3,
+    output [1:0] pd_ras_predType,
+    output [31:0] pd_ras_pc,
+    output pd_flush,
+
+    output logic [1:0] io_jumpType_0,
+    output logic [1:0] io_jumpType_1,
+    output logic [1:0] io_jumpType_2,
+
+    output logic [31:0] io_jumpTgt_0,
+    output logic [31:0] io_jumpTgt_1,
+    output logic [31:0] io_jumpTgt_2
+
       `ifdef DIFFTEST_EN
     ,
     output logic [6:0]reg_logic[0:31]
@@ -275,6 +302,24 @@ module fronted_back(
       .enq_valid_1(enq_valid_1),        //output 2nd instruction valid yes
       .enq_valid_2(enq_valid_2),        //output 3rd instruction valid yes
       .enq_valid_3(enq_valid_3)        //output 4th instruction valid yes
+
+      ,
+      .pc_validMask(pc_validMask),
+      .btb_jumpTgt_0(btb_jumpTgt_0),
+      .btb_jumpTgt_1(btb_jumpTgt_1),
+      .btb_jumpTgt_2(btb_jumpTgt_2),
+      .btb_jumpTgt_3(btb_jumpTgt_3),
+      .pd_gs_isBr_0(pd_gs_isBr_0),
+      .pd_gs_isBr_1(pd_gs_isBr_1),
+      .pd_gs_isBr_2(pd_gs_isBr_2),
+      .pd_gs_isBr_3(pd_gs_isBr_3),
+      .pd_gs_jumpEn_0(pd_gs_jumpEn_0),
+      .pd_gs_jumpEn_1(pd_gs_jumpEn_1),
+      .pd_gs_jumpEn_2(pd_gs_jumpEn_2),
+      .pd_gs_jumpEn_3(pd_gs_jumpEn_3),
+      .pd_ras_predType(pd_ras_predType),
+      .pd_ras_pc(pd_ras_pc),
+      .pd_flush(pd_flush)
     );
 
     // fq_data 
@@ -441,6 +486,14 @@ module fronted_back(
   assign pc_select_0 = deq_bits_0[112:81];
   assign pc_select_1 = deq_bits_1[112:81];
   assign pc_select_2 = deq_bits_2[112:81];
+
+  assign io_jumpType_0 = deq_bits_0[146:145];
+  assign io_jumpType_1 = deq_bits_1[146:145];
+  assign io_jumpType_2 = deq_bits_2[146:145];
+
+  assign io_jumpTgt_0 = deq_bits_0[144:113];
+  assign io_jumpTgt_1 = deq_bits_1[144:113];
+  assign io_jumpTgt_2 = deq_bits_2[144:113];
 
   assign io_pc_0 = pc_select_0;
   assign io_pc_1 = pc_select_1;

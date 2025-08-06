@@ -107,11 +107,6 @@
   input logic bke_rob_wen_badv,
   input logic cmt_pass_mul,
   input logic cmt_pass_ls,
-  `ifdef DIFFTEST_EN
-  input logic [31:0] cmt_wdata_diff,
-  input logic [31:0] cmt_vaddr_diff,
-  // output logic [31:0] cmt_paddr_diff,
-  `endif
 
   // branch execution stage 
   input  logic [5:0]  bke_bdb_ridx_0_offset,      //connected
@@ -198,15 +193,15 @@
 
   output  logic bdb_enq_ready,    //connected
   input   logic dsp_bdb_enq_0_valid,  //connected
-  // input  logic [1:0]  dsp_bdb_enq_0_bits_predType,
+  input  logic [1:0]  dsp_bdb_enq_0_bits_predType,
   input  logic [31:0] dsp_bdb_enq_0_bits_offset,  //connected
 
   input   logic dsp_bdb_enq_1_valid,  // connected
-  // input  logic [1:0]  dsp_bdb_enq_1_bits_predType,
+  input  logic [1:0]  dsp_bdb_enq_1_bits_predType,
   input  logic [31:0] dsp_bdb_enq_1_bits_offset,    //connected
 
   input   logic dsp_bdb_enq_2_valid,  // connected
-  // input  logic [1:0]  dsp_bdb_enq_2_bits_predType,
+  input  logic [1:0]  dsp_bdb_enq_2_bits_predType,
   input  logic [31:0] dsp_bdb_enq_2_bits_offset,    //connected
 
   output logic [5:0]  dsp_bdb_enqIdx_0_offset,    //connected
@@ -243,13 +238,16 @@
   output logic deq_0_valid,
   output logic deq_1_valid,
   output logic time_jumpEn
+
+  ,
+    output logic [31:0] cmt_btb_jumpTgt,
+    output logic [31:0] cmt_pc,
+    output logic cmt_flush_,
+    output logic [1:0] cmt_predType,
+    output logic cmt_jumpEn
 `ifdef  DIFFTEST_EN
 ,
-  output logic isload,
-  output logic isstore,
-  output logic [31:0] debug_wdata,
-  output logic [31:0] debug_vaddr,
-  output logic [31:0] debug_paddr,
+
   output logic csr_rstat,
   output logic excp_valid,
   output logic [31:0] exceptionPC,
@@ -337,14 +335,6 @@ logic cmt_flush;
 
 assign bke_deq_st_offset = deq_0_hptr;
 assign bke_deq_st_qidx = deq_0_qidx;
-`ifdef DIFFTEST_EN
-logic [31:0] deq_0_bits_vaddr;
-assign isload = deq_0_bits_op[19] & deq_0_valid;
-assign isstore = deq_0_bits_op[20] & deq_0_valid;
-assign debug_wdata = deq_0_bits_imm;
-assign debug_vaddr = deq_0_bits_vaddr;
-assign debug_paddr = deq_0_bits_badv;
-`endif
 
 
 
@@ -467,6 +457,7 @@ logic branch_0_jumpEn;
 logic branch_1_jumpEn;
 
 logic isbranch;
+logic isbranch_1;
 
 logic cmt_deq_bits_predFail;
 logic [31:0] cmt_deq_bits_offset;
@@ -481,6 +472,7 @@ assign has_int_or_excp_0 = int_jumpEn | fault_jumpEn_0 | syscall_0_jumpEn | brea
 assign priv_jumpEn = deq_0_bits_op[17] & deq_0_valid;
 assign branch_0_jumpEn = deq_0_bits_op[18] & deq_0_valid & cmt_deq_bits_predFail;
 assign isbranch = deq_0_bits_op[18] & deq_0_valid;
+assign isbranch_1 = deq_1_bits_op[18] & deq_1_valid;
 assign badv_wdata_wire = deq_0_bits_badv;
 
 
@@ -697,9 +689,6 @@ assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 & ~is_ca
     .io_wdata_5_excep(bke_rob_wdata_5_excep),       //yes
     .wdata_5_badv(bke_rob_wdata_5_badv),
     .bke_rob_wen_badv(bke_rob_wen_badv),
-
-    .wdata_5_vaddr(cmt_vaddr_diff),
-    .wdata_5_wdata(cmt_wdata_diff),
     .cmt_pass_mul(cmt_pass_mul),    //yes
     .cmt_pass_ls(cmt_pass_ls),    //yes
 
@@ -722,7 +711,6 @@ assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 & ~is_ca
     .io_eptyn(eptyn),    //yes
     .deq_0_bits_inst(deq_0_bits_inst),  //yes
     .deq_0_bits_badv(deq_0_bits_badv),  //yes
-    .deq_0_bits_vaddr(deq_0_bits_vaddr),
     
 
     // deq 1 signals
@@ -827,9 +815,9 @@ assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 & ~is_ca
     // input flush signal
     .cmt_flush(cmt_flush),                             //input
     .cmt_deq_ready(cmt_deq_ready),                    //input allowed to dequeue，yes
-    // .cmt_deq_bits_predType(cmt_deq_bits_predType),    //output
+    .cmt_deq_bits_predType(cmt_deq_bits_predType),    //output
     .cmt_deq_bits_offset(cmt_deq_bits_offset),        //output 
-    // .cmt_deq_bits_jumpEn(cmt_deq_bits_jumpEn),        //output
+    .cmt_deq_bits_jumpEn(cmt_deq_bits_jumpEn),        //output
     .cmt_deq_bits_predFail(cmt_deq_bits_predFail),    //output
 
 
@@ -840,16 +828,41 @@ assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 & ~is_ca
     .dsp_enq_0_bits_offset(dsp_bdb_enq_0_bits_offset),//connected
     .dsp_enq_1_bits_offset(dsp_bdb_enq_1_bits_offset),//connected
     .dsp_enq_2_bits_offset(dsp_bdb_enq_2_bits_offset),//connected
-    .dsp_enq_0_bits_predType(2'b0),                   //connected 
-    .dsp_enq_1_bits_predType(2'b0),                   //connected
-    .dsp_enq_2_bits_predType(2'b0),                   //connected
+    // .dsp_enq_0_bits_predType(2'b0),                   //connected 
+    // .dsp_enq_1_bits_predType(2'b0),                   //connected
+    // .dsp_enq_2_bits_predType(2'b0),                   //connected
     .dsp_enqIdx_0_offset(dsp_bdb_enqIdx_0_offset),    //connected
     .dsp_enqIdx_1_offset(dsp_bdb_enqIdx_1_offset),    //connected
     .dsp_enqIdx_2_offset(dsp_bdb_enqIdx_2_offset),    //connected
     .dsp_enqIdx_0_qidx(dsp_bdb_enqIdx_0_qidx),        //connected
     .dsp_enqIdx_1_qidx(dsp_bdb_enqIdx_1_qidx),        //connected
     .dsp_enqIdx_2_qidx(dsp_bdb_enqIdx_2_qidx)         //connected 
+    ,
+    .dsp_enq_0_bits_predType(dsp_bdb_enq_0_bits_predType), //connected
+    .dsp_enq_1_bits_predType(dsp_bdb_enq_1_bits_predType), //connected
+    .dsp_enq_2_bits_predType(dsp_bdb_enq_2_bits_predType) //connected
   );
- 
+ logic cmt_deq_bits_jumpEn;
+ logic [1:0]cmt_deq_bits_predType;
+
+  always @(posedge clock ) begin
+    if (reset) begin
+      cmt_btb_jumpTgt <= 32'b0;
+      cmt_pc <= 32'b0;
+      cmt_jumpEn <= 1'b0;
+      cmt_predType <= 2'b0;
+    end else begin
+      cmt_btb_jumpTgt <= cmt_deq_bits_offset;
+      cmt_pc <= isbranch_1 ? deq_1_bits_pc : deq_0_bits_pc;
+      cmt_jumpEn <= cmt_deq_bits_jumpEn;
+      cmt_predType <= cmt_deq_bits_predType&{2{deq_0_valid | deq_1_valid}};
+    end
+  end
+  
+    // assign cmt_btb_jumpTgt = cmt_deq_bits_offset;
+    // assign cmt_pc = isbranch_1 ? deq_1_bits_pc : 32'b0;
+    assign cmt_flush_ = cmt_flush;
+    // output [1:0] cmt_predType,
+    // output cmt_jumpEn
 
 endmodule

@@ -9,7 +9,8 @@ module dirty_table #(
   input  logic                     infer_write_data,
   input  logic                     commit_write_data,
   output logic [1:0]               infer_read_data,
-  output logic [1:0]               commit_read_data
+  output logic [1:0]               commit_read_data,
+  output logic [1:0]               debug_dirty // Debug output for way 0
 );
 //同步读，异步写
   logic [1:0] regs [DEPTH-1:0];

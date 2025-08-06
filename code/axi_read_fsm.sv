@@ -56,7 +56,7 @@ module axi_read_fsm (
   always @(posedge clk) begin
     if (! rstn) arlen_reg <= 1'b0;
     else if (arvalid) arlen_reg <= 1'b1;
-    else if (rlast) arlen_reg <= 1'b0;
+    else if (rlast & rvalid) arlen_reg <= 1'b0;
   end
 
   always @(*) begin
@@ -72,14 +72,14 @@ module axi_read_fsm (
 
   assign arvalid = (d_read_willing | i_read_willing) & ~rready;
   //assign arlen = (cs == D_AR || cs == D_R) ? d_rlen : i_rlen;
-  assign arsize = d_read_willing ? d_rsize : 3'b010;// icache默认32位数据传输
+  assign arsize = (cs == D_AR || ns == D_R || cs == D_R) ? d_rsize : 3'b010;// icache默认32位数据传输
   assign rready = (cs == D_R) || (cs == I_R); 
   assign i_rdata = {rdata, i_rdata_buffer[479:0]};
   assign d_rdata = d_arlen_buf ? {rdata, d_rdata_buffer[95:0]} : {96'b0, rdata};
   assign i_refill_enable = (counter_i == i_rlen[3:0]) && (cs == I_R) && rvalid;
   assign d_refill_enable = (counter_d == d_rlen[1:0]) && (cs == D_R) && rvalid;
-  assign i_arready = (cs == I_AR || cs == I_R) && arready;
-  assign d_arready = (cs == D_AR || cs == D_R) && arready;
+  assign i_arready = (cs == I_AR || ns == I_R) && arready;
+  assign d_arready = (cs == D_AR || ns == D_R) && arready;
 
   always @(posedge clk) begin
     if (!rstn) cs <= IDLE;

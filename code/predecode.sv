@@ -32,6 +32,14 @@ module predecode(
     output wire is_b,
     output wire [31:0]  pre_dest,
     output wire inst_valid
+
+    ,
+    
+    output pd_gs_isBr,
+    output pd_gs_jumpEn,
+    output [1:0] pd_gs_jumpType,
+    input [31:0]btb_jumpTgt
+    
     );
 
 // optimization
@@ -242,7 +250,8 @@ assign op_pre[6] = shift_ui5;
 assign op_pre[7] = alu_si12;
 assign op_pre[8] = alu_ui12;
 assign op_pre[9] = csr;
-assign op_pre[10] = cacop;
+// assign op_pre[10] = cacop;
+assign op_pre[10] = 1'b0;
 assign op_pre[11] = tlb;
 assign op_pre[12] = idle; 
 assign op_pre[13] = invtlb;
@@ -261,7 +270,8 @@ assign op_pre[25] = blt;
 assign op_pre[26] = bge;
 assign op_pre[27] = bltu;
 assign op_pre[28] = bgeu;
-assign op_pre[29] = ibar | dbar | preld;
+// assign op_pre[29] = ibar | dbar | preld;
+assign op_pre[29] = ibar | dbar | preld | cacop;
 assign op_pre[30] = cpucfg; // cpucfg指令
 
 // 纠正指令
@@ -284,7 +294,7 @@ assign rk = (sc | st | br | csrwr | csrxchg) ? inst[4:0] :
 assign inst_valid = r_cache_valid;
 
 
-assign msg = {pc, inst, op_pre, rj, rk, rd, rjVld, rkVld, rdVld};
+assign msg = {pd_gs_jumpType, btb_jumpTgt, pc, inst, op_pre, rj, rk, rd, rjVld, rkVld, rdVld};
 
 BLevelPAdder  BLevelPAdder_inst_0 (
   .io_src1(pc),
@@ -293,5 +303,12 @@ BLevelPAdder  BLevelPAdder_inst_0 (
   .io_res(pre_dest),
   .io_cout(/* unused */)
 );
+
+assign pd_gs_isBr = (b | bl | beq | bne | blt | bge | bltu | bgeu | jirl)&inst_valid;
+assign pd_gs_jumpEn = (b | bl | jirl)&inst_valid;
+assign pd_gs_jumpType = ({2{bl}}&2'b10 |
+                        {2{jirl&(rj == 5'b1) & (rd == 5'b0)}}&2'b11|
+                        {2{b| beq | bne | blt | bge | bltu | bgeu}}&2'b01)&({2{inst_valid}});
+
 
 endmodule

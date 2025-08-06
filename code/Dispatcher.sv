@@ -246,6 +246,18 @@ module Dispatcher(
   output logic [2:0] prk_1_lpv,
   output logic prk_2_ready,
   output logic [2:0] prk_2_lpv
+
+  ,
+    input logic [1:0] io_jumpType_0,
+    input logic [1:0] io_jumpType_1,
+    input logic [1:0] io_jumpType_2,
+    input logic [31:0] io_jumpTgt_0,
+    input logic [31:0] io_jumpTgt_1,
+    input logic [31:0] io_jumpTgt_2,
+
+    output logic [1:0] dsp_cmt_predType_0,
+    output logic [1:0] dsp_cmt_predType_1,
+    output logic [1:0] dsp_cmt_predType_2
   
 
 
@@ -442,7 +454,18 @@ module Dispatcher(
 
     .dsp_cmt_inst_0(dsp_cmt_inst_0),
     .dsp_cmt_inst_1(dsp_cmt_inst_1),
-    .dsp_cmt_inst_2(dsp_cmt_inst_2)
+    .dsp_cmt_inst_2(dsp_cmt_inst_2),
+
+    .io_jumpType_0(io_jumpType_0),
+    .io_jumpType_1(io_jumpType_1),
+    .io_jumpType_2(io_jumpType_2),
+    .io_jumpTgt_0(io_jumpTgt_0),
+    .io_jumpTgt_1(io_jumpTgt_1),
+    .io_jumpTgt_2(io_jumpTgt_2),
+
+    .dsp_cmt_predType_0(dsp_cmt_predType_0),
+    .dsp_cmt_predType_1(dsp_cmt_predType_1),
+    .dsp_cmt_predType_2(dsp_cmt_predType_2)
   );
 
   ReadyBoard  ReadyBoard_inst (

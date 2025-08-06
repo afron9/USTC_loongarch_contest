@@ -173,9 +173,6 @@ module backend(
     output logic cmt_badv_wen,
     output logic cmt_pass_mul,
     output logic cmt_pass_ls,
-    output logic [31:0] cmt_wdata_diff,
-    output logic [31:0] cmt_vaddr_diff,
-    // output logic [31:0] cmt_paddr_diff,
     input logic [`Preg_FL_Width-1:0] cmt_rf_prj_6,
     input logic [`Preg_FL_Width-1:0] cmt_rf_prk_6,
     input logic [`Preg_FL_Width-1:0] cmt_rf_prd_6,
@@ -214,8 +211,6 @@ module backend(
     input logic st_finish,
     input logic [31:0] badv_in,
     input logic badv_enable,
-    // input logic [31:0] addr_diff,
-    input logic [31:0] wdata_diff,
 
     // cpucfg
     output logic [13:0] cpucfg_addr0,
@@ -1924,7 +1919,7 @@ module backend(
 
     .fulln(fulln),
     .miss(dcache_miss_0),
-    .stfulln(stfulln),
+    // .stfulln(stfulln),
 
 
     .deq_valid(mem_deq_valid),
@@ -2009,7 +2004,7 @@ module backend(
     .rply_valid_iq(rply_valid),
     .rply_iq(rply_iq),
     .rply_id(rply_id),
-    .stfulln(stfulln),
+    // .stfulln(stfulln),
     .rdata_valid(rdata_valid),
     .st_finish(st_finish),
     .rply(rply),
@@ -2028,13 +2023,7 @@ module backend(
     .cmt_badv_5(cmt_badv_5),
     .cmt_badv_wen(cmt_badv_wen),
     .badv_in(badv_in),
-    .badv_enable(badv_enable),
-    // .addr_diff(addr_diff),
-    .wdata_diff(wdata_diff),
-    .cmt_wdata_diff(cmt_wdata_diff),
-    .cmt_vaddr_diff(cmt_vaddr_diff)
-    // .cmt_paddr_diff(cmt_paddr_diff)
-
+    .badv_enable(badv_enable)
   );
 
   regfile  regfile_inst (
