@@ -28,6 +28,7 @@ module mul_div_top(
   input [13:0] op, //
 //    input [31:0] imm,//csr地址
   //input [4:0] func,
+  input flush,
   output [31:0] result,
 
   //与csr_reg交互
@@ -70,6 +71,7 @@ div  div_inst (
   .op(op_div),
   .res(res_div),
   .busy(busy),
+  .flush(flush),
   .ready(ready1)
 );
 
@@ -84,31 +86,32 @@ mul  mul_inst (
   .h_l(h_l),
   .ready(ready2),
   .use_mul(use_mul),
+  .flush(flush),
   .res(res_mul)
 );
 
   //assign ertn = use_ertn & is_privileged; //
 
-  assign ready0_T = use_csr|use_tlb|use_ertn|use_idle|use_time;
+  assign ready0_T = (use_csr|use_tlb|use_ertn|use_idle|use_time)&(~flush);
 
   always @(posedge clk ) begin
-    ready0_T_1 <= ready0_T;
-    ready0 <= ready0_T_1;
+    ready0_T_1 <= ready0_T&(~flush);
+    ready0 <= ready0_T_1&(~flush);
   end
   wire use_div;
-  assign use_div = op[3] | op[4] | op[5] | op[6];
-  
-  assign use_mul = op[0] | op[1] | op[2];
+  assign use_div = (op[3] | op[4] | op[5] | op[6])&(~flush);
+
+  assign use_mul = (op[0] | op[1] | op[2])&(~flush);
   wire use_csr;
-  assign use_csr = op[7] | op[8] | op[9];
+  assign use_csr = (op[7] | op[8] | op[9])&(~flush);
   wire use_tlb;
-  assign use_tlb = op[13];
+  assign use_tlb = op[13]&(~flush);
   wire use_ertn;
-  assign use_ertn = op[10];
+  assign use_ertn = op[10]&(~flush);
   wire use_idle;
-  assign use_idle = op[11];
+  assign use_idle = op[11]&(~flush);
   wire use_time;
-  assign use_time = op[12];
+  assign use_time = op[12]&(~flush);
 
   // wire [31:0] result_csr;
   // wire [31:0]mask;
@@ -124,16 +127,16 @@ mul  mul_inst (
   assign sign = op[0]|op[1];
   assign h_l = op[1]|op[2];
 
-  assign op_div = {3{op[3]}}&{3'b100}|
+  assign op_div = ({3{op[3]}}&{3'b100}|
                   {3{op[4]}}&{3'b101}|
                   {3{op[5]}}&{3'b110}|
-                  {3{op[6]}}&{3'b111}; 
+                  {3{op[6]}}&{3'b111})&{3{~flush}}; 
   
   //assign excp = (use_csr | use_tlb | use_ertn | use_idle)&(~is_privileged);
 
   logic ready_T;
   
-  assign ready_T = ready0 | ready1 | ready2;
+  assign ready_T = (ready0 | ready1 | ready2)&(~flush);
   // reg [4:0] func_T;
   // reg use_time_T;
   // reg [31:0]result_csr_T;

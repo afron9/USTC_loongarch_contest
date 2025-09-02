@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 module use_table_dcache #(
   parameter DEPTH = 256
 ) (
@@ -15,7 +16,7 @@ module use_table_dcache #(
   always @(posedge clk) begin
     if (! rstn) begin
       for(int i = 0; i < DEPTH; i = i + 1) begin
-        regs[i] = 2'b01;
+        regs[i] <= 2'b01;
       end
     end
     else begin
@@ -27,7 +28,5 @@ module use_table_dcache #(
   //读优先
   assign infer_use = regs[infer_addr];
   assign commit_use = regs[commit_addr];
-
-  assign debug_use = regs[8'he8]; // Debug output for way 0
   
 endmodule

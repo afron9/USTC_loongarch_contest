@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 module dirty_table #(
   parameter DEPTH = 256
 ) (
@@ -9,8 +10,7 @@ module dirty_table #(
   input  logic                     infer_write_data,
   input  logic                     commit_write_data,
   output logic [1:0]               infer_read_data,
-  output logic [1:0]               commit_read_data,
-  output logic [1:0]               debug_dirty // Debug output for way 0
+  output logic [1:0]               commit_read_data
 );
 //同步读，异步写
   logic [1:0] regs [DEPTH-1:0];
@@ -19,7 +19,7 @@ module dirty_table #(
   always @(posedge clk) begin
     if (! rstn) begin
       for(int i = 0; i < DEPTH; i = i + 1) begin
-        regs[i] = 2'b00;
+        regs[i] <= 2'b00;
       end
     end
     else begin

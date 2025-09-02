@@ -271,6 +271,7 @@ module MuldivPipeline(
         .op(op_ex[13:0]),
         .result(res),
         .ready(ready),
+        .flush(flush),
         .div_ready(div_ready)
       );
 

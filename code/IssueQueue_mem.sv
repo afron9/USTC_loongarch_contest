@@ -377,6 +377,7 @@ module IssueQueue_mem(
               iq_0_0_prklpv <= wakebus_3_lpv;
             end
           end
+
           always @ (posedge clock) begin
             if(reset) begin
               iq_0_0_valid <= 1'b0;
@@ -1280,6 +1281,9 @@ module IssueQueue_mem(
         else if(wakebus_2_prd == iq_0_3_prj) begin
           iq_0_3_prjlpv <= wakebus_2_lpv;
         end
+        else if(wakebus_3_prd == iq_0_3_prj) begin
+          iq_0_3_prjlpv <= wakebus_3_lpv;
+        end
       end
 
       always @ (posedge clock) begin
@@ -1312,6 +1316,9 @@ module IssueQueue_mem(
         end
         else if(wakebus_2_prd == iq_0_3_prk) begin
           iq_0_3_prklpv <= wakebus_2_lpv;
+        end
+        else if(wakebus_3_prd == iq_0_3_prk) begin
+          iq_0_3_prklpv <= wakebus_3_lpv;
         end
       end
 
@@ -1589,6 +1596,9 @@ module IssueQueue_mem(
         else if(wakebus_2_prd == iq_0_4_prj) begin
           iq_0_4_prjlpv <= wakebus_2_lpv;
         end
+        else if(wakebus_3_prd == iq_0_4_prj) begin
+          iq_0_4_prjlpv <= wakebus_3_lpv;
+        end
       end
 
       always @ (posedge clock) begin
@@ -1621,6 +1631,9 @@ module IssueQueue_mem(
         end
         else if(wakebus_2_prd == iq_0_4_prk) begin
           iq_0_4_prklpv <= wakebus_2_lpv;
+        end
+        else if(wakebus_3_prd == iq_0_4_prk) begin
+          iq_0_4_prklpv <= wakebus_3_lpv;
         end
       end
 
@@ -1897,6 +1910,9 @@ module IssueQueue_mem(
         else if(wakebus_2_prd == iq_0_5_prj) begin
           iq_0_5_prjlpv <= wakebus_2_lpv;
         end
+        else if(wakebus_3_prd == iq_0_5_prj) begin
+          iq_0_5_prjlpv <= wakebus_3_lpv;
+        end
       end
 
       always @ (posedge clock) begin
@@ -1929,6 +1945,9 @@ module IssueQueue_mem(
         end
         else if(wakebus_2_prd == iq_0_5_prk) begin
           iq_0_5_prklpv <= wakebus_2_lpv;
+        end
+        else if(wakebus_3_prd == iq_0_5_prk) begin
+          iq_0_5_prklpv <= wakebus_3_lpv;
         end
       end
 
@@ -2207,6 +2226,9 @@ module IssueQueue_mem(
         else if(wakebus_2_prd == iq_0_6_prj) begin
           iq_0_6_prjlpv <= wakebus_2_lpv;
         end
+        else if(wakebus_3_prd == iq_0_6_prj) begin
+          iq_0_6_prjlpv <= wakebus_3_lpv;
+        end
       end
 
       always @ (posedge clock) begin
@@ -2239,6 +2261,9 @@ module IssueQueue_mem(
         end
         else if(wakebus_2_prd == iq_0_6_prk) begin
           iq_0_6_prklpv <= wakebus_2_lpv;
+        end
+        else if(wakebus_3_prd == iq_0_6_prk) begin
+          iq_0_6_prklpv <= wakebus_3_lpv;
         end
       end
 
@@ -2516,6 +2541,9 @@ module IssueQueue_mem(
         else if(wakebus_2_prd == iq_0_7_prj) begin
           iq_0_7_prjlpv <= wakebus_2_lpv;
         end
+        else if(wakebus_3_prd == iq_0_7_prj) begin
+          iq_0_7_prjlpv <= wakebus_3_lpv;
+        end
       end
 
       always @(posedge clock) begin
@@ -2548,6 +2576,9 @@ module IssueQueue_mem(
         end
         else if(wakebus_2_prd == iq_0_7_prk) begin
           iq_0_7_prklpv <= wakebus_2_lpv;
+        end
+        else if(wakebus_3_prd == iq_0_7_prk) begin
+          iq_0_7_prklpv <= wakebus_3_lpv;
         end
       end
 
@@ -2825,6 +2856,9 @@ module IssueQueue_mem(
         else if(wakebus_2_prd == iq_0_8_prj) begin
           iq_0_8_prjlpv <= wakebus_2_lpv;
         end
+        else if(wakebus_3_prd == iq_0_8_prj) begin
+          iq_0_8_prjlpv <= wakebus_3_lpv;
+        end
       end
 
       always @(posedge clock) begin
@@ -2857,6 +2891,9 @@ module IssueQueue_mem(
         end
         else if(wakebus_2_prd == iq_0_8_prk) begin
           iq_0_8_prklpv <= wakebus_2_lpv;
+        end
+        else if(wakebus_3_prd == iq_0_8_prk) begin
+          iq_0_8_prklpv <= wakebus_3_lpv;
         end
       end
 
@@ -3384,6 +3421,7 @@ module IssueQueue_mem(
                                 {14{grant[6]}} & iq_0_6_robIdx_offset |
                                 {14{grant[7]}} & iq_0_7_robIdx_offset |
                                 {14{grant[8]}} & iq_0_8_robIdx_offset;
+
         assign deq_robIdx_qidx = {3{grant[0]}} & iq_0_0_robIdx_qidx |
                                 {3{grant[1]}} & iq_0_1_robIdx_qidx |
                                 {3{grant[2]}} & iq_0_2_robIdx_qidx |

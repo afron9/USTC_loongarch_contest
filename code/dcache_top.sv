@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 `define D_CACHE_LINE_NUM 256
 `define D_CACHE_LINE_SIZE 4
 `include "defs.vh"
@@ -47,7 +48,9 @@ module dcache_top (
   output logic         exception_ALE_buf2,
   output logic         cacop_en_icache,
   output logic [1:0]   cacop_code_commit,
-  output logic [31:0]  addr_diff
+  output logic [1:0]   cacop_way_icache,
+  output logic [5:0]   cacop_index_icache
+  // output logic [31:0]  addr_diff
 );
 
   logic finish_sb;
@@ -60,6 +63,13 @@ module dcache_top (
   logic cacop_finish;
   logic [4:0] deq_cacop_code;
   logic exception_ALE;
+  logic deq_ready;
+
+  assign cacop_way_icache = byte_offset_commit;
+
+  assign cacop_index_icache = index_commit[7:2];
+
+  assign deq_ready = ~miss_commit & (~((deq_cacop && (deq_cacop_code[1:0] == 2'b00)) & miss_icache));
 
   assign cacop_code_commit = deq_cacop_code[4:3];
 
@@ -89,14 +99,14 @@ module dcache_top (
   logic deq_valid;
   logic cacop_en_icache_buf, cacop_en_icache_temp;
 
-  assign cacop_en_icache = cacop_en_icache_buf | cacop_en_icache_temp;
+  assign cacop_en_icache = cacop_en_icache_temp;
 
-  always @(posedge clk) begin
-    if (! rstn) cacop_en_icache_buf <= 1'b0;
-    else if (cacop_en_icache_temp) cacop_en_icache_buf <= 1'b1;
-    else if (miss_icache) cacop_en_icache_buf <= cacop_en_icache_buf;
-    else cacop_en_icache_buf <= 1'b0;
-  end
+  // always @(posedge clk) begin
+  //   if (! rstn) cacop_en_icache_buf <= 1'b0;
+  //   else if (cacop_en_icache_temp) cacop_en_icache_buf <= 1'b1;
+  //   else if (miss_icache) cacop_en_icache_buf <= cacop_en_icache_buf;
+  //   else cacop_en_icache_buf <= 1'b0;
+  // end
 
   assign valid_commit = deq_valid & ~cacop_en_icache_temp;
 
@@ -141,8 +151,8 @@ module dcache_top (
   logic invalid_sc_w_commit, invalid_sc_w_infer;
   logic empty_of_commit, empty_of_not_finish;
 
-  assign cacop_en_commit = deq_cacop & (deq_cacop_code[1:0] == 2'b01) & deq_valid; 
-  assign cacop_en_icache_temp = deq_cacop & (deq_cacop_code[1:0] == 2'b00) & deq_valid;
+  assign cacop_en_commit = deq_cacop && (deq_cacop_code[1:0] == 2'b01) && deq_valid; 
+  assign cacop_en_icache_temp = deq_cacop && (deq_cacop_code[1:0] == 2'b00) && deq_valid;
 
   assign invalid_sc_w_infer = llbit_check & ~llbit_value;
 
@@ -225,8 +235,8 @@ module dcache_top (
     .d_wsize(d_wsize),
     .d_wlen(d_wlen),
     .d_wstrb(d_wstrb),
-    .tag_buf1_infer(tag_buf1_infer),
-    .addr_diff(addr_diff)
+    .tag_buf1_infer(tag_buf1_infer)
+    // .addr_diff(addr_diff)
   );
 
   store_buffer  store_buffer_inst (
@@ -244,7 +254,7 @@ module dcache_top (
     .commit(commit),
     .finish(finish_sb),
     .flush(flush),
-    .deq_ready(~miss_commit),
+    .deq_ready(deq_ready),
     .cacop_finish(cacop_finish),
     .deq_data(wdata_commit),
     .deq_addr({tag_commit, index_commit, offset_commit, byte_offset_commit}),

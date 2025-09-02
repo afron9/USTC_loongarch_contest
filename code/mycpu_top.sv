@@ -107,6 +107,13 @@ module core_top(
     assign reset = ~aresetn;
     assign debug0_wb_rf_wen = {4{debug_wb_rf_we_&deq_valid}}; 
 
+    logic ld_en_0;
+    logic ld_en_1;
+    logic [31:0] ld_vaddr_0;
+    logic [31:0] ld_vaddr_1;
+    logic [31:0] ld_paddr_0;
+    logic [31:0] ld_paddr_1;
+
     CPU  CPU_inst (
       .clock(clock),
       .reset(reset),
@@ -220,7 +227,13 @@ module core_top(
     .csr_rstat(csr_rstat),
     .excp_valid(excp_valid),
     .exceptionPC(exceptionPC),
-    .exceptioninst(exceptioninst)
+    .exceptioninst(exceptioninst),
+    .ld_en_0(ld_en_0),
+    .ld_en_1(ld_en_1),
+    .ld_vaddr_0(ld_vaddr_0),
+    .ld_vaddr_1(ld_vaddr_1),
+    .ld_paddr_0(ld_paddr_0),
+    .ld_paddr_1(ld_paddr_1)
     `endif
     );
 
@@ -287,9 +300,10 @@ wire [31:0] debug_wb_inst;
 
 always @(posedge aclk) begin
     if (reset) begin
-        {cmt0_valid, cmt_cnt_inst, cmt_timer_64, cmt_inst_ld_en, cmt_ld_paddr, cmt_ld_vaddr, cmt_inst_st_en, cmt_st_paddr, cmt_st_vaddr, cmt_st_data, cmt_csr_rstat_en, cmt_csr_data} <= 0;
+        {cmt0_valid, cmt_cnt_inst, cmt_timer_64, cmt_inst_ld_en_0, cmt_ld_paddr_0, cmt_ld_vaddr_0, cmt_inst_st_en, cmt_st_paddr, cmt_st_vaddr, cmt_st_data, cmt_csr_rstat_en, cmt_csr_data} <= 0;
         {cmt0_wen, cmt0_wdest, cmt0_wdata, cmt0_pc, cmt0_inst, cmt1_valid, cmt1_wen, cmt1_wdest, cmt1_wdata, cmt1_pc, cmt1_inst} <= 0;
         {trap, trap_code, cycleCnt, instrCnt} <= 0;
+        {cmt_inst_ld_en_1, cmt_ld_paddr_1, cmt_ld_vaddr_1} <= 0;
         {exceptionPC_reg, exceptioninst_reg} <= 0;
         regs_r[0] <= 0;
         regs_r[1] <= 0;
@@ -327,9 +341,12 @@ always @(posedge aclk) begin
         cmt0_valid       <= debug_valid0          ;
         cmt_cnt_inst    <= time_jumpEn              ;
         cmt_timer_64    <= timer_64_diff            ;
-        cmt_inst_ld_en  <= inst_ld_en_diff          ;
-        cmt_ld_paddr    <= ld_paddr_diff            ;
-        cmt_ld_vaddr    <= ld_vaddr_diff            ;
+        cmt_inst_ld_en_0  <= ld_en_0          ;
+        cmt_ld_paddr_0    <= ld_paddr_0            ;
+        cmt_ld_vaddr_0    <= ld_vaddr_0            ;
+        cmt_inst_ld_en_1  <= ld_en_1          ;
+        cmt_ld_paddr_1    <= ld_paddr_1            ;
+        cmt_ld_vaddr_1    <= ld_vaddr_1            ;
         cmt_inst_st_en  <= inst_st_en_diff          ;
         cmt_st_paddr    <= st_paddr_diff            ;
         cmt_st_vaddr    <= st_vaddr_diff            ;
@@ -533,12 +550,16 @@ DifftestTrapEvent DifftestTrapEvent(
 );
 
 reg cmt_inst_st_en;
-reg cmt_inst_ld_en;
+reg cmt_inst_ld_en_0;
 reg [31:0] cmt_st_paddr;
 reg [31:0] cmt_st_vaddr;
 reg [31:0] cmt_st_data;
-reg [31:0] cmt_ld_paddr;
-reg [31:0] cmt_ld_vaddr;
+reg [31:0] cmt_ld_paddr_0;
+reg [31:0] cmt_ld_vaddr_0;
+
+reg cmt_inst_ld_en_1;
+reg [31:0] cmt_ld_paddr_1;
+reg [31:0] cmt_ld_vaddr_1;
 
 DifftestStoreEvent DifftestStoreEvent(
     .clock              (aclk           ),
@@ -554,9 +575,18 @@ DifftestLoadEvent DifftestLoadEvent(
     .clock              (aclk           ),
     .coreid             (0              ),
     .index              (0              ),
-    .valid              (cmt_inst_ld_en ),
-    .paddr              (cmt_ld_paddr   ),
-    .vaddr              (cmt_ld_vaddr   )
+    .valid              (cmt_inst_ld_en_0 ),
+    .paddr              (cmt_ld_paddr_0   ),
+    .vaddr              (cmt_ld_vaddr_0   )
+);
+
+DifftestLoadEvent DifftestLoadEvent1(
+    .clock              (aclk           ),
+    .coreid             (0              ),
+    .index              (1              ),
+    .valid              (cmt_inst_ld_en_1 ),
+    .paddr              (cmt_ld_paddr_1   ),
+    .vaddr              (cmt_ld_vaddr_1   )
 );
 
 wire [31:0] csr_crmd_diff_0;

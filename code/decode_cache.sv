@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 module decode_cache (
   input logic [13:0] code,
   input logic        valid,

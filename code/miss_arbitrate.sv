@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 //固定优先级，infer优先于commit
 
 module miss_arbitrate #(

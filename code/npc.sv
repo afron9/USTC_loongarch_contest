@@ -23,6 +23,7 @@
 module npc#(parameter initial_addr_next = 32'h1c000000)(
     input wire clk,
     input wire reset,
+    input wire handling_cacop,
     input wire stall,
     input wire miss,  //第一个miss
     input wire [31:0] br_dest,
@@ -33,6 +34,7 @@ module npc#(parameter initial_addr_next = 32'h1c000000)(
 
     ,
     input wire [31:0] npc_pr, //前端传来的npc
+    input [1:0] pd_predType,
     input wire npc_flush //前端传来的flush信号
     );
 
@@ -44,9 +46,14 @@ module npc#(parameter initial_addr_next = 32'h1c000000)(
             npc <= br_dest;
         end
         else if(flush_pre) begin
-            npc <= pre_dest;
+            if(&pd_predType)begin 
+                npc <= npc_pr;
+            end
+            else begin
+                npc <= pre_dest;
+            end
         end
-        else if(stall | miss) begin
+        else if(stall | miss | handling_cacop) begin
             npc <= npc;
         end
         else if(npc_flush)begin

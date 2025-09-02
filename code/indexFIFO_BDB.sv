@@ -82,12 +82,12 @@ module indexFIFO_BDB(
     reg jumpEn_3;
     reg predFail_3;
 
-    reg [31:0] predType_4;
+    reg [1:0] predType_4;
     reg [31:0] offset_4;
     reg jumpEn_4;
     reg predFail_4;
 
-    reg [31:0] predType_5;
+    reg [1:0] predType_5;
     reg [31:0] offset_5;
     reg jumpEn_5;
     reg predFail_5;

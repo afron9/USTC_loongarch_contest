@@ -125,18 +125,22 @@ module ras(
     wire CallCmt_6 = CallCmt & ptrCmt[6];
     wire CallCmt_7 = CallCmt & ptrCmt[7];
 
-    wire [29:0] rasCmtNext_0 = CallCmt_0 ? cmt_pc[31:2] : rasCmt_0;
-    wire [29:0] rasCmtNext_1 = CallCmt_1 ? cmt_pc[31:2] : rasCmt_1;
-    wire [29:0] rasCmtNext_2 = CallCmt_2 ? cmt_pc[31:2] : rasCmt_2;
-    wire [29:0] rasCmtNext_3 = CallCmt_3 ? cmt_pc[31:2] : rasCmt_3;
-    wire [29:0] rasCmtNext_4 = CallCmt_4 ? cmt_pc[31:2] : rasCmt_4;
-    wire [29:0] rasCmtNext_5 = CallCmt_5 ? cmt_pc[31:2] : rasCmt_5;
-    wire [29:0] rasCmtNext_6 = CallCmt_6 ? cmt_pc[31:2] : rasCmt_6;
-    wire [29:0] rasCmtNext_7 = CallCmt_7 ? cmt_pc[31:2] : rasCmt_7;
+    wire [29:0] cmt_next = cmt_pc[31:2] + 30'b1;
+    wire [29:0] rasCmtNext_0 = CallCmt_0 ? cmt_next : rasCmt_0;
+    wire [29:0] rasCmtNext_1 = CallCmt_1 ? cmt_next : rasCmt_1;
+    wire [29:0] rasCmtNext_2 = CallCmt_2 ? cmt_next : rasCmt_2;
+    wire [29:0] rasCmtNext_3 = CallCmt_3 ? cmt_next : rasCmt_3;
+    wire [29:0] rasCmtNext_4 = CallCmt_4 ? cmt_next : rasCmt_4;
+    wire [29:0] rasCmtNext_5 = CallCmt_5 ? cmt_next : rasCmt_5;
+    wire [29:0] rasCmtNext_6 = CallCmt_6 ? cmt_next : rasCmt_6;
+    wire [29:0] rasCmtNext_7 = CallCmt_7 ? cmt_next : rasCmt_7;
 
     wire [7:0] ptrCmt_next = CallCmt ? ptrCmt_push : 
                              RetCmt ? ptrCmt_pop : 
                              ptrCmt;
+    wire [29:0] pd_next = pd_pc[31:2] + 30'b1;
+
+    wire [29:0] pc_next = pc + 30'b1;
     
     always @(posedge clk ) begin
         if(rst) begin
@@ -193,33 +197,33 @@ module ras(
             end
             else begin
                 if(pd_flush) begin
-                    ras_0 <= CallPd_0 ? pd_pc[31:2] : rasPd_0;
-                    ras_1 <= CallPd_1 ? pd_pc[31:2] : rasPd_1;
-                    ras_2 <= CallPd_2 ? pd_pc[31:2] : rasPd_2;
-                    ras_3 <= CallPd_3 ? pd_pc[31:2] : rasPd_3;
-                    ras_4 <= CallPd_4 ? pd_pc[31:2] : rasPd_4;
-                    ras_5 <= CallPd_5 ? pd_pc[31:2] : rasPd_5;
-                    ras_6 <= CallPd_6 ? pd_pc[31:2] : rasPd_6;
-                    ras_7 <= CallPd_7 ? pd_pc[31:2] : rasPd_7;
+                    ras_0 <= CallPd_0 ? pd_next : rasPd_0;
+                    ras_1 <= CallPd_1 ? pd_next : rasPd_1;
+                    ras_2 <= CallPd_2 ? pd_next : rasPd_2;
+                    ras_3 <= CallPd_3 ? pd_next : rasPd_3;
+                    ras_4 <= CallPd_4 ? pd_next : rasPd_4;
+                    ras_5 <= CallPd_5 ? pd_next : rasPd_5;
+                    ras_6 <= CallPd_6 ? pd_next : rasPd_6;
+                    ras_7 <= CallPd_7 ? pd_next : rasPd_7;
                     ptr <= fte_pdStall ? ptrPd : ptrDr_next;
                 end
                 else begin
                     if(~fte_fcStall & Call & ptr[0])
-                        ras_0 <= pc+30'b1;
+                        ras_0 <= pc_next;
                     if(~fte_fcStall & Call & ptr[1])
-                        ras_1 <= pc+30'b1;
+                        ras_1 <= pc_next;
                     if(~fte_fcStall & Call & ptr[2])
-                        ras_2 <= pc+30'b1;
+                        ras_2 <= pc_next;
                     if(~fte_fcStall & Call & ptr[3])
-                        ras_3 <= pc+30'b1;
+                        ras_3 <= pc_next;
                     if(~fte_fcStall & Call & ptr[4])
-                        ras_4 <= pc+30'b1;
+                        ras_4 <= pc_next;
                     if(~fte_fcStall & Call & ptr[5])
-                        ras_5 <= pc+30'b1;
+                        ras_5 <= pc_next;
                     if(~fte_fcStall & Call & ptr[6])
-                        ras_6 <= pc+30'b1;
+                        ras_6 <= pc_next;
                     if(~fte_fcStall & Call & ptr[7])
-                        ras_7 <= pc+30'b1;
+                        ras_7 <= pc_next;
                     if(fte_fcStall)begin
                     end
                     else if(Call)
@@ -230,21 +234,21 @@ module ras(
                         ptr <= ptr;
                 end
                 if(CallPd_0)
-                    rasPd_0 <= pd_pc[31:2] + 30'h1;
+                    rasPd_0 <= pd_next;
                 if(CallPd_1)
-                    rasPd_1 <= pd_pc[31:2] + 30'h1;
+                    rasPd_1 <= pd_next;
                 if(CallPd_2)
-                    rasPd_2 <= pd_pc[31:2] + 30'h1;
+                    rasPd_2 <= pd_next;
                 if(CallPd_3)
-                    rasPd_3 <= pd_pc[31:2] + 30'h1;
+                    rasPd_3 <= pd_next;
                 if(CallPd_4)
-                    rasPd_4 <= pd_pc[31:2] + 30'h1;
+                    rasPd_4 <= pd_next;
                 if(CallPd_5)
-                    rasPd_5 <= pd_pc[31:2] + 30'h1;
+                    rasPd_5 <= pd_next;
                 if(CallPd_6)    
-                    rasPd_6 <= pd_pc[31:2] + 30'h1;
+                    rasPd_6 <= pd_next;
                 if(CallPd_7)
-                    rasPd_7 <= pd_pc[31:2] + 30'h1;
+                    rasPd_7 <= pd_next;
                 if(fte_pdStall)begin
                 end
                 else if(CallPd)
@@ -255,21 +259,21 @@ module ras(
                     ptrPd <= ptrPd;
             end
             if(CallCmt_0)
-                rasCmt_0 <= cmt_pc[31:2] + 30'h1;
+                rasCmt_0 <= cmt_next;
             if(CallCmt_1)
-                rasCmt_1 <= cmt_pc[31:2] + 30'h1;
+                rasCmt_1 <= cmt_next;
             if(CallCmt_2)
-                rasCmt_2 <= cmt_pc[31:2] + 30'h1;
+                rasCmt_2 <= cmt_next;
             if(CallCmt_3)
-                rasCmt_3 <= cmt_pc[31:2] + 30'h1;
+                rasCmt_3 <= cmt_next;
             if(CallCmt_4)
-                rasCmt_4 <= cmt_pc[31:2] + 30'h1;
+                rasCmt_4 <= cmt_next;
             if(CallCmt_5)
-                rasCmt_5 <= cmt_pc[31:2] + 30'h1;
+                rasCmt_5 <= cmt_next;
             if(CallCmt_6)
-                rasCmt_6 <= cmt_pc[31:2] + 30'h1;
+                rasCmt_6 <= cmt_next;
             if(CallCmt_7)
-                rasCmt_7 <= cmt_pc[31:2] + 30'h1;
+                rasCmt_7 <= cmt_next;
             if(CallCmt)
                 ptrCmt <= ptrCmt_push;
             else if(RetCmt)

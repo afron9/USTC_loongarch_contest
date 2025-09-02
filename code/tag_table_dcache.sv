@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 module tag_table_dcache #(
   parameter WIDTH = 32,
   parameter DEPTH = 256
@@ -14,9 +15,7 @@ module tag_table_dcache #(
   output logic [WIDTH-1:0]         infer_douta_tag_way0,
   output logic [WIDTH-1:0]         infer_douta_tag_way1,
   output logic [WIDTH-1:0]         commit_douta_tag_way0,
-  output logic [WIDTH-1:0]         commit_douta_tag_way1,
-  output logic [WIDTH-1:0]         debug_tag_way0,
-  output logic [WIDTH-1:0]         debug_tag_way1
+  output logic [WIDTH-1:0]         commit_douta_tag_way1
 );
 
 //约定第0位为有效位，其余位为tag

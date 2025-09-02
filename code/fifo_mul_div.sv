@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 //`include "def.vh"
 `define Preg_FL_Width 7
 

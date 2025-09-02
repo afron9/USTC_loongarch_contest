@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 module register#(
     parameter WIDTH = 32
     )(

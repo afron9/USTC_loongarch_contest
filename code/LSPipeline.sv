@@ -89,11 +89,15 @@ module LSPipeline(
     output logic [2:0] mem_robIdx_qidx,  //connected
     output logic mem_islatest,  //connected
     output logic fulln,  //connected
-    output logic [31:0] cmt_badv_5,  //connected
+    output logic [31:0] cmt_badv_5,  //connected  物理地址
     output logic cmt_badv_wen,  //connected
     input logic [31:0] badv_in, //connected
     input logic badv_enable
-
+    `ifdef DIFFTEST_EN
+    ,
+    //TODO: 需要添加paddr出LSPipeline端口，output
+    output logic [31:0] cmt_vaddr
+    `endif
     );  
 
 
@@ -165,6 +169,9 @@ module LSPipeline(
     logic [21:0] deq_cmt_op_wb;
     logic [8:0] deq_cmt_iqidx;  // added for iqidx
     logic badv_enable_wb;
+    logic [31:0] deq_cmt_vaddr;
+    // logic [31:0] cal_vaddr;
+    // assign cal_vaddr = 
 
     always @ (posedge clock)    begin
         if(reset) begin
@@ -346,6 +353,10 @@ module LSPipeline(
             pc_wb <= 32'b0;
             badv_enable_wb <= 1'b0;
             cmt_badv_5 <= 32'b0;
+            // TODO: 3. vaddr
+            `ifdef DIFFTEST_EN
+            cmt_vaddr <= 32'b0;
+            `endif
         end
         else if(flush) begin
             wb_prd <= `Preg_FL_Width'b0;
@@ -361,6 +372,10 @@ module LSPipeline(
             pc_wb <= 32'b0;
             badv_enable_wb <= 1'b0;
             cmt_badv_5 <= 32'b0;
+            // TODO: 3. vaddr
+            `ifdef DIFFTEST_EN
+            cmt_vaddr <= 32'b0;
+            `endif
         end
         else if(st_finish | rdata_valid) begin
             wb_prd <= deq_wb_prd;
@@ -376,6 +391,10 @@ module LSPipeline(
             pc_wb <= deq_pc_wb;
             badv_enable_wb <= badv_enable;
             cmt_badv_5 <= badv_in; // connected
+            // TODO:3. vaddr
+            `ifdef DIFFTEST_EN
+            cmt_vaddr <= deq_cmt_vaddr;
+            `endif
         end
         else begin
             inst_valid_wb <= 1'b0;
@@ -385,29 +404,32 @@ module LSPipeline(
    
 
     
-
+    // 重放信号
     assign rply_valid_iq = inst_valid_wb ;
     assign rply_iq = rply_wb;
     assign rply_id = rply_id_wb;
 
+    // 前递写信号
     assign wakebus_5_prd = wb_prd & {`Preg_FL_Width{inst_valid_wb & wb_prdVld & ~rply_wb}};
-
     assign fwd_prd = wb_prd;
     assign fwd_wen = inst_valid_wb & wb_prdVld & ~rply_wb;
     assign fwd_prdData = wb_prdData;
 
+    // 提交端口信号
     assign io_cmt_robIdx_offset = cmt_robIdx_offset_wb;
     assign io_cmt_robIdx_qidx = cmt_robIdx_qidx_wb;
     assign io_cmt_except = cmt_except_wb;
-    assign io_cmt_wen = inst_valid_wb & ~rply_wb;
+    assign io_cmt_wen = inst_valid_wb & ~rply_wb;   //rob写使能
     assign io_cmt_wdata_complete = inst_valid_wb & ~cmt_op_wb[17] & ~rply_wb;
     assign io_cmt_wdata_nxtCmtEn = inst_valid_wb & ~cmt_op_wb[20] & ~cmt_op_wb[17] & ~rply_wb;
     assign io_cmt_pass = inst_valid_wb & ~rply_wb & cmt_op_wb[17];
-
+    
+    // 寄存器堆写信号
     assign io_rf_wr_prd = wb_prd;
     assign io_rf_wr_prdVld = wb_prdVld & ~rply_wb & inst_valid_wb; 
     assign io_rf_wr_prdData = wb_prdData;
-
+    
+    // badv信号
     assign cmt_badv_wen = inst_valid_wb & ~rply_wb & badv_enable_wb;
 
     BLevelPAdder  agu (
@@ -440,7 +462,10 @@ module LSPipeline(
     .deq_cmt_robIdx_qidx_wb(deq_cmt_robIdx_qidx_wb),
     .deq_cmt_op_wb(deq_cmt_op_wb),
     .deq_cmt_iqidx(deq_cmt_iqidx),
-    .flush(flush)
+    .flush(flush)   //TODO:1. 需要添加vaddr，进队加出队
+    ,
+    .enq_vaddr(vaddr),
+    .deq_vaddr(deq_cmt_vaddr)
   );
 
     

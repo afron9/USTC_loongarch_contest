@@ -28,6 +28,7 @@ module div (
     input [2:0] op,
     output [31:0] res,
     output busy,
+    input flush,
     output ready
 );
 
@@ -58,7 +59,7 @@ module div (
     reg [4:0] src1LeadingZeros_S1;
     reg [4:0] src2LeadingZeros_S1;
     always @(posedge clock ) begin
-      en_S1 <= en;
+      en_S1 <= en&(~flush);
       signSrc1_S1 <= signSrc1;
       signSrc2_S1 <= signSrc2;
       resSign_S1 <= resSign;
@@ -71,7 +72,7 @@ module div (
     end
 
 
-    assign en = op[2];
+    assign en = op[2]&(~flush);
     assign signSrc1 = src1[31];
     assign signSrc2 = src2[31];
     assign resSign = (op == 3'b100) ? (signSrc1 ^ signSrc2) : 
@@ -310,14 +311,14 @@ end
 always @(*) begin
     case (state)
         IDLE: begin
-            if (en_S1 & (src1LeadingZeros_S1<=src2LeadingZeros_S1)&(src2Abs_S1!=32'b0)) begin
+            if (en_S1&(~flush) & (src1LeadingZeros_S1<=src2LeadingZeros_S1)&(src2Abs_S1!=32'b0)) begin
                 next_state = BUSY;
             end else begin
                 next_state = IDLE;
             end
         end
         BUSY: begin
-            if (count > 1) begin
+            if ((count > 1)&(~flush)) begin
                 next_state = BUSY;
             end else begin
                 next_state = IDLE;
@@ -341,6 +342,8 @@ reg [6:0] count;     // 计数器，用于控制迭代次数
 wire [5:0]lensrc2 = 6'd32 - src2LeadingZeros_S1;
 reg [2:0]op_S2;
 
+wire [65:0]rmdReg_T;
+assign rmdReg_T = {rmdReg[64:32] - divReg[32:0], rmdReg[31:0], 1'b1};
 // wire [31:0]RmdReg_T;
 // assign RmdReg_T = rmdReg[64:32] - divReg[32:0];
 always @(posedge clock ) begin
@@ -348,7 +351,7 @@ always @(posedge clock ) begin
       count <= 7'd127; // 初始化计数器为63
     end
     if(state == IDLE) begin
-      if(en_S1&(src2LeadingZeros_S1 >= src1LeadingZeros_S1)) begin
+      if(en_S1&(~flush) &(src2LeadingZeros_S1 >= src1LeadingZeros_S1)) begin
         if(src2Abs_S1 == 32'b0) begin
           count <= 7'd0; // 除数为0，初始化计数器为127
           rmdReg <= {src1Abs_S1, 33'b0}; // 初始化余数寄存器
@@ -357,7 +360,7 @@ always @(posedge clock ) begin
           res_sign <= resSign_S1;
         end
         else begin
-          count <= src2LeadingZeros_S1 - src1LeadingZeros_S1 + 1; // 初始化计数器为32
+          count <= {1'b0,src2LeadingZeros_S1} - {1'b0, src1LeadingZeros_S1} + {6'b0, 1'b1}; // 初始化计数器为32
           rmdReg <= ({33'b0, src1Abs_S1}<<src1LeadingZeros_S1)<<(lensrc2); // 初始化余数寄存器
           divReg <= {1'b0, src2Abs_S1}; // 初始化除数寄存器
           res_sign <= resSign_S1; // 初始化结果符号
@@ -366,7 +369,7 @@ always @(posedge clock ) begin
           op_S2 <= op_S1; // 保存操作码
         end
       end
-      else if(en_S1)begin //
+      else if(en_S1&(~flush))begin //
         if(src2Abs_S1!=32'b0)begin
           rmdReg <= {src1Abs_S1, 33'b0}; //被除数小，直接赋值
           count <= 7'b0;
@@ -391,7 +394,7 @@ always @(posedge clock ) begin
         if (count > 0) begin
             count <= count - 1; // 每个时钟周期递减计数器
             if(rmdReg[64:32] >= divReg[32:0]) begin
-                rmdReg <= {rmdReg[64:32] - divReg[32:0], rmdReg[31:0], 1'b1}; // 更新余数寄存器
+                rmdReg <= rmdReg_T[64:0]; // 更新余数寄存器
                 // rmdReg <= {RmdReg_T[31:0], rmdReg[31:0], 1'b1}; // 更新余数寄存器
                 src1_T <= src1_T;
                 res_sign <= res_sign;
@@ -406,7 +409,7 @@ always @(posedge clock ) begin
         end 
     end
 end
-assign ready = (count == 0); // 当计数器为0时，表示完成
+assign ready = (count == 0)&(~flush); // 当计数器为0时，表示完成
 assign quotientS2 = rmdReg[31:0]; // 商寄存器的值
 assign remainderS2 = rmdReg[64:33]; // 余数寄存器的值
 

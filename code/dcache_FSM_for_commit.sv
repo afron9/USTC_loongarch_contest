@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 module dcache_FSM_for_commit (
   input  logic        clk, rstn,
   input  logic        cacop_en,
@@ -73,15 +74,17 @@ module dcache_FSM_for_commit (
   always @(*) begin
     case (cs) 
       IDLE: begin
-        if (uncache) ns = REPLACE;
-        else if (cacop_en) begin
+        if (~cacop_en) begin
+          if (uncache) ns = REPLACE;
+          else if (miss) 
+            if (dirty) ns = REPLACE;
+            else ns = REFILL;
+          else ns = IDLE;
+        end
+        else begin
           if (dirty & able_complement_cacop) ns = REPLACE;
           else ns = IDLE;
         end
-        else if (miss) 
-          if (dirty) ns = REPLACE;
-          else ns = REFILL;
-        else ns = IDLE;
       end 
       REPLACE: begin
         if (replace_enable) begin

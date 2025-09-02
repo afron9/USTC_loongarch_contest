@@ -1155,6 +1155,9 @@ module IssueQueue_br(
       else if(wakebus_2_prd == iq_0_3_prj) begin
         iq_0_3_prjlpv <= wakebus_2_lpv;
       end
+      else if(wakebus_3_prd == iq_0_3_prj) begin
+        iq_0_3_prjlpv <= wakebus_3_lpv;
+      end
     end
 
     always @ (posedge clock) begin
@@ -1187,6 +1190,9 @@ module IssueQueue_br(
       end
       else if(wakebus_2_prd == iq_0_3_prk) begin
         iq_0_3_prklpv <= wakebus_2_lpv;
+      end
+      else if(wakebus_3_prd == iq_0_3_prk) begin
+        iq_0_3_prklpv <= wakebus_3_lpv;
       end
     end
 
@@ -1409,6 +1415,9 @@ module IssueQueue_br(
       else if(wakebus_2_prd == iq_0_4_prj) begin
         iq_0_4_prjlpv <= wakebus_2_lpv;
       end
+      else if(wakebus_3_prd == iq_0_4_prj) begin
+        iq_0_4_prjlpv <= wakebus_3_lpv;
+      end
     end
 
     always @ (posedge clock) begin
@@ -1441,6 +1450,9 @@ module IssueQueue_br(
       end
       else if(wakebus_2_prd == iq_0_4_prk) begin
         iq_0_4_prklpv <= wakebus_2_lpv;
+      end
+      else if(wakebus_3_prd == iq_0_4_prk) begin
+        iq_0_4_prklpv <= wakebus_3_lpv;
       end
     end
 
@@ -1663,6 +1675,9 @@ module IssueQueue_br(
       else if(wakebus_2_prd == iq_0_5_prj) begin
         iq_0_5_prjlpv <= wakebus_2_lpv;
       end
+      else if(wakebus_3_prd == iq_0_5_prj) begin
+        iq_0_5_prjlpv <= wakebus_3_lpv;
+      end
     end
 
     always @ (posedge clock) begin
@@ -1695,6 +1710,9 @@ module IssueQueue_br(
       end
       else if(wakebus_2_prd == iq_0_5_prk) begin
         iq_0_5_prklpv <= wakebus_2_lpv;
+      end
+      else if(wakebus_3_prd == iq_0_5_prk) begin
+        iq_0_5_prklpv <= wakebus_3_lpv;
       end
     end
 
@@ -1917,6 +1935,9 @@ module IssueQueue_br(
       else if(wakebus_2_prd == iq_0_6_prj) begin
         iq_0_6_prjlpv <= wakebus_2_lpv;
       end
+      else if(wakebus_3_prd == iq_0_6_prj) begin
+        iq_0_6_prjlpv <= wakebus_3_lpv;
+      end
     end
 
     always @ (posedge clock) begin
@@ -1949,6 +1970,9 @@ module IssueQueue_br(
       end
       else if(wakebus_2_prd == iq_0_6_prk) begin
         iq_0_6_prklpv <= wakebus_2_lpv;
+      end
+      else if(wakebus_3_prd == iq_0_6_prk) begin
+        iq_0_6_prklpv <= wakebus_3_lpv;
       end
     end
 
@@ -2171,6 +2195,9 @@ module IssueQueue_br(
       else if(wakebus_2_prd == iq_0_7_prj) begin
         iq_0_7_prjlpv <= wakebus_2_lpv;
       end
+      else if(wakebus_3_prd == iq_0_7_prj) begin
+        iq_0_7_prjlpv <= wakebus_3_lpv;
+      end
     end
 
     always @(posedge clock) begin
@@ -2203,6 +2230,9 @@ module IssueQueue_br(
       end
       else if(wakebus_2_prd == iq_0_7_prk) begin
         iq_0_7_prklpv <= wakebus_2_lpv;
+      end
+      else if(wakebus_3_prd == iq_0_7_prk) begin
+        iq_0_7_prklpv <= wakebus_3_lpv;
       end
     end
 
@@ -2425,6 +2455,9 @@ module IssueQueue_br(
       else if(wakebus_2_prd == iq_0_8_prj) begin
         iq_0_8_prjlpv <= wakebus_2_lpv;
       end
+      else if(wakebus_3_prd == iq_0_8_prj) begin
+        iq_0_8_prjlpv <= wakebus_3_lpv;
+      end
     end
 
     always @(posedge clock) begin
@@ -2457,6 +2490,9 @@ module IssueQueue_br(
       end
       else if(wakebus_2_prd == iq_0_8_prk) begin
         iq_0_8_prklpv <= wakebus_2_lpv;
+      end
+      else if(wakebus_3_prd == iq_0_8_prk) begin
+        iq_0_8_prklpv <= wakebus_3_lpv;
       end
     end
 

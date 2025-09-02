@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 module icache_FSM (
   input  logic       clk, rstn,
   input  logic       refill_enable,

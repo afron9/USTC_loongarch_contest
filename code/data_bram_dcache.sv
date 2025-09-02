@@ -1,6 +1,8 @@
+`timescale 1ns / 1ps
 //  Xilinx Simple Dual Port 1 Clock RAM with Byte-write
 //  This code implements a parameterizable SDP dual clock memory.
 //  If a reset or enable is not necessary, it may be tied off or removed from the code.
+
 
 module data_bram_dcache #(
   parameter NBCOL = 4,                           // Specify number of columns (number of bytes)

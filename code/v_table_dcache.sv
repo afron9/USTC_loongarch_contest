@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 module v_table_dcache #(
   parameter DEPTH = 256
 ) (
@@ -17,8 +18,8 @@ module v_table_dcache #(
   //初始化
   always @(posedge clk) begin
     if (! rstn) begin
-      for(int i = 0; i < DEPTH; i = i + 1) begin
-        regs[i] = 2'b00;
+      for(integer i = 0; i < DEPTH; i = i + 1) begin
+        regs[i] <= 2'b00;
       end
     end
     else begin

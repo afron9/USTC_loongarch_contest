@@ -114,6 +114,7 @@ module predecode(
     logic mulhsu_maybe;
     logic isn_alu_mul;
     logic cpucfg;
+    logic rriwinz;
 
     logic [4:0] rd;
     logic [4:0] rj;
@@ -180,6 +181,7 @@ module predecode(
 
 
 // predecode
+  assign rriwinz = op_31_26_d[56];
   assign cpucfg = op_31_26_d[0] & op_25_22_d[0] & op_21_20_d[0] & op_19_15_d[0] & op_14_10_d[27]; // 一定是cpucfg指令
   assign add_maybe = op_19_15_d[0];
   assign sub_maybe = op_19_15_d[2];
@@ -243,15 +245,15 @@ module predecode(
 assign op_pre[0] = time_tid;
 assign op_pre[1] = time_tvl;
 assign op_pre[2] = time_tvh;
-assign op_pre[3] = alu_reg;
+assign op_pre[3] = alu_reg | rriwinz;
 assign op_pre[4] = div;
 assign op_pre[5] = sys;
 assign op_pre[6] = shift_ui5;
 assign op_pre[7] = alu_si12;
 assign op_pre[8] = alu_ui12;
 assign op_pre[9] = csr;
-// assign op_pre[10] = cacop;
-assign op_pre[10] = 1'b0;
+assign op_pre[10] = cacop;
+// assign op_pre[10] = 1'b0;
 assign op_pre[11] = tlb;
 assign op_pre[12] = idle; 
 assign op_pre[13] = invtlb;
@@ -270,12 +272,12 @@ assign op_pre[25] = blt;
 assign op_pre[26] = bge;
 assign op_pre[27] = bltu;
 assign op_pre[28] = bgeu;
-// assign op_pre[29] = ibar | dbar | preld;
-assign op_pre[29] = ibar | dbar | preld | cacop;
+assign op_pre[29] = ibar | dbar | preld;
+// assign op_pre[29] = ibar | dbar | preld | cacop;
 assign op_pre[30] = cpucfg; // cpucfg指令
 
 // 纠正指令
-assign is_b = b | bl;
+assign is_b = (b | bl | (jirl&(rj == 5'b1) & (rd == 5'b0))) & (pre_dest != btb_jumpTgt);
 
 
 
@@ -284,17 +286,18 @@ assign rd = (time_tid) ? inst[9:5] :
             (bl) ? 5'b00001 :
             inst[4:0]; // 默认值
 
-assign rjVld = ~(time_tid | time_tvl | time_tvh | sys | cacop | csrrd | csrwr | tlb | idle | lu12i | pcadd | ibar | dbar | preld | b | bl);
+assign rjVld = ~(time_tid | time_tvl | time_tvh | sys | csrrd | csrwr | tlb | idle | lu12i | pcadd | ibar | dbar | preld | b | bl);
 assign rj = inst[9:5];
 
-assign rkVld = alu_reg | div | invtlb | sc | st | br | csrxchg | csrwr;
-assign rk = (sc | st | br | csrwr | csrxchg) ? inst[4:0] :
+assign rkVld = alu_reg | div | invtlb | sc | st | br | csrxchg | csrwr | rriwinz;
+assign rk = (sc | st | br | csrwr | csrxchg | rriwinz) ? inst[4:0] :
             inst[14:10];
 
 assign inst_valid = r_cache_valid;
+logic [31:0] jumpTgt;
+assign jumpTgt = is_b? pre_dest : btb_jumpTgt;
 
-
-assign msg = {pd_gs_jumpType, btb_jumpTgt, pc, inst, op_pre, rj, rk, rd, rjVld, rkVld, rdVld};
+assign msg = {pd_gs_jumpType, jumpTgt, pc, inst, op_pre, rj, rk, rd, rjVld, rkVld, rdVld};
 
 BLevelPAdder  BLevelPAdder_inst_0 (
   .io_src1(pc),
@@ -304,7 +307,7 @@ BLevelPAdder  BLevelPAdder_inst_0 (
   .io_cout(/* unused */)
 );
 
-assign pd_gs_isBr = (b | bl | beq | bne | blt | bge | bltu | bgeu | jirl)&inst_valid;
+assign pd_gs_isBr = (b | bl | beq | bne | blt | bge | bltu | bgeu | jirl) & inst_valid;
 assign pd_gs_jumpEn = (b | bl | jirl)&inst_valid;
 assign pd_gs_jumpType = ({2{bl}}&2'b10 |
                         {2{jirl&(rj == 5'b1) & (rd == 5'b0)}}&2'b11|

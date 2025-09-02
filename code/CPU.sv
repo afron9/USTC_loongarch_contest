@@ -68,16 +68,16 @@ module CPU(
     output logic         bready,
 
     // debug signals
-    output logic [31:0] debug0_wb_pc,
-    output logic [31:0] debug1_wb_pc,
-    output logic [4:0] debug0_wb_rf_wnum,
-    output logic [4:0] debug1_wb_rf_wnum,
-    output logic [31:0] debug0_wb_rf_wdata,
-    output logic [31:0] debug1_wb_rf_wdata,
-    output logic debug0_wb_rf_wen,
-    output logic debug1_wb_rf_wen,
-    output logic debug0_valid,
-    output logic debug1_valid,
+    (* mark_debug = "true" *)output logic [31:0] debug0_wb_pc,
+    (* mark_debug = "true" *)output logic [31:0] debug1_wb_pc,
+    (* mark_debug = "true" *)output logic [4:0] debug0_wb_rf_wnum,
+    (* mark_debug = "true" *)output logic [4:0] debug1_wb_rf_wnum,
+    (* mark_debug = "true" *)output logic [31:0] debug0_wb_rf_wdata,
+    (* mark_debug = "true" *)output logic [31:0] debug1_wb_rf_wdata,
+    (* mark_debug = "true" *)output logic debug0_wb_rf_wen,
+    (* mark_debug = "true" *)output logic debug1_wb_rf_wen,
+    (* mark_debug = "true" *)output logic debug0_valid,
+    (* mark_debug = "true" *)output logic debug1_valid,
     output logic [21:0] debug0_wb_op,
     output logic [21:0] debug1_wb_op,
     output logic [`FUNC_WIDTH-1:0] debug0_wb_func,
@@ -139,13 +139,22 @@ module CPU(
     output csr_rstat,
     output excp_valid,
     output [31:0] exceptionPC,
-    output [31:0] exceptioninst
+    output [31:0] exceptioninst,
+
+  output logic ld_en_0,
+  output logic ld_en_1,
+  output logic [31:0] ld_vaddr_0,
+  output logic [31:0] ld_vaddr_1,
+  output logic [31:0] ld_paddr_0,
+  output logic [31:0] ld_paddr_1
     `endif
   );
     logic llbit;
     logic [1:0] plv;
     logic interrupt_en;
+    logic stall_fq;
     assign interrupt_en = |(intrpt);
+    logic time_jumpEn;  //TODO:
 
     // fte_dsp signals
     logic dis_stall_reg;
@@ -486,6 +495,7 @@ module CPU(
     logic [31:0] cmt_bdb_wdata_offset_3;
     logic cmt_bdb_wdata_jumpEn_3;
     logic cmt_bdb_wdata_predFail_3;
+    logic cmt_bdb_wen_3;
   
     // dcache signals
     logic dcache_miss_0;
@@ -563,7 +573,7 @@ module CPU(
 
     logic [31:0] cmt_btb_jumpTgt;
     logic [31:0] cmt_pc;
-    logic cmt_flush;
+    logic cmt_flush_;
     logic [1:0] cmt_predType;
     logic cmt_jumpEn;
     logic [1:0] io_jumpType_0;
@@ -578,6 +588,9 @@ module CPU(
     logic [1:0] dsp_cmt_predType_1;
     logic [1:0] dsp_cmt_predType_2;
 
+    logic pg_out;
+    logic da_out;
+
 
 
     csr_reg  csr_reg_inst (
@@ -590,8 +603,8 @@ module CPU(
     .csr_wr_en(csr_wen),
     .rd_data(csr_rdata),
 
-    // .tlbidx_in(tlbidx_in),
-    // .tlbrd_en(tlbrd_en),
+    .tlbidx_in(),
+    .tlbrd_en(),
 
     .eentry_out(eentry),
     .era_out(era_jump),
@@ -599,27 +612,27 @@ module CPU(
     .tid_out(timer_tid),
     .llbit_out(llbit),
 
-    // .lladdr_out(lladdr_out),
-    // .ctag_out(ctag_out),
-    // .asid_out(asid_out),
-    // .vppn_out(vppn_out),
-    // .tlbehi_out(tlbehi_out),
-    // .tlbelo0_out(tlbelo0_out),
-    // .tlbelo1_out(tlbelo1_out),
-    // .tlbidx_out(tlbidx_out),
-    // .rand_index(rand_index),
+    // .lladdr_out(),
+    .ctag_out(),
+    .asid_out(),
+    .vppn_out(),
+    .tlbehi_out(),
+    .tlbelo0_out(),
+    .tlbelo1_out(),
+    .tlbidx_out(),
+    .rand_index(),
     .dmw0_out(dmw0_out),
     .dmw1_out(dmw1_out),
-    // .tlbrentry_out(tlbrentry_out),
+    .tlbrentry_out(),
 
     .plv_out(plv),
-    // .ecode_out(ecode_out),
+    .ecode_out(),
     .datf_out(datf_out),
     .datm_out(datm_out),
     .pg_out(pg_out),
     .da_out(da_out),
     .excp_flush(excp_flush),
-    // .excp_tlbrefill(excp_tlbrefill),
+    .excp_tlbrefill(),
 
     .ertn(ertn_cmt),
     .ecode_in(ecode_cmt),
@@ -637,15 +650,16 @@ module CPU(
     .cpucfg_addr2(cpucfg_addr2),
     .cpucfg_data2(cpucfg_data2),
     
-    // .tlbsrch_in(tlbsrch_in),
-    // .tlbsrch_found(tlbsrch_found),
-    // .tlbsrch_index(tlbsrch_index),
-    // .tlbehi_in(tlbehi_in),
-    // .excp_tlb_vppn(excp_tlb_vppn),
-    // .excp_tlb(excp_tlb),
-    // .tlbelo0_in(tlbelo0_in),
-    // .tlbelo1_in(tlbelo1_in),
-    // .asid_in(asid_in),
+    .tlbsrch_in(),
+    .tlbsrch_found(),
+    .tlbsrch_index(),
+    .tlbehi_in(),
+    .excp_tlb_vppn(),
+    .excp_tlb(),
+    .tlbelo0_in(),
+    .tlbelo1_in(),
+    .asid_in(),
+
     .interrupt_en(interrupt_en),
     .interrupt(intrpt),
     // .is_privileged(is_privileged),
@@ -713,6 +727,7 @@ module CPU(
         .stall_fq(stall_fq),  //y
         .flush_pre(flush_pre),  //y
         .inst_req(inst_req),  //y
+        .handling_cacop(handling_cacop_i),
 
     // dispatch signals
         .dis_stall(dis_stall_reg),
@@ -816,7 +831,7 @@ module CPU(
 
         .cmt_btb_jumpTgt(cmt_btb_jumpTgt),
         .cmt_pc(cmt_pc),
-        .cmt_flush(cmt_flush),
+        .cmt_flush(cmt_flush_),
         .cmt_predType(cmt_predType),
         .cmt_jumpEn(cmt_jumpEn)
 
@@ -1066,6 +1081,9 @@ module CPU(
     .dsp_cmt_predType_2(dsp_cmt_predType_2)
   );
 
+
+  logic [31:0] bke_rob_wdata_5_vaddr;
+
   backend  backend_inst (
     .clock(clock),
     .reset(reset),
@@ -1263,21 +1281,23 @@ module CPU(
 
     `ifdef DIFFTEST_EN
     ,
-    .pregs(pregs)
+    .pregs(pregs),
+    // TODO:1. 添加vaddr端口，output
+    .cmt_vaddr_5(bke_rob_wdata_5_vaddr)
     `endif
   );
 
-  wire [31:0] probe0;
-  wire [31:0] probe1;
-  wire [31:0] probe2;
-  wire [31:0] probe3;
-  wire probe4;
-  wire probe5;
-  wire probe6;
-  wire probe7;
-  wire [31:0] probe8;
-  wire [31:0] probe9;
-  wire [31:0] probe10;
+  // wire [31:0] probe0;
+  // wire [31:0] probe1;
+  // wire [31:0] probe2;
+  // wire [31:0] probe3;
+  // wire probe4;
+  // wire probe5;
+  // wire probe6;
+  // wire probe7;
+  // wire [31:0] probe8;
+  // wire [31:0] probe9;
+  // wire [31:0] probe10;
 
   // ila_0 ila_0_inst (
   //   .clk(clock),
@@ -1371,6 +1391,8 @@ module CPU(
     .bke_rob_wen_badv(cmt_badv_wen),
     .cmt_pass_mul(cmt_pass_mul),
     .cmt_pass_ls(cmt_pass_ls),
+    // TODO: 2. 添加vaddr端口，input
+    .bke_rob_wdata_5_vaddr(bke_rob_wdata_5_vaddr),
 
     // branch signals
     .bke_bdb_ridx_0_offset(rf_bdb_ridx_offset),
@@ -1498,13 +1520,13 @@ module CPU(
     .deq_1_bits_func(debug1_wb_func),
     .deq_0_valid(debug0_valid),
     .deq_1_valid(debug1_valid),
-    .time_jumpEn(time_jumpEn)
-    ,
+    .time_jumpEn(time_jumpEn),
     .cmt_btb_jumpTgt(cmt_btb_jumpTgt),
     .cmt_pc(cmt_pc),
-    .cmt_flush_(cmt_flush),
+    // .cmt_flush(cmt_flush),
     .cmt_predType(cmt_predType),
     .cmt_jumpEn(cmt_jumpEn),
+    .cmt_flush_(cmt_flush_),
 
     .dsp_bdb_enq_0_bits_predType(dsp_cmt_predType_0),
     .dsp_bdb_enq_1_bits_predType(dsp_cmt_predType_1),
@@ -1515,7 +1537,14 @@ module CPU(
     .csr_rstat(csr_rstat),
     .excp_valid(excp_valid),
     .exceptionPC(exceptionPC),
-    .exceptioninst(exceptioninst)
+    .exceptioninst(exceptioninst),
+
+    .ld_en_0(ld_en_0),
+    .ld_en_1(ld_en_1),
+    .ld_vaddr_0(ld_vaddr_0),
+    .ld_vaddr_1(ld_vaddr_1),
+    .ld_paddr_0(ld_paddr_0),
+    .ld_paddr_1(ld_paddr_1)
     `endif
   );
 
@@ -1537,6 +1566,8 @@ module CPU(
   logic d_valid, i_valid;
   logic cacop_en_icache;
   logic [1:0] cacop_code_icache;
+  logic [1:0] cacop_way_icache;
+  logic [5:0] cacop_index_icache;
 
   assign d_valid = mem_valid;
   assign i_valid = inst_req;
@@ -1589,7 +1620,9 @@ module CPU(
     .error_badv_addr(badv_in),
     .exception_ALE_buf2(badv_enable),
     .cacop_en_icache(cacop_en_icache),
-    .cacop_code_commit(cacop_code_icache)
+    .cacop_code_commit(cacop_code_icache),
+    .cacop_way_icache(cacop_way_icache),
+    .cacop_index_icache(cacop_index_icache)
   );
 
   icache # (
@@ -1625,7 +1658,9 @@ icache_inst (
   .lower_read_willing(i_arready),
   .ptag_buf1(paddr_i),
   .vtag_buf1(vaddr_i),
-  .uncache(uncache_i)
+  .uncache(uncache_i),
+  .cacop_way(cacop_way_icache),
+  .cacop_index(cacop_index_icache)
 );
 
 axi_arbitrate  axi_arbitrate_inst (
@@ -1715,5 +1750,119 @@ mmu # (
     .paddr_i(paddr_i),
     .paddr_d(paddr_d)
   );
+
+
+//debug0_pc, debug1_pc;            2*32
+  //debug0_valid, debug1_valid;    2*1
+  //debug0_wen,debug1_wen          2*1
+  //debug0_wdata, debug1_wdata     2*32
+  //debug0_num, debug1_num,       2*5
+  //vaddr                          32
+  //wdata                          32
+  //rdata                          32
+  //valid_sb                       1
+  //valid_infer                    1
+  //enq_addr,enq_data              2*32
+  //miss_infer, miss_commit        2*1
+  //pc                             32
+  //npc_flush                      1
+  //npc_pr                         32
+
+(* mark_debug = "true" *)wire [31:0]  probe0_debug0_wb_pc;
+(* mark_debug = "true" *)wire [31:0]  probe1_debug1_wb_pc;
+(* mark_debug = "true" *)wire [0:0]  probe2_debug0_valid;
+(* mark_debug = "true" *)wire [0:0]  probe3_debug1_valid;
+(* mark_debug = "true" *)wire [0:0]  probe4_debug0_wb_rf_wen;
+(* mark_debug = "true" *)wire [0:0]  probe5_debug1_wb_rf_wen;
+(* mark_debug = "true" *)wire [31:0]  probe6_debug0_wb_rf_wdata; 
+(* mark_debug = "true" *)wire [31:0]  probe7_debug1_wb_rf_wdata;
+(* mark_debug = "true" *)wire [4:0]  probe8_debug0_wb_rf_wnum;
+(* mark_debug = "true" *)wire [4:0]  probe9_debug1_wb_rf_wnum;
+(* mark_debug = "true" *)wire [31:0]  probe10_vaddr; 
+(* mark_debug = "true" *)wire [31:0]  probe11_dwdata;
+(* mark_debug = "true" *)wire [31:0]  probe12_drdata;
+(* mark_debug = "true" *)wire [0:0]  probe13_valid_sb;
+(* mark_debug = "true" *)wire [0:0]  probe14_valid_infer;
+(* mark_debug = "true" *)wire [31:0]  probe15_dcache_enq_addr; 
+(* mark_debug = "true" *)wire [31:0]  probe16_dcache_enq_data;
+(* mark_debug = "true" *)wire [0:0]  probe17_dcache_miss_infer;
+(* mark_debug = "true" *)wire [0:0]  probe18_dcache_miss_commit;
+(* mark_debug = "true" *)wire [31:0]  probe19_Frontend_inst_pc; 
+(* mark_debug = "true" *)wire [0:0]  probe20_Frontend__npc_flush;
+(* mark_debug = "true" *)wire [31:0]  probe21_Frontend_npc_pr; 
+(* mark_debug = "true" *)wire [0:0]  probe22_drdata_valid;
+
+(* mark_debug = "true" *)wire [31:0]  probe23_debug0_inst;
+(* mark_debug = "true" *)wire [31:0]  probe24_debug1_inst;
+(* mark_debug = "true" *)wire [0:0]  probe25_mmu_uncache_d;
+(* mark_debug = "true" *)wire probe26_lspipline_inst_valid;
+(* mark_debug = "true" *)wire probe27_flush;
+
+// assign probe0_debug0_wb_pc = debug0_wb_pc;
+// assign probe1_debug1_wb_pc = debug1_wb_pc;
+// assign probe2_debug0_valid = debug0_valid;
+// assign probe3_debug1_valid = debug1_valid;
+// assign probe4_debug0_wb_rf_wen = debug0_wb_rf_wen;
+// assign probe5_debug1_wb_rf_wen = debug1_wb_rf_wen;
+// assign probe6_debug0_wb_rf_wdata = debug0_wb_rf_wdata;
+// assign probe7_debug1_wb_rf_wdata = debug1_wb_rf_wdata;
+// assign probe8_debug0_wb_rf_wnum = debug0_wb_rf_wnum;
+// assign probe9_debug1_wb_rf_wnum = debug1_wb_rf_wnum;
+// assign probe10_vaddr = vaddr;
+// assign probe11_dwdata = dwdata;
+// assign probe12_drdata = drdata;
+// assign probe13_valid_sb = dcache_top_inst.valid_sb;
+// assign probe14_valid_infer = dcache_top_inst.valid_infer;
+// assign probe15_dcache_enq_addr = dcache_top_inst.store_buffer_inst.enq_addr;
+// assign probe16_dcache_enq_data = dcache_top_inst.store_buffer_inst.enq_data;
+// assign probe17_dcache_miss_infer = dcache_top_inst.dcache_inst.miss_infer;
+// assign probe18_dcache_miss_commit = dcache_top_inst.dcache_inst.miss_commit;
+// assign probe19_Frontend_inst_pc = Frontend_inst.predict_inst.pc;
+// assign probe20_Frontend__npc_flush = Frontend_inst.predict_inst.npc_flush;
+// assign probe21_Frontend_npc_pr = Frontend_inst.predict_inst.npc_pr;
+// assign probe22_drdata_valid = drdata_valid;
+
+// assign probe23_debug0_inst = debug0_wb_inst;
+// assign probe24_debug1_inst = debug1_wb_inst;
+// assign probe25_mmu_uncache_d = mmu_inst.uncache_d;
+// assign probe26_lspipline_inst_valid = backend_inst.LSPipeline_inst.inst_valid;
+// assign probe27_flush = dsp_flush;
+
+
+
+//   ila_0 your_instance_name (
+// 	.clk(clock), // input wire clk
+
+
+// 	.probe0(probe0_debug0_wb_pc), // input wire [31:0]  probe0  
+// 	.probe1(probe1_debug1_wb_pc), // input wire [31:0]  probe1 
+// 	.probe2(probe2_debug0_valid), // input wire [0:0]  probe2 
+// 	.probe3(probe3_debug1_valid), // input wire [0:0]  probe3 
+// 	.probe4(probe4_debug0_wb_rf_wen), // input wire [0:0]  probe4 
+// 	.probe5(probe5_debug1_wb_rf_wen), // input wire [0:0]  probe5 
+// 	.probe6(probe6_debug0_wb_rf_wdata), // input wire [31:0]  probe6 
+// 	.probe7(probe7_debug1_wb_rf_wdata), // input wire [31:0]  probe7 
+// 	.probe8(probe8_debug0_wb_rf_wnum), // input wire [4:0]  probe8 
+// 	.probe9(probe9_debug1_wb_rf_wnum), // input wire [4:0]  probe9 
+// 	.probe10(probe10_vaddr), // input wire [31:0]  probe10 
+// 	.probe11(probe11_dwdata), // input wire [31:0]  probe11 
+// 	.probe12(probe12_drdata), // input wire [31:0]  probe12 
+// 	.probe13(probe13_valid_sb), // input wire [0:0]  probe13 
+// 	.probe14(probe14_valid_infer), // input wire [0:0]  probe14 
+// 	.probe15(probe15_dcache_enq_addr), // input wire [31:0]  probe15 
+// 	.probe16(probe16_dcache_enq_data), // input wire [31:0]  probe16 
+// 	.probe17(probe17_dcache_miss_infer), // input wire [0:0]  probe17 
+// 	.probe18(probe18_dcache_miss_commit), // input wire [0:0]  probe18 
+// 	.probe19(probe19_Frontend_inst_pc), // input wire [31:0]  probe19 
+// 	.probe20(probe20_Frontend__npc_flush), // input wire [0:0]  probe20 
+// 	.probe21(probe21_Frontend_npc_pr), // input wire [31:0]  probe21 
+// 	.probe22(probe22_drdata_valid), // input wire [0:0]  probe22
+//   .probe23(probe23_debug0_inst), // input wire [0:0]  probe23 
+//   .probe24(probe24_debug1_inst), // input wire [0:0]  probe24 
+//   .probe25(probe25_mmu_uncache_d), // input wire [31:0]  probe25 
+//   .probe26(probe26_lspipline_inst_valid), // input wire  probe26
+//   .probe27(probe27_flush) //
+// );
+
 
 endmodule

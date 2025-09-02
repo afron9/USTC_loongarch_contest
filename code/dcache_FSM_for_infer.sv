@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 module dcache_FSM_for_infer (
   input  logic        clk, rstn,
   input  logic        uncache,
@@ -9,6 +10,7 @@ module dcache_FSM_for_infer (
   input  logic        lower_read_willing,
   input  logic        lower_write_willing,
   input  logic        enq_ready,
+  input  logic        no_clear_dirty_s3,
   output logic        read_willing,
   output logic        write_willing,
   output logic        clear_miss,
@@ -31,6 +33,13 @@ module dcache_FSM_for_infer (
 
   logic [2:0] cs, ns;
   logic have_raised_read_willing, have_raised_write_willing;
+  logic first_replace;
+
+  always @(posedge clk) begin
+    if (! rstn) first_replace <= 1'b1;
+    else if (cs == REPLACE) first_replace <= 1'b0;
+    else first_replace <= 1'b1;
+  end
 
   assign clear_miss = ((cs == REFILL) & refill_enable) || ((cs == HANDLE_FULL1) & enq_ready);
   assign index_sel[0] = (cs == CLEAR_MISS) || ((cs == HANDLE_FULL1) && enq_ready);
@@ -38,7 +47,7 @@ module dcache_FSM_for_infer (
   assign index_sel_for_read[0] = (cs == CLEAR_MISS) || ((cs == HANDLE_FULL1) && enq_ready);
   assign index_sel_for_read[1] = (cs == REFILL);
   assign bram_enable = ~((cs == REFILL && ~refill_enable) || (cs == REPLACE && ~replace_enable));
-  assign clear_dirty = (cs == REPLACE);
+  assign clear_dirty = (cs == REPLACE) && ~no_clear_dirty_s3 && first_replace;
 
   assign fake_miss1 = (cs == CLEAR_MISS) || (cs == HANDLE_FULL1) || (ns == HANDLE_FULL1);
 

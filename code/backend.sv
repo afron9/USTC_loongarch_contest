@@ -170,9 +170,12 @@ module backend(
     output logic cmt_wdata_nxtCmtEn_5,
     output logic [`EXCEPT_WIDTH-1:0] cmt_except_5,
     output logic [31:0] cmt_badv_5,
+ 
     output logic cmt_badv_wen,
     output logic cmt_pass_mul,
     output logic cmt_pass_ls,
+
+    // csr instruction execution ports
     input logic [`Preg_FL_Width-1:0] cmt_rf_prj_6,
     input logic [`Preg_FL_Width-1:0] cmt_rf_prk_6,
     input logic [`Preg_FL_Width-1:0] cmt_rf_prd_6,
@@ -229,6 +232,9 @@ module backend(
     `ifdef DIFFTEST_EN
     ,
     output logic [31:0] pregs[0:67] // 
+       // TODO: 1. 添加vaddr端口output
+    ,
+    output [31:0] cmt_vaddr_5
     `endif
 
     );
@@ -859,6 +865,10 @@ module backend(
   logic br_enq_0_rjVld;
   logic br_enq_1_rjVld;
   logic br_enq_2_rjVld;
+
+  logic br_enq_0_rkVld;
+  logic br_enq_1_rkVld;
+  logic br_enq_2_rkVld;
 // 9
   logic [2:0] br_enq_0_prjlpv;
   logic [2:0] br_enq_1_prjlpv;
@@ -888,6 +898,14 @@ module backend(
   logic [2:0] br_enq_1_bdb_qidx;
   logic [2:0] br_enq_2_bdb_qidx;
 
+
+logic br_enq_0_rjRdy;
+logic br_enq_1_rjRdy;
+logic br_enq_2_rjRdy;
+
+logic br_enq_0_rkRdy;
+logic br_enq_1_rkRdy;
+logic br_enq_2_rkRdy;
   // 0
   assign br_enq_0_valid = branch_0_req | branch_1_req | branch_2_req;
   assign br_enq_1_valid = (branch_2_req & branch_1_req) | (branch_2_req & branch_0_req) | (branch_1_req & branch_0_req);
@@ -1990,6 +2008,10 @@ module backend(
     .io_cmt_wdata_complete(cmt_wdata_complete_5),
     .io_cmt_wdata_nxtCmtEn(cmt_wdata_nxtCmtEn_5),
     .io_cmt_pass(cmt_pass_ls),
+    // TODO:1. vaddr端口output,可以加if define
+    `ifdef DIFFTEST_EN
+    .cmt_vaddr(cmt_vaddr_5),
+    `endif
 
     .fwd_prd(fwd_prd_5),
     .fwd_prj(fwd_prj_5),

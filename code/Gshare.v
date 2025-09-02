@@ -138,23 +138,23 @@ module Gshare(
   wire [GHR_WIDTH-1:0] cmt_hash = (cmt_pc[GHR_WIDTH+3:4]);
   wire [1:0] phtRData_cmt = pht[cmt_hash];
 
-  // wire [3:0]enjump = ((|btb_predType_0)&btb_jumpCandidate_0 & phtRData[1] | btb_predType_0[1]) ? 
-  //                 4'b0001 :
-  //                 ((|btb_predType_1)&btb_jumpCandidate_1 & phtRData[1] | btb_predType_1[1]) ? 
-  //                 4'b0010 :
-  //                 ((|btb_predType_2)&btb_jumpCandidate_2 & phtRData[1] | btb_predType_2[1]) ? 
-  //                 4'b0100 :
-  //                 ((|btb_predType_3)&btb_jumpCandidate_3 & phtRData[1] | btb_predType_3[1]) ? 
-  //                 4'b1000 : 4'b0000;
-
-    wire [3:0]enjump = ((|btb_predType_0)&btb_jumpCandidate_0 & phtRData[1]) ? 
+  wire [3:0]enjump = ((|btb_predType_0)&btb_jumpCandidate_0 & phtRData[1] | btb_predType_0[1]) ? 
                   4'b0001 :
-                  ((|btb_predType_1)&btb_jumpCandidate_1 & phtRData[1]) ? 
+                  ((|btb_predType_1)&btb_jumpCandidate_1 & phtRData[1] | btb_predType_1[1]) ? 
                   4'b0010 :
-                  ((|btb_predType_2)&btb_jumpCandidate_2 & phtRData[1]) ? 
+                  ((|btb_predType_2)&btb_jumpCandidate_2 & phtRData[1] | btb_predType_2[1]) ? 
                   4'b0100 :
-                  ((|btb_predType_3)&btb_jumpCandidate_3 & phtRData[1]) ? 
+                  ((|btb_predType_3)&btb_jumpCandidate_3 & phtRData[1] | btb_predType_3[1]) ? 
                   4'b1000 : 4'b0000;
+
+    // wire [3:0]enjump = ((|btb_predType_0)&btb_jumpCandidate_0 & phtRData[1]) ? 
+    //               4'b0001 :
+    //               ((|btb_predType_1)&btb_jumpCandidate_1 & phtRData[1]) ? 
+    //               4'b0010 :
+    //               ((|btb_predType_2)&btb_jumpCandidate_2 & phtRData[1]) ? 
+    //               4'b0100 :
+    //               ((|btb_predType_3)&btb_jumpCandidate_3 & phtRData[1]) ? 
+    //               4'b1000 : 4'b0000;
 
 
   wire [3:0] jumpMask =(|enjump)?
@@ -194,15 +194,30 @@ module Gshare(
   wire [1:0] pht_taken = (phtRData_cmt + {1'h0, phtRData_cmt != 2'h3});
   wire [1:0] pht_not_taken = (phtRData_cmt - {1'h0, |phtRData_cmt});
 
-generate
-    integer i;
+// generate
+//     integer i;
     
-      initial begin
-        for (i = 0; i < PHT_SIZE; i = i + 1) begin : gen_pht
-        pht[i] = 2'b10; // Initialize PHT to weakly taken
-      end
+//       initial begin
+//         for (i = 0; i < PHT_SIZE; i = i + 1) begin : gen_pht
+//         pht[i] = 2'b10; // Initialize PHT to weakly taken
+//       end
+//     end
+// endgenerate
+
+integer i;
+
+always @(posedge clk ) begin
+  if(rst)begin
+    for (i = 0; i < PHT_SIZE; i = i + 1) begin
+        pht[i] <= 2'b10; // Initialize PHT to weakly taken
     end
-endgenerate
+  end
+   else begin
+   	  if(|cmt_predType) begin
+        pht[cmt_hash] <= cmt_jumpEn ? pht_taken : pht_not_taken;
+      end
+   end
+end
 
 
   /*always @(posedge clk or posedge rst) begin

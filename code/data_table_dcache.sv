@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 module data_table_dcache #(
   parameter DEPTH = 256,
   parameter WIDTH = 128

@@ -96,6 +96,7 @@ module ArithPipeline(
     // logic [2:0] prklpv_ex;
     logic [31:0] pc_ex;
     logic inst_valid_ex;
+    logic [31:0] imm_ex;
     logic [31:0] rf_prjdata_ex;
     logic [31:0] rf_prkdata_ex;
     logic [31:0] src_1;
@@ -187,6 +188,7 @@ module ArithPipeline(
             pc_ex <= 32'b0;
             rf_prjdata_ex <= 32'b0;
             rf_prkdata_ex <= 32'b0;
+            imm_ex <= 32'b0;
         end else if(flush) begin
             prd_ex <= `Preg_FL_Width'b0;
             rdVld_ex <= 1'b0;
@@ -199,6 +201,7 @@ module ArithPipeline(
             pc_ex <= 32'b0;
             rf_prjdata_ex <= 32'b0;
             rf_prkdata_ex <= 32'b0;
+            imm_ex <= 32'b0;
         end else begin
             prd_ex <= prd_rf;
             rdVld_ex <= rdVld_rf;
@@ -209,6 +212,7 @@ module ArithPipeline(
             // prklpv_ex <= {prklpv_rf[1:0],1'b0};
             inst_valid_ex <= inst_valid_rf;
             pc_ex <= pc_rf;
+            imm_ex <= imm_rf;
             rf_prjdata_ex <= {32{func_rf[3]}} & pc_rf | {32{prj_rf_vld & ~func_rf[3]}} & rf_prjdata | {32{~prj_rf_vld & ~func_rf[3]} } & fwd_prjdata;
             rf_prkdata_ex <= {32{op_rf[14] & prk_rf_vld}} & rf_prkdata | {32{op_rf[14] & ~prk_rf_vld}} & fwd_prkdata | {32{op_rf[15]}} & imm_rf;
         end
@@ -217,6 +221,7 @@ module ArithPipeline(
     alu  alu_inst (
     .src1(src_1),
     .src2(src_2),
+    .imm(imm_ex),
     .op(op_ex[13:0]),
     .cpucfg_addr(cpucfg_addr),
     .cpucfg_data(cpucfg_data),

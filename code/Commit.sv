@@ -107,6 +107,8 @@
   input logic bke_rob_wen_badv,
   input logic cmt_pass_mul,
   input logic cmt_pass_ls,
+  // TODO: 1. input vaddr
+  input logic [31:0] bke_rob_wdata_5_vaddr, //connected
 
   // branch execution stage 
   input  logic [5:0]  bke_bdb_ridx_0_offset,      //connected
@@ -237,21 +239,36 @@
   output logic [`FUNC_WIDTH-1:0] deq_1_bits_func, //connected
   output logic deq_0_valid,
   output logic deq_1_valid,
-  output logic time_jumpEn
-
-  ,
+  output logic time_jumpEn,
     output logic [31:0] cmt_btb_jumpTgt,
     output logic [31:0] cmt_pc,
     output logic cmt_flush_,
     output logic [1:0] cmt_predType,
     output logic cmt_jumpEn
+
+    ,
+    input logic i_uncache
 `ifdef  DIFFTEST_EN
 ,
 
   output logic csr_rstat,
   output logic excp_valid,
   output logic [31:0] exceptionPC,
-  output logic [31:0] exceptioninst
+  output logic [31:0] exceptioninst,
+
+  // TODO: 2. 添加两个ld的检测端口，检测内容按照difftest要求设定
+  // vaddr0从deq_0_bits_imm中传出
+  // vaddr1从deq_1_bits_imm中传出
+  // paddr0从deq_0_bits_badv中传出
+  // paddr1从deq_1_bits_badv中传出（暂时没有这个端口，需要自己添加一下）
+  // ld_en_0从deq_0_bits_op中传出: 不能只判断是load指令，还要判断有效
+  // ld_en_1从deq_1_bits_op中传出（判断方式与执行阶段相同）
+  output logic ld_en_0,
+  output logic ld_en_1,
+  output logic [31:0] ld_vaddr_0,
+  output logic [31:0] ld_vaddr_1,
+  output logic [31:0] ld_paddr_0,
+  output logic [31:0] ld_paddr_1
 
 `endif
   );
@@ -290,7 +307,7 @@ logic [`Preg_FL_Width-1:0] deq_1_bits_pprd;
 // logic [`FUNC_WIDTH-1:0] deq_0_bits_func;
 // logic [`FUNC_WIDTH-1:0] deq_1_bits_func;
 logic [31:0] deq_0_bits_imm;
-// logic [31:0] deq_1_bits_imm;
+logic [31:0] deq_1_bits_imm;
 logic [`Preg_FL_Width-1:0] deq_0_bits_prj;
 logic [`Preg_FL_Width-1:0] deq_1_bits_prj;
 logic [`Preg_FL_Width-1:0] deq_0_bits_prk;
@@ -333,11 +350,13 @@ logic handling_cacop_reg;
 logic idle_reg;
 logic cmt_flush;
 
+
+// islatest signals rob index
 assign bke_deq_st_offset = deq_0_hptr;
 assign bke_deq_st_qidx = deq_0_qidx;
 
 
-
+// exception signals
 assign wait_ll = deq_0_bits_op[19] & deq_0_bits_op[9] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush & deq_0_bits_func[2];
 assign llbit_set = wait_ll;
 
@@ -358,16 +377,24 @@ assign wait_csrwr = deq_0_bits_op[17] & deq_0_bits_op[8] & ~deq_0_bits_complete 
 assign wait_csrxchg = deq_0_bits_op[17] & deq_0_bits_op[9] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush & deq_0_bits_func[2];
 
 `ifdef DIFFTEST_EN
-logic excep_valid_0;
-logic excep_valid_1;
+logic excp_valid_0;
+logic excp_valid_1;
 assign csr_rstat = deq_0_bits_op[17] & (deq_0_bits_op[7] |  deq_0_bits_op[8] | deq_0_bits_op[9]) & deq_0_valid & (deq_0_bits_imm == 32'h5);
 assign excp_valid = excep_flush;
 assign excp_valid_0 = int_jumpEn | fault_jumpEn_0 | syscall_0_jumpEn | break_0_jumpEn;
 assign excp_valid_1 = fault_jumpEn_1 | syscall_1_jumpEn | break_1_jumpEn;
-assign exceptionPC = excep_valid_0 ? deq_0_bits_pc :
-                     excep_valid_1 ? deq_1_bits_pc : 32'h0;
-assign exceptioninst = excep_valid_0 ? deq_0_bits_inst :
-                     excep_valid_1 ? deq_1_bits_inst : 32'h0;
+assign exceptionPC = excp_valid_0 ? deq_0_bits_pc :
+                     excp_valid_1 ? deq_1_bits_pc : 32'h0;
+assign exceptioninst = excp_valid_0 ? deq_0_bits_inst :
+                     excp_valid_1 ? deq_1_bits_inst : 32'h0;
+// TODO:所有deq赋值assign
+logic [31:0] deq_1_bits_badv;
+  assign ld_en_0 = deq_0_valid&deq_0_bits_op[19];
+  assign ld_en_1 = deq_1_valid&deq_1_bits_op[19];
+  assign ld_vaddr_0 = deq_0_bits_imm;
+  assign ld_vaddr_1 = deq_1_bits_imm;
+  assign ld_paddr_0 = deq_0_bits_badv;
+  assign ld_paddr_1 = deq_1_bits_badv;
 `endif
 
 assign ertn = deq_0_bits_op[17] & deq_0_bits_op[10] & ~deq_0_bits_complete & eptyn & ~fte_npc_flush & deq_0_bits_func[2];
@@ -455,6 +482,7 @@ logic break_1_jumpEn;
 logic priv_jumpEn;
 logic branch_0_jumpEn;
 logic branch_1_jumpEn;
+logic fault_jumpEn_1;
 
 logic isbranch;
 logic isbranch_1;
@@ -480,7 +508,9 @@ assign fault_jumpEn_1 = (deq_1_bits_excep != 7'b1111100) & deq_1_valid;
 assign syscall_1_jumpEn = is_syscall_1;
 assign break_1_jumpEn = is_break_1;
 assign branch_1_jumpEn = deq_1_bits_op[18] & deq_1_valid & cmt_deq_bits_predFail;
-assign time_jumpEn = is_time_tid | is_time_tvl | is_time_tvh;
+
+assign  time_jumpEn= is_time_tid | is_time_tvl | is_time_tvh;
+
 assign cmt_deq_ready = (~int_jumpEn & deq_0_bits_op[18] & deq_0_valid) | (deq_1_bits_op[18] & deq_1_valid);
 
 // priv signals
@@ -550,7 +580,7 @@ assign npc_jumpTgt =  int_jumpEn ? eentry :
                       fault_jumpEn_1 ? eentry:
                       syscall_1_jumpEn ? eentry :
                       break_1_jumpEn ? eentry :   
-                      time_jumpEn ? pc_plus4_0 :              
+                      time_jumpEn ? pc_plus4_0 :         
                       branch_0_jumpEn ? cmt_deq_bits_offset :
                       branch_1_jumpEn ? cmt_deq_bits_offset :
                       32'h0;
@@ -570,7 +600,7 @@ end
 logic flush;
 assign flush = int_jumpEn | fault_jumpEn_0 | syscall_0_jumpEn | break_0_jumpEn |
                 fault_jumpEn_1 | syscall_1_jumpEn | break_1_jumpEn | priv_jumpEn |
-                branch_0_jumpEn | branch_1_jumpEn | time_jumpEn;
+                branch_0_jumpEn | branch_1_jumpEn  | time_jumpEn;
 always @ (posedge clock) begin
   if(reset) begin
     fte_npc_flush <= 1'b0;
@@ -589,6 +619,7 @@ always @ (posedge clock) begin
     flush_handle_cacop <= 1'b0;
     flush_idle <= 1'b0;
     cmt_flush <= 1'b0;
+    cmt_flush_ <= 1'b0;
   end
   else begin
     fte_npc_flush <= flush;
@@ -606,6 +637,8 @@ always @ (posedge clock) begin
     flush_handle_cacop <= flush;
     flush_idle <= flush;
     cmt_flush <= flush;
+    // cmt_flush_ <= (isbranch & deq_0_valid) | (isbranch_1 & deq_1_valid);
+    cmt_flush_ <= branch_0_jumpEn | branch_1_jumpEn;
   end
 end
 
@@ -691,6 +724,8 @@ assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 & ~is_ca
     .bke_rob_wen_badv(bke_rob_wen_badv),
     .cmt_pass_mul(cmt_pass_mul),    //yes
     .cmt_pass_ls(cmt_pass_ls),    //yes
+    // TODO: 4. reorder buffer模块添加vaddr端口,input
+    .io_wdata_5_vaddr(bke_rob_wdata_5_vaddr),
 
     // deq 0 signals
     .deq_0_valid(deq_0_valid),      //output retire successful instruction yes
@@ -723,13 +758,17 @@ assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 & ~is_ca
     .deq_1_bits_pc(deq_1_bits_pc),    //yes
     .deq_1_bits_op(deq_1_bits_op),    //yes
     .deq_1_bits_func(deq_1_bits_func),  //yes
-    // .deq_1_bits_imm(deq_1_bits_imm),    //yes
+    .deq_1_bits_imm(deq_1_bits_imm),    //yes
     .deq_1_bits_prj(deq_1_bits_prj),    //yes
     .deq_1_bits_prk(deq_1_bits_prk),    //yes
     // .deq_1_bits_complete(deq_1_bits_complete),  //yes
     .deq_1_hptr(deq_1_hptr),    //yes
     .deq_1_qidx(deq_1_qidx),    //yes
     .deq_1_bits_inst(deq_1_bits_inst),  //yes
+    // TODO: 5. 添加deq_1_bits_badv端口
+    `ifdef DIFFTEST_EN
+    .deq_1_bits_badv(deq_1_bits_badv),
+    `endif
 
     // input flush generated by commit unit
     .flush(cmt_flush),
@@ -852,17 +891,34 @@ assign bke_sb_stCmt = deq_0_valid & deq_0_bits_op[20] & ~fault_jumpEn_0 & ~is_ca
       cmt_jumpEn <= 1'b0;
       cmt_predType <= 2'b0;
     end else begin
+      // cmt_btb_jumpTgt <= cmt_deq_bits_offset;
       cmt_btb_jumpTgt <= cmt_deq_bits_offset;
       cmt_pc <= isbranch_1 ? deq_1_bits_pc : deq_0_bits_pc;
-      cmt_jumpEn <= cmt_deq_bits_jumpEn;
-      cmt_predType <= cmt_deq_bits_predType&{2{deq_0_valid | deq_1_valid}};
+      cmt_jumpEn <= cmt_deq_bits_jumpEn&((deq_0_valid & isbranch) | (deq_1_valid & isbranch_1));
+      cmt_predType <= cmt_deq_bits_predType&{2{(deq_0_valid & isbranch) | (deq_1_valid & isbranch_1)}};
     end
   end
   
     // assign cmt_btb_jumpTgt = cmt_deq_bits_offset;
     // assign cmt_pc = isbranch_1 ? deq_1_bits_pc : 32'b0;
-    assign cmt_flush_ = cmt_flush;
+    // assign cmt_flush_ = cmt_flush;
     // output [1:0] cmt_predType,
     // output cmt_jumpEn
+
+  logic [31:0] br_count;
+  logic [31:0] fail_count;
+
+  always @(posedge clock)begin
+    if(reset)begin
+        br_count <= 32'b0;
+        fail_count <= 32'b0;
+    end
+    else begin
+      br_count <= br_count + (isbranch_1 | isbranch)&(~i_uncache);
+      fail_count <= fail_count + (branch_0_jumpEn | branch_1_jumpEn)&(~i_uncache);
+    end
+  end
+
+  
 
 endmodule

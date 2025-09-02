@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 //默认i_rsize为010，i_rlen为1111
 
 module axi_read_fsm (
@@ -60,7 +61,7 @@ module axi_read_fsm (
   end
 
   always @(*) begin
-    if (cs == D_AR || cs == D_R || (cs == IDLE && (ns == D_AR || ns == D_R))) begin
+    if (cs == D_AR || cs == D_R) begin
       araddr = d_raddr;
       arlen = d_rlen;
     end
@@ -70,30 +71,29 @@ module axi_read_fsm (
     end
   end
 
-  assign arvalid = (d_read_willing | i_read_willing) & ~rready;
-  //assign arlen = (cs == D_AR || cs == D_R) ? d_rlen : i_rlen;
-  assign arsize = (cs == D_AR || ns == D_R || cs == D_R) ? d_rsize : 3'b010;// icache默认32位数据传输
+  assign arvalid = (cs == D_AR || cs == I_AR);
+  assign arsize = (cs == D_AR || cs == D_R) ? d_rsize : 3'b010;// icache默认32位数据传输
   assign rready = (cs == D_R) || (cs == I_R); 
   assign i_rdata = {rdata, i_rdata_buffer[479:0]};
   assign d_rdata = d_arlen_buf ? {rdata, d_rdata_buffer[95:0]} : {96'b0, rdata};
   assign i_refill_enable = (counter_i == i_rlen[3:0]) && (cs == I_R) && rvalid;
   assign d_refill_enable = (counter_d == d_rlen[1:0]) && (cs == D_R) && rvalid;
-  assign i_arready = (cs == I_AR || ns == I_R) && arready;
-  assign d_arready = (cs == D_AR || ns == D_R) && arready;
+  assign i_arready = (cs == I_AR) && arready;
+  assign d_arready = (cs == D_AR) && arready;
 
   always @(posedge clk) begin
     if (!rstn) cs <= IDLE;
     else cs <= ns;
 
-    if (!rstn | cs != D_R) counter_d <= 2'b00; 
+    if (!rstn || cs != D_R) counter_d <= 2'b00; 
     else if (rvalid && cs == D_R) counter_d <= counter_d + 1;
 
-    if (!rstn | cs != I_R) counter_i <= 4'b0000; 
+    if (!rstn || cs != I_R) counter_i <= 4'b0000; 
     else if (rvalid && cs == I_R) counter_i <= counter_i + 1;
   end
 
   always @(posedge clk) begin
-    if (!rstn | cs == IDLE) d_rdata_buffer <= 128'b0;
+    if (!rstn || cs == IDLE) d_rdata_buffer <= 128'b0;
     else begin
       case (counter_d)
         2'b00: d_rdata_buffer[31:0] <= rdata;
@@ -105,7 +105,7 @@ module axi_read_fsm (
   end
 
   always @(posedge clk) begin
-    if (!rstn | cs == IDLE) i_rdata_buffer <= 512'b0;
+    if (!rstn || cs == IDLE) i_rdata_buffer <= 512'b0;
     else begin
       case (counter_i)
         4'b0000: i_rdata_buffer[31:0] <= rdata;
@@ -131,14 +131,8 @@ module axi_read_fsm (
   always @(*) begin
     case (cs)
       IDLE: begin
-        if (d_read_willing) begin
-          if (arready) ns = D_R;
-          else ns = D_AR;
-        end
-        else if (i_read_willing) begin
-          if (arready) ns = I_R;
-          else ns = I_AR;
-        end
+        if (d_read_willing) ns = D_AR;
+        else if (i_read_willing) ns = I_AR;
         else ns = IDLE;
       end
       D_AR: begin
@@ -147,16 +141,8 @@ module axi_read_fsm (
       end
       D_R: begin
         if (rvalid && rlast) begin
-          if (d_read_willing) begin
-            // if (arready) ns = D_R;
-            // else ns = D_AR;
-            ns = D_AR;
-          end
-          else if (i_read_willing) begin
-            // if (arready) ns = I_R;
-            // else ns = I_AR;
-            ns = I_AR;
-          end
+          if (d_read_willing) ns = D_AR;
+          else if (i_read_willing) ns = I_AR;
           else ns = IDLE;
         end
         else ns = D_R;
@@ -167,16 +153,8 @@ module axi_read_fsm (
       end
       I_R: begin
         if (rvalid && rlast) begin
-          if (d_read_willing) begin
-            // if (arready) ns = D_R;
-            // else ns = D_AR;
-            ns = D_AR;
-          end
-          else if (i_read_willing) begin
-            // if (arready) ns = I_R;
-            // else ns = I_AR;
-            ns = I_AR;
-          end
+          if (d_read_willing) ns = D_AR;
+          else if (i_read_willing) ns = I_AR;
           else ns = IDLE;
         end
         else ns = I_R;

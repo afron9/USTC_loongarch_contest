@@ -830,7 +830,7 @@ end
 //cpucfg11
 always @(posedge clk) begin
     if (rst) begin
-        csr_cpucfg11 <= 32'h06060001;
+        csr_cpucfg11 <= 32'h06060003;
     end
 end
 
@@ -876,7 +876,7 @@ assign csr_llbctl_diff_0 = csr_llbctl;
 assign csr_tlbrentry_diff_0 = csr_tlbrentry;
 assign csr_dmw0_diff_0 = csr_dmw0;
 assign csr_dmw1_diff_0 = csr_dmw1;
-assign rand_index_diff = rand_index;
+assign rand_index_diff = {27'b0, rand_index};
 `endif
 
 endmodule

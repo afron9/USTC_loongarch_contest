@@ -23,6 +23,7 @@
 module pc1(
     input wire clk,
     input wire reset,
+    input wire handling_cacop,
     input wire [31:0] pc_in,
     input wire stall,
     input wire flush,
@@ -49,7 +50,7 @@ module pc1(
             btb_jumpTgt_3_out <= 32'b0;
             pc_validMask_out <= 4'b1111;
         end
-        else if(stall | miss ) begin
+        else if(stall | miss | handling_cacop ) begin
             pc_out <= pc_out; //保持当前值
             
             btb_jumpTgt_0_out <= btb_jumpTgt_0_out;

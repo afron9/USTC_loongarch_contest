@@ -31,6 +31,7 @@ module mul(
     output [31:0] res,    //积高32位
 
     input use_mul, //使能选择1使用乘法器，0使用除法器
+    input flush,
     output ready //ready信号
     );
  
@@ -334,7 +335,7 @@ always @(posedge clk ) begin
         h_l_temp <= h_l;
 
         if (use_mul) begin
-            ready1 <= 1'b1;
+            ready1 <= (1'b1)&(~flush);
         end else begin
             ready1 <= 1'b0;
         end
@@ -1534,7 +1535,7 @@ always @(posedge clk ) begin
                     wallce_c3, wallce_c2, wallce_c1, add1[15]};
     final_h_l <= h_l_temp;
 
-    ready2 <= ready1;
+    ready2 <= ready1&(~flush);
   end
 end
 
@@ -1547,6 +1548,6 @@ assign c = (final_src1 & final_src2) | (cin & final_src1) | (cin & final_src2);
 assign final_result = s + {c[62:0], 1'b0};
 
 assign res = final_h_l? final_result[63:32] : final_result[31:0];
-assign ready = ready2;
+assign ready = ready2&(~flush);
 
 endmodule

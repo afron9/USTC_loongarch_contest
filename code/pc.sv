@@ -23,6 +23,7 @@
 module pc#(parameter initial_addr = 32'h1bfffff0)(
     input wire clk,
     input wire reset,
+    input wire handling_cacop,
     input wire [31:0] npc,
     input wire stall,
     input wire flush,
@@ -62,13 +63,13 @@ module pc#(parameter initial_addr = 32'h1bfffff0)(
             btb_jumpTgt_3_out <= 32'b0;
             pc_validMask_out <= 4'b1111;
         end
-        else if(stall | miss ) begin
+        else if(stall | miss | handling_cacop) begin
             pc <= pc;
             btb_jumpTgt_0_out <= btb_jumpTgt_0_out;
             btb_jumpTgt_1_out <= btb_jumpTgt_1_out;
             btb_jumpTgt_2_out <= btb_jumpTgt_2_out;
             btb_jumpTgt_3_out <= btb_jumpTgt_3_out;
-            pc_validMask_out <= pc_validMask_out; //保持当前值
+            pc_validMask_out <= pc_validMask_out; //锟斤拷锟街碉拷前值
         end
         else begin
             pc <= npc;
@@ -76,7 +77,7 @@ module pc#(parameter initial_addr = 32'h1bfffff0)(
             btb_jumpTgt_1_out <= btb_jumpTgt_1;
             btb_jumpTgt_2_out <= btb_jumpTgt_2;
             btb_jumpTgt_3_out <= btb_jumpTgt_3;
-            pc_validMask_out <= pc_validMask; //更新pc_validMask
+            pc_validMask_out <= pc_validMask; //锟斤拷锟斤拷pc_validMask
         end
     end
 
@@ -85,7 +86,7 @@ module pc#(parameter initial_addr = 32'h1bfffff0)(
         if(flush) begin
             inst_req <= 1'b0;
         end
-        else if(stall | miss) begin
+        else if(stall | miss | handling_cacop) begin
             inst_req <= inst_req;
         end
         else begin

@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 `define WIDTH 77 // 5位cacop_code + 1位llbit检测提醒 + 1位cacop使能 + 32位地址 + 32位数据 + 4位字节使能 + 1位非缓存标志 + 1位提交标识
 
 `define LOOKUP_ADDR 37:8
@@ -146,7 +147,7 @@ module store_buffer (
   // end
 
   always @(posedge clk) begin
-    if (! rstn | flush) full_of_commit <= 1'b0;
+    if (! rstn) full_of_commit <= 1'b0;
     else if (real_commit) full_of_commit <= (|(rptr_next & cptr_next));
     else if (finish | i_cacop) full_of_commit <= 1'b0;
   end

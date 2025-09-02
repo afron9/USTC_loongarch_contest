@@ -239,6 +239,17 @@ module fronted_back(
     logic [2:0] casez_tmp_2;
     logic [2:0] casez_tmp_3;
 
+    logic fl_enq_valid_0_phy;
+    logic fl_enq_valid_1_phy;
+    logic [`Preg_FL_Width-1:0] fl_enq_bits_0_phy;
+    logic [`Preg_FL_Width-1:0] fl_enq_bits_1_phy;
+    assign fl_enq_valid_0_phy = fl_enq_valid_0 | fl_enq_valid_1;
+    assign fl_enq_valid_1_phy = fl_enq_valid_0 & fl_enq_valid_1;
+
+    assign fl_enq_bits_0_phy = {`Preg_FL_Width{fl_enq_valid_0}} & fl_enq_bits_0 |
+                                {`Preg_FL_Width{fl_enq_valid_1 & ~fl_enq_valid_0}} & fl_enq_bits_1;
+    assign fl_enq_bits_1_phy = {`Preg_FL_Width{fl_enq_valid_0 & fl_enq_valid_1}} & fl_enq_bits_1;
+
 
  
 
@@ -840,16 +851,16 @@ module fronted_back(
     end  
   end
 
-  assign freelist_enq_valid_0 = fl_enq_valid_0 & enq_Ptr_0[0] | fl_enq_valid_1 & enq_Ptr_1[0];
-  assign freelist_enq_valid_1 = fl_enq_valid_0 & enq_Ptr_0[1] | fl_enq_valid_1 & enq_Ptr_1[1];
-  assign freelist_enq_valid_2 = fl_enq_valid_0 & enq_Ptr_0[2] | fl_enq_valid_1 & enq_Ptr_1[2];
+  assign freelist_enq_valid_0 = fl_enq_valid_0_phy & enq_Ptr_0[0] | fl_enq_valid_1_phy & enq_Ptr_1[0];
+  assign freelist_enq_valid_1 = fl_enq_valid_0_phy & enq_Ptr_0[1] | fl_enq_valid_1_phy & enq_Ptr_1[1];
+  assign freelist_enq_valid_2 = fl_enq_valid_0_phy & enq_Ptr_0[2] | fl_enq_valid_1_phy & enq_Ptr_1[2];
 
-  assign freelist_enq_bits_0 = fl_enq_bits_0 & {`Preg_FL_Width{enq_Ptr_0[0]}} |
-                               fl_enq_bits_1 & {`Preg_FL_Width{enq_Ptr_1[0]}};
-  assign freelist_enq_bits_1 = fl_enq_bits_0 & {`Preg_FL_Width{enq_Ptr_0[1]}} |
-                               fl_enq_bits_1 & {`Preg_FL_Width{enq_Ptr_1[1]}};
-  assign freelist_enq_bits_2 = fl_enq_bits_0 & {`Preg_FL_Width{enq_Ptr_0[2]}} |
-                               fl_enq_bits_1 & {`Preg_FL_Width{enq_Ptr_1[2]}};
+  assign freelist_enq_bits_0 = fl_enq_bits_0_phy & {`Preg_FL_Width{enq_Ptr_0[0]}} |
+                               fl_enq_bits_1_phy & {`Preg_FL_Width{enq_Ptr_1[0]}};
+  assign freelist_enq_bits_1 = fl_enq_bits_0_phy & {`Preg_FL_Width{enq_Ptr_0[1]}} |
+                               fl_enq_bits_1_phy & {`Preg_FL_Width{enq_Ptr_1[1]}};
+  assign freelist_enq_bits_2 = fl_enq_bits_0_phy & {`Preg_FL_Width{enq_Ptr_0[2]}} |
+                               fl_enq_bits_1_phy & {`Preg_FL_Width{enq_Ptr_1[2]}};
 
   assign io_badv_0 = badv_0;
   assign io_badv_1 = badv_1;

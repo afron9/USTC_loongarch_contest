@@ -48,6 +48,7 @@ output logic [31:0] pc,
 output logic stall_fq,
 output logic flush_pre,
 output logic inst_req,
+input  logic handling_cacop,
 
 // dispatch signals
 input logic dis_stall,
@@ -419,6 +420,7 @@ input logic cmt_fq_flush
   npc_inst (
     .clk(clock),
     .reset(reset),
+    .handling_cacop(handling_cacop),
     .stall(stall_fq),
     .miss(icache_miss_1),
     .br_dest(br_dest),
@@ -428,6 +430,7 @@ input logic cmt_fq_flush
     .npc(npc)
     ,
     .npc_pr(npc_pr),
+    .pd_predType(pd_ras_predType),
     .npc_flush(npc_flush)
     // .npc_flush(1'b0)
   );
@@ -438,6 +441,7 @@ input logic cmt_fq_flush
   pc_inst (
     .clk(clock),
     .reset(reset),
+    .handling_cacop(handling_cacop),
     .npc(npc),
     .stall(stall_fq),
     .flush(flush),
@@ -461,6 +465,7 @@ input logic cmt_fq_flush
   pc1  pc1_inst (
     .clk(clock),
     .reset(reset),
+    .handling_cacop(handling_cacop),
     .pc_in(pc),
     .stall(stall_fq),
     .flush(flush),
@@ -484,6 +489,7 @@ input logic cmt_fq_flush
   pc1  pc1_inst_1 (
     .clk(clock),
     .reset(reset),
+    .handling_cacop(handling_cacop),
     .pc_in(pc_out_1),
     .stall(stall_fq),
     .flush(flush),

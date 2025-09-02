@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 module axi_arbitrate (
   input  logic         clk,
   input  logic         rstn,

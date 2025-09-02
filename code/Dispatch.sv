@@ -361,9 +361,9 @@ module Dispatch(
     assign dsp_cmt_inst_1 = io_inst_pkg_1[229:198];
     assign dsp_cmt_inst_2 = io_inst_pkg_2[229:198];
 
-    assign dsp_cmt_predType_0 = io_inst_pkg_0[231:200];
-    assign dsp_cmt_predType_1 = io_inst_pkg_1[231:200];
-    assign dsp_cmt_predType_2 = io_inst_pkg_2[231:200];
+    assign dsp_cmt_predType_0 = io_inst_pkg_0[231:230];
+    assign dsp_cmt_predType_1 = io_inst_pkg_1[231:230];
+    assign dsp_cmt_predType_2 = io_inst_pkg_2[231:230];
 
 
 

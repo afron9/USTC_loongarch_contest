@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 module mmu #(
   parameter WIDTH = 32
 )(
@@ -27,8 +28,10 @@ module mmu #(
   output logic             uncache_d,
   output logic [WIDTH-1:0] paddr_i,
   output logic [WIDTH-1:0] paddr_d
+  ,
+  output logic i_uncache
 );
-
+assign i_uncache = uncache_i;
   assign uncache_i = (CRMD_DA & ~(|CRMD_DATF)) | 
                      (CRMD_PG & ((vaddr_i[WIDTH-1:WIDTH-3]==DMW0_VSEG & ((~(|CRMD_PLA) & DMW0_PLV0) | (&CRMD_PLA & DMW0_PLV3)) & ~(|DMW0_MAT))
                      | (vaddr_i[WIDTH-1:WIDTH-3]==DMW1_VSEG & ((~(|CRMD_PLA) & DMW1_PLV0) | (&CRMD_PLA & DMW1_PLV3)) & ~(|DMW1_MAT))));

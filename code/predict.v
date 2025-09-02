@@ -90,10 +90,12 @@ module predict(
     wire [31:0] pc_1;
     wire [31:0] pc_2;
     wire [31:0] pc_3;
+    wire [31:0] pc_4;
     assign pc_0 = pc;
     assign pc_1 = pc + 4;
     assign pc_2 = pc + 8;
     assign pc_3 = pc + 12;
+    assign pc_4 = pc + 16;
 
 
     wire [31:0]btb_ras_returnOffset;
@@ -158,6 +160,11 @@ module predict(
     .pc_predType_1(btb_pc_predType_1),
     .pc_predType_2(btb_pc_predType_2),
     .pc_predType_3(btb_pc_predType_3),
+    .pc_0(pc_0),
+    .pc_1(pc_1),
+    .pc_2(pc_2),
+    .pc_3(pc_3),
+    .pc_4(pc_4),
     // .pc_rValid({btb_rValid_3, btb_rValid_2, btb_rValid_1, btb_rValid_0}),
     .gs_jumpEnPredict({gs_btb_jumpEnPredict_3, gs_btb_jumpEnPredict_2, gs_btb_jumpEnPredict_1, gs_btb_jumpEnPredict_0}),
     .gs_predType_0(btb_predType_0),
@@ -284,7 +291,8 @@ module predict(
                             {2{gs_btb_jumpEnPredict_2}} & btb_pc_predType_2 |
                             {2{gs_btb_jumpEnPredict_3}} & btb_pc_predType_3;
 
-  // assign npc_pr = (&pd_ras_predType)? pd_ras_returnOffset: (npc_pc + npc_jumpOffset);
-  assign npc_pr = (npc_pc + npc_jumpOffset);
+  assign npc_pr = (&pd_ras_predType)? pd_ras_returnOffset:
+                  (&npc_predType)?npc_jumpOffset: npc_jumpOffset;
+  // assign npc_pr = (npc_pc + npc_jumpOffset);
 
 endmodule
